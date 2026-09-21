@@ -16,11 +16,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        
+
+        // Confia no proxy HTTPS do Render
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'votacao.elegivel' =>\App\Http\Middleware\VotacaoElegivel::class,
+            'votacao.elegivel' => \App\Http\Middleware\VotacaoElegivel::class,
             'votacao.comissao.permissao' => \App\Http\Middleware\VerificaPermissaoVotacaoComissao::class,
             'passaplantao.permissao' => \App\Http\Middleware\VerificaPermissaoPassaPlantao::class,
             'equipamento.permissao' => \App\Http\Middleware\VerificaPermissaoEquipamento::class,
