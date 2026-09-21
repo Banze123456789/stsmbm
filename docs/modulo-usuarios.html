@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Módulo de Usuários — Documentação</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink:#15202e; --muted:#627083; --line:#e6eaf0; --paper:#fff; --canvas:#f5f7fa; --navy:#101d31; --blue:#3267ed; --sky:#eaf1ff; --mint:#daf6eb; --amber:#fff0cc; --rose:#ffe7e9; --radius:18px; }
+    * { box-sizing:border-box; } html { scroll-behavior:smooth; } body { margin:0; color:var(--ink); background:var(--canvas); font:15px/1.65 Manrope,Arial,sans-serif; }
+    .progress { position:fixed; top:0; left:0; height:3px; width:0; background:#68e5c0; z-index:10; }
+    .layout { display:grid; grid-template-columns:278px minmax(0, 1fr); min-height:100vh; }
+    aside { position:sticky; top:0; height:100vh; padding:30px 22px; background:var(--navy); color:#dce5f2; display:flex; flex-direction:column; overflow:auto; }
+    .brand { display:flex; align-items:center; gap:11px; color:white; font-weight:800; letter-spacing:-.03em; margin:0 9px 45px; font-size:16px; }
+    .brand-mark { width:31px; height:31px; display:grid; place-items:center; border-radius:10px; color:#0d1a2d; background:#71e1c0; font-size:17px; }
+    .eyebrow { margin:0 9px 11px; color:#8291a9; font:500 10px/1 DM Mono,monospace; letter-spacing:.12em; text-transform:uppercase; }
+    nav a { display:block; padding:9px 10px; border-radius:9px; color:#aebbd0; text-decoration:none; font-size:13px; transition:.2s; }
+    nav a:hover, nav a.active { color:white; background:rgba(255,255,255,.1); }
+    .sidebar-foot { margin-top:auto; padding:18px 10px 3px; color:#8291a9; font-size:11px; }
+    main { max-width:1250px; width:100%; margin:0 auto; padding:42px clamp(22px,4vw,66px) 72px; }
+    .hero { position:relative; overflow:hidden; padding:40px clamp(25px,5vw,62px); min-height:290px; color:white; background:linear-gradient(125deg,#163567,#2657b9 55%,#4079f5); border-radius:25px; box-shadow:0 16px 45px rgba(22,53,103,.22); }
+    .hero:after { content:""; position:absolute; width:350px; height:350px; right:-90px; top:-160px; border:58px solid rgba(169,205,255,.16); border-radius:50%; }
+    .hero .tag { display:inline-flex; gap:8px; align-items:center; padding:6px 10px; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.22); border-radius:20px; font:500 11px/1 DM Mono,monospace; letter-spacing:.05em; }
+    h1 { position:relative; z-index:1; margin:23px 0 12px; max-width:650px; font-size:clamp(32px,5vw,52px); line-height:1.05; letter-spacing:-.055em; }
+    .hero p { position:relative; z-index:1; max-width:600px; margin:0; color:#d8e7ff; font-size:16px; }
+    .hero-stats { position:relative; z-index:1; display:flex; flex-wrap:wrap; gap:11px; margin-top:28px; }
+    .stat { padding:8px 12px; border-radius:10px; background:rgba(8,25,55,.22); font-size:12px; color:#e2edff; } .stat b { color:white; }
+    section { scroll-margin-top:22px; margin-top:62px; } .section-head { display:flex; align-items:center; gap:13px; margin-bottom:22px; }
+    .section-number { display:grid; place-items:center; width:30px; height:30px; border-radius:9px; background:var(--sky); color:var(--blue); font:500 11px DM Mono,monospace; }
+    h2 { margin:0; font-size:25px; line-height:1.2; letter-spacing:-.04em; } h3 { margin:28px 0 12px; font-size:16px; letter-spacing:-.02em; } p { margin:0 0 13px; color:#405064; }
+    .card { background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:26px; box-shadow:0 8px 24px rgba(20,37,63,.035); }
+    .access-grid { display:grid; grid-template-columns:1.35fr .65fr; gap:18px; } .access-badge { display:flex; flex-direction:column; justify-content:center; padding:28px; border-radius:var(--radius); color:white; background:var(--navy); }
+    .access-badge span { color:#8ea4c9; font:500 11px DM Mono,monospace; letter-spacing:.08em; text-transform:uppercase; } .access-badge strong { margin:6px 0; font-size:25px; letter-spacing:-.04em; } .access-badge small { color:#b9c7dd; }
+    .table-wrap { overflow:auto; border:1px solid var(--line); border-radius:14px; } table { width:100%; min-width:650px; border-collapse:collapse; text-align:left; } th { padding:12px 15px; background:#f7f9fc; color:#718096; font:600 10px Manrope,sans-serif; letter-spacing:.07em; text-transform:uppercase; } td { padding:13px 15px; border-top:1px solid var(--line); color:#405064; } td:first-child { font-weight:700; color:var(--ink); } code { display:inline-block; padding:2px 6px; border-radius:5px; color:#274a94; background:#edf3ff; font:12px DM Mono,monospace; white-space:nowrap; }
+    .callout { display:flex; gap:13px; margin-top:18px; padding:15px 17px; border-radius:12px; background:var(--amber); color:#76580d; } .callout svg { flex:none; margin-top:3px; } .callout p { color:#76580d; margin:0; font-size:13px; }
+    .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:13px; } .step { position:relative; padding:21px 18px 17px; min-height:180px; border:1px solid var(--line); border-radius:15px; background:white; } .step:not(:last-child):after { content:"→"; position:absolute; z-index:2; top:50%; right:-20px; transform:translateY(-50%); width:28px; height:28px; border-radius:50%; display:grid; place-items:center; color:#6380bd; background:#f2f6ff; font-size:14px; } .step-n { color:var(--blue); font:500 11px DM Mono,monospace; } .step h3 { margin:10px 0 7px; } .step p { font-size:13px; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:18px; } .field-list { display:grid; gap:0; } .field { display:grid; grid-template-columns:110px 85px 1fr; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); align-items:center; font-size:12px; } .field:last-child { border:0; } .field strong { font-size:13px; } .pill { width:max-content; padding:3px 7px; border-radius:20px; font-size:10px; font-weight:800; letter-spacing:.03em; text-transform:uppercase; } .yes { background:var(--rose); color:#a43244; } .no { background:var(--mint); color:#137357; }
+    .changes { margin:0; padding:0; list-style:none; } .changes li { display:flex; gap:10px; padding:9px 0; color:#405064; border-bottom:1px solid var(--line); } .changes li:last-child { border:0; } .check { color:#159b76; font-weight:800; }
+    .relationship { display:grid; grid-template-columns:1fr 1.2fr 1fr; align-items:center; gap:15px; text-align:center; } .entity { padding:16px; border:1px solid #dce6fb; border-radius:12px; color:#264b9c; background:#f3f7ff; font-weight:800; } .entity small { display:block; margin-top:3px; color:#7690c5; font:10px DM Mono,monospace; } .core { color:white; background:linear-gradient(140deg,#3267ed,#2148a8); border:0; box-shadow:0 8px 18px rgba(50,103,237,.2); } .core small { color:#d8e5ff; } .relation-lines { display:grid; gap:7px; font:11px DM Mono,monospace; color:#70809b; } .relation-lines div { display:flex; align-items:center; gap:8px; } .relation-lines i { flex:1; height:1px; background:#cbd6ea; }
+    .feature-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:15px; } .feature { padding:20px; border-radius:14px; background:white; border:1px solid var(--line); } .feature-icon { width:34px; height:34px; display:grid; place-items:center; border-radius:10px; background:var(--sky); color:var(--blue); font-size:17px; } .feature h3 { margin:13px 0 6px; } .feature p { margin:0; font-size:12px; }
+    .password-flow { display:flex; align-items:stretch; gap:8px; } .password-flow div { flex:1; padding:16px; border-radius:11px; background:#f4f7fc; color:#5b6c82; text-align:center; font-size:12px; } .password-flow b { display:block; color:var(--ink); margin-bottom:3px; } .password-flow span { align-self:center; color:#9babc2; }
+    .file-list { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; } .file { display:flex; gap:10px; padding:13px; border-radius:11px; background:#f8fafc; } .file b { display:block; color:#34465d; font-size:11px; word-break:break-word; } .file span { font-size:18px; } .file small { color:#8390a2; font-size:10px; }
+    .footer { margin-top:66px; padding-top:20px; border-top:1px solid var(--line); color:#8a96a8; font-size:11px; }
+    @media (max-width:900px) { .layout { display:block; } aside { position:relative; height:auto; padding:18px 20px; } .brand { margin:0 0 14px; } .eyebrow, .sidebar-foot { display:none; } nav { display:flex; overflow:auto; gap:4px; } nav a { white-space:nowrap; } main { padding-top:28px; } .steps { grid-template-columns:repeat(2,1fr); } .step:nth-child(2):after { display:none; } }
+    @media (max-width:620px) { main { padding:20px 15px 48px; } .hero { border-radius:18px; padding:30px 24px; } section { margin-top:42px; } .access-grid, .two-col, .feature-grid, .file-list { grid-template-columns:1fr; } .steps { grid-template-columns:1fr; } .step:after { display:none; } .card { padding:19px; } .field { grid-template-columns:1fr auto; } .field span:last-child { grid-column:1 / -1; } .relationship { grid-template-columns:1fr; } .relation-lines { transform:rotate(90deg); height:25px; } .password-flow { flex-direction:column; } .password-flow span { align-self:center; transform:rotate(90deg); } }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <div class="layout">
+    <aside>
+      <div class="brand"><span class="brand-mark">◈</span> SIS20 <span style="color:#8291a9;font-weight:500">/ docs</span></div>
+      <p class="eyebrow">Navegação</p>
+      <nav>
+        <a class="active" href="#visao-geral">Visão geral</a>
+        <a href="#acesso">Acesso e rotas</a>
+        <a href="#cadastro">Fluxo de cadastro</a>
+        <a href="#validacoes">Validações</a>
+        <a href="#relacionamentos">Relacionamentos</a>
+        <a href="#recursos">Recursos</a>
+        <a href="#arquivos">Arquivos envolvidos</a>
+      </nav>
+      <div class="sidebar-foot">Documentação técnica<br>Atualizada a partir do módulo</div>
+    </aside>
+    <main>
+      <header class="hero" id="visao-geral">
+        <span class="tag"><span style="color:#71e1c0">●</span> DOCUMENTAÇÃO TÉCNICA</span>
+        <h1>Módulo de<br>Usuários</h1>
+        <p>Gestão de contas de acesso, perfis, permissões, unidades e visões de dashboard da aplicação.</p>
+        <div class="hero-stats"><span class="stat"><b>CRUD</b> administrativo</span><span class="stat"><b>Spatie</b> Permission</span><span class="stat"><b>Laravel</b> 12</span></div>
+      </header>
+
+      <section id="acesso"><div class="section-head"><span class="section-number">01</span><h2>Acesso e rotas</h2></div>
+        <div class="access-grid"><div class="card"><p>As telas de gestão são exclusivas para usuários autenticados com o cargo <code>super-admin</code>. O módulo opera sob o prefixo <code>/super-admin</code>.</p><div class="table-wrap"><table><thead><tr><th>Ação</th><th>Método e URL</th><th>Rota</th></tr></thead><tbody><tr><td>Listar usuários</td><td><code>GET /super-admin/users</code></td><td><code>users.index</code></td></tr><tr><td>Novo usuário</td><td><code>GET /super-admin/users/create</code></td><td><code>users.create</code></td></tr><tr><td>Criar usuário</td><td><code>POST /super-admin/users</code></td><td><code>users.store</code></td></tr><tr><td>Editar usuário</td><td><code>GET /super-admin/users/{user}/edit</code></td><td><code>users.edit</code></td></tr><tr><td>Atualizar</td><td><code>PUT/PATCH /super-admin/users/{user}</code></td><td><code>users.update</code></td></tr></tbody></table></div></div><div class="access-badge"><span>Middleware</span><strong>auth + role:super-admin</strong><small>O CRUD não oferece visualização individual nem exclusão na interface.</small></div></div>
+        <div class="callout"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg><p>Embora o resource declare as rotas padrão <code>show</code> e <code>destroy</code>, o controller não implementa esses métodos. Não as utilize como funcionalidades disponíveis.</p></div>
+      </section>
+
+      <section id="cadastro"><div class="section-head"><span class="section-number">02</span><h2>Fluxo de cadastro</h2></div><div class="steps"><article class="step"><span class="step-n">01 / BUSCAR</span><h3>Localize o colaborador</h3><p>Pesquise por nome ou CPF usando, no mínimo, três caracteres.</p></article><article class="step"><span class="step-n">02 / VINCULAR</span><h3>Preencha os dados</h3><p>A escolha insere colaborador, nome, login/CPF, e-mail e unidade.</p></article><article class="step"><span class="step-n">03 / CONFIGURAR</span><h3>Defina acessos</h3><p>Informe senha, selecione cargos e escolha as visões liberadas.</p></article><article class="step"><span class="step-n">04 / SALVAR</span><h3>Crie a conta</h3><p>A senha é protegida e as relações de cargos e dashboards são sincronizadas.</p></article></div></section>
+
+      <section id="validacoes"><div class="section-head"><span class="section-number">03</span><h2>Campos e validações</h2></div><div class="two-col"><div class="card"><h3 style="margin-top:0">Cadastro</h3><div class="field-list"><div class="field"><strong>Nome</strong><span class="pill yes">Obrigatório</span><span>Texto · até 255 caracteres</span></div><div class="field"><strong>Login</strong><span class="pill yes">Obrigatório</span><span>Único em <code>usuarios.login</code></span></div><div class="field"><strong>E-mail</strong><span class="pill no">Opcional</span><span>E-mail válido · até 255 caracteres</span></div><div class="field"><strong>Colaborador</strong><span class="pill yes">Obrigatório</span><span>Existe em <code>colaboradores.id_colab</code></span></div><div class="field"><strong>Senha</strong><span class="pill yes">Obrigatório</span><span>Mínimo de 8 caracteres + confirmação</span></div><div class="field"><strong>Unidade</strong><span class="pill yes">Obrigatório</span><span>Existe em <code>unidades.idunidade</code></span></div><div class="field"><strong>Cargos</strong><span class="pill no">Opcional</span><span>IDs existentes em <code>roles</code></span></div><div class="field"><strong>Dashboards</strong><span class="pill no">Opcional</span><span>IDs existentes em <code>dashboards</code></span></div></div></div><div class="card"><h3 style="margin-top:0">Edição</h3><p>Nome e unidade permanecem obrigatórios. A senha é atualizada somente quando preenchida e precisa ter confirmação válida.</p><ul class="changes"><li><span class="check">✓</span><span><b>Status:</b> fica ativo quando a chave <code>ativo</code> é enviada.</span></li><li><span class="check">✓</span><span><b>Cargos:</b> a seleção atual substitui todas as atribuições anteriores.</span></li><li><span class="check">✓</span><span><b>Dashboards:</b> também são sincronizados integralmente.</span></li><li><span class="check">✓</span><span><b>Nova senha:</b> ativa <code>senha_padrao = true</code>.</span></li></ul></div></div></section>
+
+      <section id="relacionamentos"><div class="section-head"><span class="section-number">04</span><h2>Dados e relacionamentos</h2></div><div class="card"><div class="relationship"><div class="entity core">usuários<small>App\Models\User</small></div><div class="relation-lines"><div><i></i> belongsTo <i></i></div><div><i></i> belongsToMany <i></i></div><div><i></i> HasRoles <i></i></div></div><div style="display:grid;gap:10px"><div class="entity">unidades<small>idunidade</small></div><div class="entity">colaboradores<small>id_colab</small></div><div class="entity">dashboards<small>dashboard_usuario</small></div></div></div><p style="margin-top:22px">O usuário pertence a uma unidade e a um colaborador. Seus dashboards são vinculados pela pivot <code>dashboard_usuario</code>; os cargos são gerenciados pelo pacote Spatie Permission. Apenas unidades ativas do OS <code>cejam</code> e dashboards ativos são apresentados nos formulários.</p></div></section>
+
+      <section id="recursos"><div class="section-head"><span class="section-number">05</span><h2>Recursos complementares</h2></div><div class="feature-grid"><article class="feature"><div class="feature-icon">⇩</div><h3>Exportação Excel</h3><p>Disponível para autenticados em <code>GET /users/exportar/excel</code>. Gera arquivo <code>.xls</code> com dados cadastrais e acessos.</p></article><article class="feature"><div class="feature-icon">⌁</div><h3>Troca de senha</h3><p>Contas novas e senhas redefinidas exigem alteração no próximo acesso.</p></article><article class="feature"><div class="feature-icon">◉</div><h3>Perfil</h3><p>Permite atualizar dados pessoais, e-mail de cópia, senha e foto de perfil no disco público.</p></article></div><h3>Fluxo de troca obrigatória de senha</h3><div class="password-flow"><div><b>1. Informar</b>Senha + confirmação</div><span>→</span><div><b>2. Atualizar</b>Senha protegida</div><span>→</span><div><b>3. Concluir</b><code>senha_padrao = false</code></div><span>→</span><div><b>4. Sair</b>Sessão encerrada</div></div><div class="callout"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg><p>A interface consulta <code>GET /colaboradores/search</code>, ligado a <code>ColaboradoresController::search</code>. O método <code>UserController::search()</code> existe, mas não é a fonte utilizada pelos formulários atuais.</p></div></section>
+
+      <section id="arquivos"><div class="section-head"><span class="section-number">06</span><h2>Arquivos envolvidos</h2></div><div class="file-list"><div class="file"><span>⚙</span><div><b>app/Http/Controllers/Admin/UserController.php</b><small>Regras, persistência, exportação e senha</small></div></div><div class="file"><span>◇</span><div><b>app/Models/User.php</b><small>Modelo e relacionamentos</small></div></div><div class="file"><span>＋</span><div><b>resources/views/admin/users/create.blade.php</b><small>Cadastro</small></div></div><div class="file"><span>✎</span><div><b>resources/views/admin/users/edit.blade.php</b><small>Edição</small></div></div><div class="file"><span>☷</span><div><b>resources/views/admin/users/index.blade.php</b><small>Listagem</small></div></div><div class="file"><span>⌘</span><div><b>routes/web.php</b><small>Rotas e middlewares</small></div></div></div></section>
+      <footer class="footer">SIS20 · Módulo de Usuários · Documento visual gerado a partir de <code>MODULO-USUARIOS.md</code></footer>
+    </main>
+  </div>
+  <script>
+    const progress = document.getElementById('progress');
+    const links = [...document.querySelectorAll('nav a')];
+    const sections = links.map(link => document.querySelector(link.getAttribute('href')));
+    function update() { const height = document.documentElement.scrollHeight - innerHeight; progress.style.width = `${height ? scrollY / height * 100 : 0}%`; let current = sections[0]; sections.forEach(section => { if (scrollY >= section.offsetTop - 100) current = section; }); links.forEach(link => link.classList.toggle('active', link.getAttribute('href') === `#${current.id}`)); }
+    addEventListener('scroll', update, { passive:true }); update();
+  </script>
+</body>
+</html>
