@@ -17,6 +17,19 @@ class DiagnosticoCookieSessao
         );
 
         $response = $next($request);
+        $arquivoSaida = null;
+$linhaSaida = null;
+
+$cabecalhosJaEnviados = headers_sent($arquivoSaida, $linhaSaida);
+
+if ($request->is('login')) {
+    Log::info('DIAGNOSTICO ENVIO HTTP', [
+        'headers_sent' => $cabecalhosJaEnviados,
+        'arquivo' => $arquivoSaida,
+        'linha' => $linhaSaida,
+        'headers_list' => headers_list(),
+    ]);
+}
 
         if ($request->is('login')) {
             $cookiesResposta = [];
