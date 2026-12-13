@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Foundation\Application;
@@ -12,7 +13,6 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use App\Http\Middleware\ForcePasswordChange;
 use App\Http\Middleware\UnidadeAtiva;
 use App\Http\Middleware\MonitoramentoPresencaGlobal;
-use App\Http\Middleware\DiagnosticoCookieSessao;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -46,13 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'transportes.permissao' => \App\Http\Middleware\VerificaPermissaoTransportes::class,
         ]);
 
-        // Diagnóstico executado por fora do grupo web,
-        // verificando a resposta após o processamento da sessão.
-        $middleware->web(prepend: [
-            DiagnosticoCookieSessao::class,
-        ]);
-
-        // Mantém os middlewares existentes e acrescenta a presença global ao final.
+        // Mantém os middlewares existentes.
         $middleware->web(append: [
             ForcePasswordChange::class,
             UnidadeAtiva::class,
