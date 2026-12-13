@@ -163,6 +163,57 @@ Route::get('/', function () {
 
 Auth::routes();
 
+
+// =====================================================
+// DIAGNÓSTICO TEMPORÁRIO DE SESSÃO - REMOVER APÓS O TESTE
+// Acesso somente com token definido no Render:
+// SESSION_DIAGNOSTIC_TOKEN
+// =====================================================
+Route::get('/diagnostico-sessao/{token}', function (
+    \Illuminate\Http\Request $request,
+    string $token
+) {
+    $tokenConfigurado = (string) getenv('SESSION_DIAGNOSTIC_TOKEN');
+
+    if ($tokenConfigurado === '' || ! hash_equals($tokenConfigurado, $token)) {
+        abort(404);
+    }
+
+    $banco = [
+        'conexao' => config('database.default'),
+        'tabela_sessions_configurada' => config('session.table'),
+        'tabela_sessions_existe' => false,
+    ];
+
+    try {
+        $banco['tabela_sessions_existe'] = \Illuminate\Support\Facades\Schema::hasTable(
+            config('session.table', 'sessions')
+        );
+    } catch (\Throwable $e) {
+        $banco['erro'] = get_class($e) . ': ' . $e->getMessage();
+    }
+
+    return response()->json([
+        'diagnostico' => 'sessao',
+        'ambiente' => app()->environment(),
+        'https_reconhecido' => $request->isSecure(),
+        'forwarded_proto' => $request->header('x-forwarded-proto'),
+        'session' => [
+            'driver' => config('session.driver'),
+            'cookie' => config('session.cookie'),
+            'domain' => config('session.domain'),
+            'secure' => config('session.secure'),
+            'same_site' => config('session.same_site'),
+            'lifetime' => config('session.lifetime'),
+            'handler' => get_class($request->session()->getHandler()),
+            'id_gerado' => $request->session()->getId() !== '',
+            'id_hash' => substr(hash('sha256', $request->session()->getId()), 0, 12),
+        ],
+        'banco' => $banco,
+    ])->header('Cache-Control', 'no-store, private');
+});
+
+
 /*
 |--------------------------------------------------------------------------
 | ROTAS PÚBLICAS (SEM LOGIN)
