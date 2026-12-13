@@ -21,7 +21,7 @@ class HomeController extends Controller
         PassaPlantaoWidgetService $passaPlantaoService,
         UsuariosAtivosWidgetService $usuariosService,
         AniversariantesWidgetService $aniversariantesService,
-        TransportesWidgetService $transportesService
+        TransportesWidgetService $transportesService 
     ) {
         $widgets = [];
 
