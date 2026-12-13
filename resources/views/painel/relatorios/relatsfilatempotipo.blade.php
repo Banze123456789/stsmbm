@@ -73,13 +73,46 @@
                     </button>
                 </div>
 
-                <div class="col-12 col-md-4 mt-2 mt-md-0">
-                    <div class="sis20-metric">
-                        <div class="sis20-metric-label">
-                            <i class="fas fa-stopwatch mr-1"></i> Tempo Médio Geral
+                @php
+                    $relatorioDashboard = collect($relatorio ?? []);
+                    $totalTiposDashboard = $relatorioDashboard->count();
+                    $totalAtendimentosDashboard = $relatorioDashboard->sum(function ($item) {
+                        return (int) ($item->total_atendimentos ?? 0);
+                    });
+                @endphp
+
+                <div class="col-12 col-md-2 mt-2 mt-md-0">
+                    <div class="sis20-kpi sis20-kpi-blue">
+                        <div class="sis20-kpi-icon">
+                            <i class="fas fa-layer-group"></i>
                         </div>
-                        <div class="sis20-metric-value">
-                            {{ $tempoMedio->tempo_medio ?? '00:00:00' }}
+                        <div class="sis20-kpi-content">
+                            <div class="sis20-kpi-label">Tipos de fila</div>
+                            <div class="sis20-kpi-value">{{ $totalTiposDashboard }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-3 mt-2 mt-md-0">
+                    <div class="sis20-kpi sis20-kpi-green">
+                        <div class="sis20-kpi-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="sis20-kpi-content">
+                            <div class="sis20-kpi-label">Atendimentos</div>
+                            <div class="sis20-kpi-value">{{ $totalAtendimentosDashboard }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-3 mt-2 mt-md-0">
+                    <div class="sis20-kpi sis20-kpi-purple">
+                        <div class="sis20-kpi-icon">
+                            <i class="fas fa-stopwatch"></i>
+                        </div>
+                        <div class="sis20-kpi-content">
+                            <div class="sis20-kpi-label">Tempo médio geral</div>
+                            <div class="sis20-kpi-value">{{ $tempoMedio->tempo_medio ?? '00:00:00' }}</div>
                         </div>
                     </div>
                 </div>
@@ -210,14 +243,14 @@
 
 .sis20-page-header h1{
     margin:0;
-    font-size:22px;
+    font-size:24px;
     font-weight:600;
     color:#343a40;
 }
 
 .sis20-subtitle{
     margin-top:3px;
-    font-size:11px;
+    font-size:12px;
     color:#6c757d;
 }
 
@@ -257,13 +290,13 @@
 }
 
 .sis20-card-title{
-    font-size:14px;
+    font-size:15px;
     font-weight:600;
     color:#343a40;
 }
 
 .sis20-card-subtitle{
-    font-size:10px;
+    font-size:12px;
     color:#6c757d;
     margin-top:1px;
 }
@@ -275,7 +308,7 @@
 .sis20-label{
     display:block;
     margin-bottom:4px;
-    font-size:11px;
+    font-size:12px;
     font-weight:600;
     color:#495057;
 }
@@ -294,31 +327,78 @@
     border-radius:6px;
 }
 
-.sis20-metric{
-    min-height:35px;
-    border:1px solid #dce6f1;
-    border-left:3px solid #007bff;
-    background:#f6faff;
-    border-radius:6px;
-    padding:5px 10px;
+
+.sis20-kpi{
+    min-height:58px;
+    border:1px solid #e1e5e9;
+    border-radius:8px;
+    background:#fff;
+    padding:8px 10px;
     display:flex;
     align-items:center;
-    justify-content:space-between;
-    gap:10px;
+    gap:9px;
+    box-shadow:0 1px 4px rgba(0,0,0,.04);
 }
 
-.sis20-metric-label{
-    font-size:10px;
-    color:#5f6b76;
+.sis20-kpi-icon{
+    width:36px;
+    height:36px;
+    flex:0 0 36px;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:13px;
+}
+
+.sis20-kpi-content{
+    min-width:0;
+}
+
+.sis20-kpi-label{
+    font-size:12px;
+    color:#6c757d;
+    line-height:1.1;
     white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
 }
 
-.sis20-metric-value{
-    font-size:14px;
+.sis20-kpi-value{
+    margin-top:2px;
+    font-size:24px;
     font-weight:700;
-    color:#007bff;
-    white-space:nowrap;
+    line-height:1;
+    color:#343a40;
 }
+
+.sis20-kpi-blue{
+    border-left:3px solid #007bff;
+    background:#f8fbff;
+}
+.sis20-kpi-blue .sis20-kpi-icon{
+    background:#eaf3ff;
+    color:#007bff;
+}
+
+.sis20-kpi-green{
+    border-left:3px solid #28a745;
+    background:#f8fffa;
+}
+.sis20-kpi-green .sis20-kpi-icon{
+    background:#e9f7ee;
+    color:#28a745;
+}
+
+.sis20-kpi-purple{
+    border-left:3px solid #6f42c1;
+    background:#fbf9ff;
+}
+.sis20-kpi-purple .sis20-kpi-icon{
+    background:#f0eafd;
+    color:#6f42c1;
+}
+
 
 .sis20-notice{
     min-height:35px;
@@ -327,7 +407,7 @@
     gap:8px;
     padding:7px 10px;
     border-radius:6px;
-    font-size:10px;
+    font-size:11px;
 }
 
 .sis20-notice-warning{
@@ -363,13 +443,13 @@
 }
 
 .sis20-section-title{
-    font-size:13px;
+    font-size:15px;
     font-weight:600;
     color:#343a40;
 }
 
 .sis20-section-subtitle{
-    font-size:10px;
+    font-size:11px;
     color:#6c757d;
     margin-top:2px;
 }
@@ -392,7 +472,7 @@
 
 .sis20-table{
     margin-bottom:0 !important;
-    font-size:11px;
+    font-size:12.5px;
 }
 
 .sis20-table thead th{
@@ -400,7 +480,7 @@
     background:#343a40;
     color:#fff;
     border-color:#454d55;
-    font-size:10px;
+    font-size:11.5px;
     font-weight:600;
     letter-spacing:.2px;
 }
@@ -416,7 +496,7 @@
 }
 
 .fila-nome{
-    font-size:11px;
+    font-size:12.5px;
     font-weight:600;
     color:#343a40;
 }
@@ -436,7 +516,7 @@
     background:#f1f3f5;
     color:#495057;
     font-weight:600;
-    font-size:10.5px;
+    font-size:12px;
 }
 
 .tempo-cell{
@@ -447,11 +527,11 @@
     background:#eef5ff;
     color:#0069d9;
     font-weight:600;
-    font-size:10.5px;
+    font-size:12px;
 }
 
 .dataTables_wrapper{
-    font-size:11px;
+    font-size:12px;
 }
 
 .dataTables_wrapper .dataTables_filter{
@@ -460,14 +540,14 @@
 
 .dataTables_wrapper .dataTables_filter label,
 .dataTables_wrapper .dataTables_length label{
-    font-size:10px;
+    font-size:11px;
     color:#6c757d;
 }
 
 .dataTables_wrapper .dataTables_filter input,
 .dataTables_wrapper .dataTables_length select{
     height:30px;
-    font-size:11px;
+    font-size:12px;
     border:1px solid #ced4da;
     border-radius:5px;
     padding:3px 7px;
@@ -478,29 +558,38 @@
 }
 
 .dt-button{
-    font-size:11px !important;
+    font-size:12px !important;
     padding:5px 9px !important;
     border-radius:5px !important;
 }
 
 .dataTables_wrapper .dataTables_info,
 .dataTables_wrapper .dataTables_paginate{
-    font-size:10px;
+    font-size:11px;
     margin-top:8px;
 }
 
 @media(max-width:768px){
+
+    .sis20-kpi{
+        min-height:54px;
+    }
+
+    .sis20-kpi-value{
+        font-size:22px;
+    }
+
 
     .sis20-page-header{
         align-items:flex-start;
     }
 
     .sis20-page-header h1{
-        font-size:19px;
+        font-size:20px;
     }
 
     .sis20-subtitle{
-        font-size:10px;
+        font-size:12px;
     }
 
     .sis20-btn-voltar{

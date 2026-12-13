@@ -67,17 +67,14 @@
 @section('css')
 <style>
     /* =========================================================
-       CADASTRO DE VEÍCULO — V2
-       Layout mais moderno, compacto e visualmente diferente.
-       Apenas CSS: _form, rota, campos e JS continuam intactos.
+       SIS20 — PADRÃO VISUAL
+       Cadastro de Veículo
+       Somente apresentação; formulário, rotas e comportamento
+       permanecem preservados.
        ========================================================= */
 
     .content-header {
-        padding: 5px 0 12px;
-    }
-
-    .content-header > div {
-        width: 100%;
+        padding: 7px 0 12px;
     }
 
     .content-header h1 {
@@ -86,14 +83,14 @@
         gap: 9px;
         margin: 0;
         color: #172554;
-        font-size: 1.38rem;
+        font-size: 24px;
         font-weight: 700;
         line-height: 1.15;
     }
 
     .content-header h1 i {
-        width: 39px;
-        height: 39px;
+        width: 40px;
+        height: 40px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -101,17 +98,17 @@
         border-radius: 9px;
         background: #e8f2ff;
         color: #0d6efd !important;
-        font-size: 18px;
+        font-size: 13px;
     }
 
     .content-header small {
         display: block;
-        margin: 5px 0 0 48px;
+        margin: 5px 0 0 49px;
         color: #64748b !important;
-        font-size: .73rem;
+        font-size: 12px;
+        line-height: 1.35;
     }
 
-    /* Painel principal */
     .content > .card {
         margin: 0;
         border: 1px solid #dbe5ee;
@@ -121,7 +118,6 @@
         overflow: hidden;
     }
 
-    /* Cabeçalho do painel */
     .content > .card > .card-header {
         position: relative;
         min-height: 53px;
@@ -150,7 +146,7 @@
         gap: 8px;
         margin: 0;
         color: #166534;
-        font-size: .9rem;
+        font-size: 15px;
         font-weight: 700;
     }
 
@@ -164,16 +160,14 @@
         border-radius: 7px;
         background: #16a34a;
         color: #fff !important;
-        font-size: .72rem;
+        font-size: 13px;
     }
 
-    /* Área do formulário */
     .content > .card > form > .card-body {
         padding: 17px 17px 0;
         background: #f8fafc;
     }
 
-    /* Primeira linha: quatro campos */
     .content > .card > form > .card-body > .row:first-child {
         margin: 0;
         padding: 13px 13px 3px;
@@ -188,7 +182,6 @@
         padding-right: 7px;
     }
 
-    /* Segunda linha: observação + ativo */
     .content > .card > form > .card-body > .row:nth-child(2) {
         margin: 12px 0 0;
         padding: 13px;
@@ -203,12 +196,11 @@
         padding-right: 7px;
     }
 
-    /* Labels */
     .content form label {
         display: block;
         margin-bottom: 6px;
         color: #334155;
-        font-size: .7rem;
+        font-size: 12px;
         font-weight: 700;
         letter-spacing: .05px;
     }
@@ -217,11 +209,6 @@
         margin-bottom: 10px;
     }
 
-    .content form .text-danger {
-        color: #dc3545 !important;
-    }
-
-    /* Inputs */
     .content form .form-control {
         height: 38px;
         padding: 7px 10px;
@@ -229,12 +216,10 @@
         border-radius: 6px;
         background: #fff;
         color: #1e293b;
-        font-size: .74rem;
+        font-size: 12px;
+        line-height: 1.4;
         box-shadow: inset 0 1px 2px rgba(15, 23, 42, .025);
-        transition:
-            border-color .15s ease,
-            box-shadow .15s ease,
-            transform .15s ease;
+        transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
     }
 
     .content form .form-control:hover {
@@ -258,15 +243,13 @@
         font-weight: 600;
     }
 
-    /* Observação */
     .content form textarea.form-control {
         height: 82px;
         min-height: 82px;
         resize: vertical;
-        line-height: 1.4;
+        line-height: 1.45;
     }
 
-    /* Campo Ativo em formato de mini painel */
     .content form .custom-control {
         min-height: 38px;
         display: flex;
@@ -280,7 +263,7 @@
     .content form .custom-control-label {
         padding-top: 1px;
         color: #334155;
-        font-size: .73rem;
+        font-size: 12px;
         font-weight: 700;
         cursor: pointer;
     }
@@ -298,7 +281,6 @@
         background-color: #16a34a;
     }
 
-    /* Rodapé original do _form */
     .content > .card > form > .card-body > .card-footer {
         margin: 14px -17px 0;
         padding: 11px 17px;
@@ -313,10 +295,16 @@
         margin-left: 5px;
         border: 0;
         border-radius: 6px;
-        font-size: .74rem;
+        font-size: 12px;
         font-weight: 700;
+        line-height: 1.35;
         box-shadow: 0 2px 5px rgba(15, 23, 42, .08);
         transition: transform .12s ease, box-shadow .12s ease;
+    }
+
+    .content form .card-footer .btn i {
+        font-size: 13px;
+        margin-right: 4px;
     }
 
     .content form .card-footer .btn:hover {
@@ -338,28 +326,31 @@
         border-color: #64748b;
     }
 
-    /* Erros */
     .content form .invalid-feedback {
         margin-top: 4px;
-        font-size: .65rem;
+        font-size: 11px;
+        line-height: 1.3;
     }
 
-    /* Responsivo */
     @media (max-width: 767.98px) {
+        .content-header {
+            padding-bottom: 10px;
+        }
+
         .content-header h1 {
-            font-size: 1.08rem;
+            font-size: 24px;
         }
 
         .content-header h1 i {
-            width: 34px;
-            height: 34px;
-            flex-basis: 34px;
-            font-size: 16px;
+            width: 36px;
+            height: 36px;
+            flex-basis: 36px;
+            font-size: 13px;
         }
 
         .content-header small {
-            margin-left: 43px;
-            font-size: .67rem;
+            margin-left: 45px;
+            font-size: 12px;
         }
 
         .content > .card > form > .card-body {

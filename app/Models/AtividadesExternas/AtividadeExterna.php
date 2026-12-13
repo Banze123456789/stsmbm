@@ -16,11 +16,11 @@ class AtividadeExterna extends Model
     protected $fillable = [
         'unidade_id',
         'idusuario',
-        'tipo_atividade',
+        'tipo_atividade', 
         'descricao_atividade',
         'instituicao_responsavel',
         'outra_instituicao',
-        'data',
+        'data',  
         'periodo',
         'hora_inicio',
         'hora_fim',

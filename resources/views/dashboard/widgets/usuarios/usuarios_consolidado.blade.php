@@ -1,14 +1,23 @@
 {{-- 
+
 |--------------------------------------------------------------------------
+
 | WIDGET USUÁRIOS ATIVOS - VISÃO CONSOLIDADO
+
 |--------------------------------------------------------------------------
-| Mostra os usuários ativos de todas as unidades.
+
+| Mostra os usuários ativos de todas as unidades agrupados por STS.
+
 |--------------------------------------------------------------------------
+
 --}}
 
 <div
+
     class="card card-outline card-primary shadow-sm"
+
     id="widget-usuarios-ativos-consolidado"
+
 >
 
     <div class="card-header py-2">
@@ -21,41 +30,50 @@
 
         </h6>
 
-
         <div class="card-tools">
 
-            {{-- Recolher --}}
             <button
+
                 type="button"
+
                 class="btn btn-tool"
+
                 data-card-widget="collapse"
+
                 title="Recolher"
+
             >
 
                 <i class="fas fa-minus"></i>
 
             </button>
 
-
-            {{-- Maximizar --}}
             <button
+
                 type="button"
+
                 class="btn btn-tool"
+
                 data-card-widget="maximize"
+
                 title="Maximizar"
+
             >
 
                 <i class="fas fa-expand"></i>
 
             </button>
 
-
-            {{-- Fechar --}}
             <button
+
                 type="button"
+
                 class="btn btn-tool"
+
                 data-card-widget="remove"
+
                 title="Fechar"
+
             >
 
                 <i class="fas fa-times"></i>
@@ -65,7 +83,6 @@
         </div>
 
     </div>
-
 
     <div class="card-body p-2">
 
@@ -83,92 +100,136 @@
 
         </div>
 
+        <div
 
-        <div class="table-responsive">
+            id="usuarios-ativos-tabela-consolidado"
 
-            <table
-                class="table table-sm table-hover mb-0"
-                id="usuarios-ativos-tabela-consolidado"
-            >
+            class="usuarios-ativos-sts-container"
 
-                <thead class="bg-light">
+        >
 
-                    <tr>
+            @php
 
-                        <th>
+                $unidadesAtivas = collect($dados['porUnidade'] ?? []);
 
-                            Unidade
+                $gruposSts = $unidadesAtivas->groupBy(function ($unidade) {
 
-                        </th>
+                    return $unidade->sts_descricao
+                        ?? 'Sem STS';
 
+                });
 
-                        <th class="text-center">
+            @endphp
 
-                            Usuários Ativos
+            <div id="usuarios-ativos-tbody-consolidado">
 
-                        </th>
+                @forelse($gruposSts as $sts => $unidades)
 
-                    </tr>
+                    <div
 
-                </thead>
+                        class="usuarios-ativos-sts"
 
+                        data-sts="{{ $sts }}"
 
-                <tbody id="usuarios-ativos-tbody-consolidado">
+                    >
 
-                    @forelse(
-                        $dados['porUnidade'] ?? [] as $unidade
-                    )
+                        <button
 
-                        <tr
-                            data-idunidade="{{ $unidade->idunidade }}"
+                            type="button"
+
+                            class="usuarios-ativos-sts-header"
+
+                            aria-expanded="false"
+
                         >
 
-                            <td>
+                            <span class="usuarios-ativos-sts-info">
 
-                                <i class="fas fa-hospital text-primary"></i>
+                                <span class="usuarios-ativos-sts-icon">
 
-                                {{ $unidade->unidade }}
-
-                            </td>
-
-
-                            <td class="text-center">
-
-                                <span
-                                    class="badge badge-success usuarios-ativos-total-linha"
-                                    data-idunidade="{{ $unidade->idunidade }}"
-                                >
-
-                                    {{ $unidade->total }}
+                                    <i class="fas fa-building"></i>
 
                                 </span>
 
-                            </td>
+                                <span class="usuarios-ativos-sts-nome">
 
-                        </tr>
+                                    {{ $sts }}
 
-                    @empty
+                                </span>
 
-                        <tr>
+                                <span class="usuarios-ativos-sts-total">
 
-                            <td
-                                colspan="2"
-                                class="text-center text-muted py-3"
-                            >
+                                    {{ $unidades->sum('total') }}
 
-                                <i class="fas fa-info-circle"></i>
+                                </span>
 
-                                Nenhuma unidade encontrada.
+                            </span>
 
-                            </td>
+                            <span class="usuarios-ativos-sts-chevron">
 
-                        </tr>
+                                <i class="fas fa-chevron-down"></i>
 
-                    @endforelse
+                            </span>
 
-                </tbody>
+                        </button>
 
-            </table>
+                        <div class="usuarios-ativos-sts-content">
+
+                            <div class="usuarios-ativos-unidades">
+
+                                @foreach($unidades as $unidade)
+
+                                    <div
+
+                                        class="usuarios-ativos-unidade"
+
+                                        data-idunidade="{{ $unidade->idunidade }}"
+
+                                    >
+
+                                        <div class="usuarios-ativos-unidade-nome">
+
+                                            <i class="fas fa-clinic-medical"></i>
+
+                                            <span>{{ $unidade->unidade }}</span>
+
+                                        </div>
+
+                                        <span
+
+                                            class="usuarios-ativos-total-linha"
+
+                                            data-idunidade="{{ $unidade->idunidade }}"
+
+                                        >
+
+                                            {{ $unidade->total }}
+
+                                        </span>
+
+                                    </div>
+
+                                @endforeach
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                @empty
+
+                    <div class="usuarios-ativos-vazio">
+
+                        <i class="fas fa-info-circle"></i>
+
+                        Nenhuma unidade encontrada.
+
+                    </div>
+
+                @endforelse
+
+            </div>
 
         </div>
 
@@ -176,252 +237,884 @@
 
 </div>
 
+<style>
+
+#widget-usuarios-ativos-consolidado {
+
+    border: 1px solid #dbe4ee;
+
+    border-radius: 9px;
+
+    overflow: hidden;
+
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .06);
+
+}
+
+#widget-usuarios-ativos-consolidado .card-header {
+
+    position: relative;
+
+    min-height: 42px;
+
+    padding: 8px 11px;
+
+    display: flex;
+
+    align-items: center;
+
+    background: linear-gradient(135deg, #f8fbff 0%, #eef5fc 100%);
+
+    border-bottom: 1px solid #dbe4ee;
+
+    overflow: hidden;
+
+}
+
+#widget-usuarios-ativos-consolidado .card-header h6 {
+
+    margin: 0;
+
+    color: #172554;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    line-height: 1.2;
+
+}
+
+#widget-usuarios-ativos-consolidado .card-header h6 i {
+
+    margin-right: 6px;
+
+    color: #0d6efd;
+
+}
+
+#widget-usuarios-ativos-consolidado .card-tools {
+
+    margin-left: auto;
+
+}
+
+#widget-usuarios-ativos-consolidado .card-tools .btn-tool {
+
+    width: 27px;
+
+    height: 27px;
+
+    padding: 0;
+
+    border-radius: 5px;
+
+    color: #64748b;
+
+    transition: all .16s ease;
+
+}
+
+#widget-usuarios-ativos-consolidado .card-tools .btn-tool:hover {
+
+    color: #0d6efd;
+
+    background: #e8f1ff;
+
+    transform: translateY(-1px);
+
+}
+
+#widget-usuarios-ativos-consolidado .card-body {
+
+    padding: 8px !important;
+
+    background: #fff;
+
+}
+
+/* Total geral */
+
+#widget-usuarios-ativos-consolidado .alert-primary {
+
+    display: flex;
+
+    align-items: center;
+
+    min-height: 36px;
+
+    margin: 0 0 7px !important;
+
+    padding: 5px 9px !important;
+
+    border: 1px solid #bfdbfe;
+
+    border-left: 3px solid #0d6efd;
+
+    border-radius: 6px;
+
+    background: linear-gradient(90deg, #eff6ff, #f8fbff);
+
+    color: #173b68;
+
+    font-size: 11.5px;
+
+    line-height: 1.2;
+
+}
+
+#widget-usuarios-ativos-consolidado .alert-primary > i {
+
+    margin-right: 6px;
+
+    color: #0d6efd;
+
+}
+
+#usuarios-ativos-total-consolidado {
+
+    margin-left: auto;
+
+    min-width: 34px;
+
+    padding: 4px 9px;
+
+    border-radius: 6px;
+
+    background: #0d6efd;
+
+    color: #fff;
+
+    text-align: center;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+}
+
+/* STS accordion */
+
+#usuarios-ativos-tbody-consolidado {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 6px;
+
+}
+
+.usuarios-ativos-sts {
+
+    overflow: hidden;
+
+    border: 1px solid #dbe4ee;
+
+    border-radius: 7px;
+
+    background: #fff;
+
+    transition: border-color .18s ease, box-shadow .18s ease;
+
+}
+
+.usuarios-ativos-sts:hover {
+
+    border-color: #bfdbfe;
+
+    box-shadow: 0 3px 9px rgba(13, 110, 253, .07);
+
+}
+
+.usuarios-ativos-sts-header {
+
+    width: 100%;
+
+    min-height: 43px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 7px 10px;
+
+    border: 0;
+
+    background: linear-gradient(90deg, #f1f7ff, #f8fbff);
+
+    color: #173b68;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    transition: *background* .18s ease;
+
+}
+
+.usuarios-ativos-sts-header:hover {
+
+    background: linear-gradient(90deg, #e7f1ff, #f5f9ff);
+
+}
+
+.usuarios-ativos-sts-info {
+
+    min-width: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+}
+
+.usuarios-ativos-sts-icon {
+
+    width: 29px;
+
+    height: 29px;
+
+    flex: 0 0 29px;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 6px;
+
+    background: #dbeafe;
+
+    color: #0d6efd;
+
+    font-size: 13px;
+
+}
+
+.usuarios-ativos-sts-nome {
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+
+    font-size: 12.5px;
+
+    font-weight: 700;
+
+    color: #173b68;
+
+}
+
+.usuarios-ativos-sts-total {
+
+    min-width: 34px;
+
+    padding: 4px 8px;
+
+    border-radius: 14px;
+
+    background: #0d6efd;
+
+    color: #fff;
+
+    text-align: center;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    line-height: 1.1;
+
+    box-shadow: 0 1px 4px rgba(13,110,253,.15);
+
+}
+
+.usuarios-ativos-sts-chevron {
+
+    width: 26px;
+
+    flex: 0 0 26px;
+
+    text-align: center;
+
+    color: #2563a8;
+
+    transition: transform .2s ease;
+
+}
+
+.usuarios-ativos-sts.is-open .usuarios-ativos-sts-chevron {
+
+    transform: rotate(180deg);
+
+}
+
+.usuarios-ativos-sts-content {
+
+    display: none;
+
+    padding: 7px;
+
+    background: #fbfdff;
+
+    border-top: 1px solid #e2eaf2;
+
+}
+
+.usuarios-ativos-sts.is-open .usuarios-ativos-sts-content {
+
+    display: block;
+
+    animation: usuariosStsOpen .18s ease both;
+
+}
+
+.usuarios-ativos-unidades {
+
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 6px;
+
+}
+
+.usuarios-ativos-unidade {
+
+    min-width: 0;
+
+    min-height: 43px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 6px;
+
+    padding: 6px 8px;
+
+    border: 1px solid #dbe4ee;
+
+    border-radius: 6px;
+
+    background: #fff;
+
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, *background* .16s ease;
+
+}
+
+.usuarios-ativos-unidade:hover {
+
+    transform: translateY(-1px);
+
+    border-color: #93c5fd;
+
+    background: #f8fbff;
+
+    box-shadow: 0 3px 8px rgba(13,110,253,.09);
+
+}
+
+.usuarios-ativos-unidade-nome {
+
+    min-width: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    color: #334155;
+
+    font-size: 11.5px;
+
+    font-weight: 600;
+
+    line-height: 1.2;
+
+}
+
+.usuarios-ativos-unidade-nome i {
+
+    flex: 0 0 auto;
+
+    color: #0d6efd;
+
+    font-size: 10px;
+
+}
+
+.usuarios-ativos-unidade-nome span {
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+
+}
+
+.usuarios-ativos-total-linha {
+
+    flex: 0 0 auto;
+
+    min-width: 27px;
+
+    height: 23px;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 2px 6px;
+
+    border-radius: 5px;
+
+    background: #dcfce7;
+
+    color: #15803d;
+
+    font-size: 10.5px;
+
+    font-weight: 700;
+
+    line-height: 1;
+
+}
+
+.usuarios-ativos-vazio {
+
+    min-height: 42px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 6px;
+
+    border: 1px dashed #cbd5e1;
+
+    border-radius: 7px;
+
+    color: #64748b;
+
+    font-size: 11.5px;
+
+}
+
+@keyframes usuariosStsOpen {
+
+    from { opacity: 0; transform: translateY(-3px); }
+
+    to { opacity: 1; transform: translateY(0); }
+
+}
+
+@media (max-width: 991.98px) {
+
+    .usuarios-ativos-unidades {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+}
+
+@media (max-width: 575.98px) {
+
+    #widget-usuarios-ativos-consolidado .card-header {
+
+        min-height: 40px;
+
+        padding: 7px 9px;
+
+    }
+
+    #widget-usuarios-ativos-consolidado .card-header h6 {
+
+        font-size: 13px;
+
+    }
+
+    .usuarios-ativos-sts-header {
+
+        min-height: 41px;
+
+        padding: 6px 8px;
+
+    }
+
+    .usuarios-ativos-sts-nome {
+
+        font-size: 11.5px;
+
+    }
+
+    .usuarios-ativos-unidades {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #widget-usuarios-ativos-consolidado *,
+
+    #widget-usuarios-ativos-consolidado *::before,
+
+    #widget-usuarios-ativos-consolidado *::after {
+
+        animation-duration: .01ms !important;
+
+        animation-iteration-count: 1 !important;
+
+        transition-duration: .01ms !important;
+
+    }
+
+}
+
+</style>
 
 @once
 
 <script>
+
 document.addEventListener('DOMContentLoaded', function () {
 
-    /*
-    |--------------------------------------------------------------------------
-    | Usuários Ativos - Visão Consolidado
-    |--------------------------------------------------------------------------
-    |
-    | O valor inicial vem do banco através do Service.
-    |
-    | Depois disso, a atualização acontece somente através do Reverb.
-    |
-    */
-
     if (
+
         typeof window.Echo === 'undefined' ||
+
         typeof window.Echo.private !== 'function'
+
     ) {
+
         console.warn(
+
             'Laravel Echo não está disponível para o widget consolidado.'
+
         );
 
         return;
-    }
 
+    }
 
     const totalElement = document.getElementById(
+
         'usuarios-ativos-total-consolidado'
+
     );
 
+    const container = document.getElementById(
 
-    const tbody = document.getElementById(
         'usuarios-ativos-tbody-consolidado'
+
     );
 
+    if (!totalElement || !container) {
 
-    if (!totalElement || !tbody) {
         return;
+
     }
 
+    function obterSts(unidade) {
 
-    /*
-    |--------------------------------------------------------------------------
-    | Função para atualizar a tabela
-    |--------------------------------------------------------------------------
-    */
+        return unidade.sts_descricao
+            ?? 'Sem STS';
 
-    function atualizarTabela(unidades) {
+    }
 
-        if (!Array.isArray(unidades)) {
-            return;
-        }
+    function agruparPorSts(unidades) {
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | Remove mensagem de "nenhuma unidade"
-        |--------------------------------------------------------------------------
-        */
-
-        const mensagemVazia =
-            tbody.querySelector(
-                'tr td[colspan="2"]'
-            );
-
-
-        if (mensagemVazia) {
-            tbody.innerHTML = '';
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Guarda as unidades que vieram no evento
-        |--------------------------------------------------------------------------
-        */
-
-        const idsRecebidos = [];
-
+        const grupos = {};
 
         unidades.forEach(function (unidade) {
 
-            const idunidade =
-                parseInt(unidade.idunidade);
+            const sts = obterSts(unidade);
 
+            if (!grupos[sts]) {
 
-            if (!idunidade) {
-                return;
+                grupos[sts] = [];
+
             }
 
-
-            idsRecebidos.push(idunidade);
-
-
-            let linha = tbody.querySelector(
-                'tr[data-idunidade="' +
-                idunidade +
-                '"]'
-            );
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Unidade já existe na tabela
-            |--------------------------------------------------------------------------
-            */
-
-            if (linha) {
-
-                const badge = linha.querySelector(
-                    '.usuarios-ativos-total-linha'
-                );
-
-
-                if (badge) {
-
-                    badge.textContent =
-                        unidade.total;
-                }
-
-
-                return;
-            }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Unidade nova
-            |--------------------------------------------------------------------------
-            |
-            | Caso uma unidade passe a ter usuários ativos e ainda não
-            | estivesse representada na tabela, criamos a linha.
-            |
-            */
-
-            linha = document.createElement('tr');
-
-            linha.dataset.idunidade =
-                idunidade;
-
-
-            linha.innerHTML = `
-                <td>
-                    <i class="fas fa-hospital text-primary"></i>
-                    ${unidade.nome ?? '-'}
-                </td>
-
-                <td class="text-center">
-
-                    <span
-                        class="badge badge-success usuarios-ativos-total-linha"
-                        data-idunidade="${idunidade}"
-                    >
-                        ${unidade.total}
-                    </span>
-
-                </td>
-            `;
-
-
-            tbody.appendChild(linha);
+            grupos[sts].push(unidade);
 
         });
 
+        return grupos;
 
-        /*
-        |--------------------------------------------------------------------------
-        | Remove unidades que não possuem mais usuários ativos
-        |--------------------------------------------------------------------------
-        */
+    }
 
-        Array.from(
-            tbody.querySelectorAll(
-                'tr[data-idunidade]'
-            )
-        ).forEach(function (linha) {
+    function escaparHtml(valor) {
 
-            const idunidade =
-                parseInt(
-                    linha.dataset.idunidade
-                );
+        const div = document.createElement('div');
 
+        div.textContent = valor ?? '-';
 
-            if (
-                idunidade &&
-                !idsRecebidos.includes(idunidade)
-            ) {
+        return div.innerHTML;
 
-                linha.remove();
+    }
+
+    function renderizarAccordion(unidades) {
+
+        if (!Array.isArray(unidades)) {
+
+            return;
+
+        }
+
+        const grupos = agruparPorSts(unidades);
+
+        const gruposOrdenados = Object.keys(grupos).sort(function (a, b) {
+
+            return a.localeCompare(b, 'pt-BR');
+
+        });
+
+        if (!gruposOrdenados.length) {
+
+            container.innerHTML = `
+
+                <div class="usuarios-ativos-vazio">
+
+                    <i class="fas fa-info-circle"></i>
+
+                    Nenhuma unidade encontrada.
+
+                </div>
+
+            `;
+
+            return;
+
+        }
+
+        const abertoAtual = container.querySelector(
+
+            '.usuarios-ativos-sts.is-open'
+
+        );
+
+        const stsAberto = abertoAtual
+
+            ? abertoAtual.dataset.sts
+
+            : null;
+
+        container.innerHTML = '';
+
+        gruposOrdenados.forEach(function (sts) {
+
+            const lista = grupos[sts];
+
+            const totalSts = lista.reduce(function (total, unidade) {
+
+                return total + (parseInt(unidade.total) || 0);
+
+            }, 0);
+
+            const bloco = document.createElement('div');
+
+            bloco.className = 'usuarios-ativos-sts';
+
+            bloco.dataset.sts = sts;
+
+            if (stsAberto && stsAberto === sts) {
+
+                bloco.classList.add('is-open');
+
             }
+
+            bloco.innerHTML = `
+
+                <button
+
+                    type="button"
+
+                    class="usuarios-ativos-sts-header"
+
+                    aria-expanded="${stsAberto === sts ? 'true' : 'false'}"
+
+                >
+
+                    <span class="usuarios-ativos-sts-info">
+
+                        <span class="usuarios-ativos-sts-icon">
+
+                            <i class="fas fa-building"></i>
+
+                        </span>
+
+                        <span class="usuarios-ativos-sts-nome">
+
+                            ${escaparHtml(sts)}
+
+                        </span>
+
+                        <span class="usuarios-ativos-sts-total">
+
+                            ${totalSts}
+
+                        </span>
+
+                    </span>
+
+                    <span class="usuarios-ativos-sts-chevron">
+
+                        <i class="fas fa-chevron-down"></i>
+
+                    </span>
+
+                </button>
+
+                <div class="usuarios-ativos-sts-content">
+
+                    <div class="usuarios-ativos-unidades"></div>
+
+                </div>
+
+            `;
+
+            const unidadesContainer = bloco.querySelector(
+
+                '.usuarios-ativos-unidades'
+
+            );
+
+            lista.forEach(function (unidade) {
+
+                const idunidade = parseInt(unidade.idunidade);
+
+                if (!idunidade) {
+
+                    return;
+
+                }
+
+                const item = document.createElement('div');
+
+                item.className = 'usuarios-ativos-unidade';
+
+                item.dataset.idunidade = idunidade;
+                if (unidade.id_sts !== null && typeof unidade.id_sts !== 'undefined') {
+                    item.dataset.idSts = unidade.id_sts;
+                }
+
+                item.innerHTML = `
+
+                    <div class="usuarios-ativos-unidade-nome">
+
+                        <i class="fas fa-clinic-medical"></i>
+
+                        <span>${escaparHtml(unidade.nome ?? unidade.unidade ?? '-')}</span>
+
+                    </div>
+
+                    <span
+
+                        class="usuarios-ativos-total-linha"
+
+                        data-idunidade="${idunidade}"
+
+                    >
+
+                        ${unidade.total ?? 0}
+
+                    </span>
+
+                `;
+
+                unidadesContainer.appendChild(item);
+
+            });
+
+            container.appendChild(bloco);
 
         });
 
     }
 
+    container.addEventListener('click', function (event) {
 
-    /*
-    |--------------------------------------------------------------------------
-    | Escuta o canal consolidado
-    |--------------------------------------------------------------------------
-    */
+        const header = event.target.closest(
+
+            '.usuarios-ativos-sts-header'
+
+        );
+
+        if (!header) {
+
+            return;
+
+        }
+
+        const bloco = header.closest('.usuarios-ativos-sts');
+
+        const aberto = bloco.classList.toggle('is-open');
+
+        header.setAttribute(
+
+            'aria-expanded',
+
+            aberto ? 'true' : 'false'
+
+        );
+
+    });
 
     window.Echo
+
         .private('usuarios.ativos.consolidado')
+
         .listen(
+
             '.usuarios.ativos.atualizados',
+
             function (event) {
 
-                /*
-                |--------------------------------------------------------------------------
-                | Total geral
-                |--------------------------------------------------------------------------
-                */
-
                 if (
-                    typeof event.total_consolidado !==
-                    'undefined'
+
+                    typeof event.total_consolidado !== 'undefined'
+
                 ) {
 
                     totalElement.textContent =
+
                         event.total_consolidado;
+
                 }
 
+                if (Array.isArray(event.unidades)) {
 
-                /*
-                |--------------------------------------------------------------------------
-                | Totais por unidade
-                |--------------------------------------------------------------------------
-                */
+                    renderizarAccordion(event.unidades);
 
-                if (
-                    Array.isArray(event.unidades)
-                ) {
-
-                    atualizarTabela(
-                        event.unidades
-                    );
                 }
 
             }
+
         );
 
 });
+
 </script>
 
 @endonce

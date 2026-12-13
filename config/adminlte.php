@@ -478,6 +478,14 @@ return [
         'can' =>'ti',
         'icon'  => 'fas fa-network-wired',
     ],
+
+    // Módulo independente: acesso concedido individualmente pelo super-admin.
+    [
+        'text'  => 'Deslocamentos',
+        'route' => 'deslocamentos.index',
+        'can'   => 'deslocamentos',
+        'icon'  => 'fas fa-route',
+    ],
 //     [
 //         'text'    => 'TI',
 //         'icon'    => 'fas fa-network-wired',
@@ -610,29 +618,50 @@ return [
         
         // ],
         //  ],
+[
+    'text'  => 'Malote',
+    'icon'  => 'fas fa-box-open',
+    'can' => 'malote',
+    'route' => 'malote.central.index',
+],
 
+[
+    'text'  => 'Kanban',
+    'icon'  => 'fas fa-columns',
+    'route' => 'kanban.index',
+],
     
-    [
-        'text'    => 'Votação ',
-        'icon'    => 'fas fa-vote-yea',
-        'can'     => 'usuario-eleicao',
-        'submenu' => [
-          
-            [
+[
+    'text'    => 'Votação ',
+    'icon'    => 'fas fa-vote-yea',
+    'can'     => 'usuario-eleicao',
+    'submenu' => [
+
+        [
             'text'  => 'Comissão de Votação',
             'icon'  => 'fas fa-vote-yea',
-            'can'     => 'comissao-eleicao',
+            'can'   => 'comissao-eleicao',
             'route' => 'votacao-comissao.index',
-            ],
-               [
+        ],
+
+        [
+            'text'  => 'Participação na Votação',
+            'icon'  => 'fas fa-vote-yea',
+            'votacao_nucleo' => true,
+            'route' => 'votacao.nucleo.relatorio',
+        ],
+
+        [
             'text' => 'Gestão Eleitoral',
             'icon' => 'fas fa-vote-yea',
             'can' => 'usuario-eleicao',
             'route' => 'votacao-central.index',
         ],
-         
-        ],
+
     ],
+],
+
+
 [
     'text' => 'Reserva de Sala',
     'icon' => 'fas fa-door-open',
@@ -712,7 +741,8 @@ return [
         [
         'text' => 'PSE',
         'icon' => 'fas fa-school',
-        'can' => ['pse-unidades', 'pse-gestao'],
+        //'can' => ['pse-unidades', 'pse-gestao'],
+        'can' => ['pse-gestao'],
         'route' => 'pse-central.index',
         ],
 
@@ -732,8 +762,10 @@ return [
     'text' => 'Protocolos',
     'icon' => 'fas fa-clipboard-list',
     'can' => 'protocolos-enfermagem',
+    'protocolos_acesso' => true,
     'route' => 'protocolos_painel.index',
 ],
+
 
 
 [
@@ -795,6 +827,8 @@ return [
         App\Menu\Filters\TransportesAdminFilter::class,
         App\Menu\Filters\ReservaSalasAdminFilter::class,
         App\Menu\Filters\AtividadesExternasAdminFilter::class,
+        App\Menu\Filters\VotacaoNucleoFilter::class,
+        App\Menu\Filters\ProtocolosFilter::class,
         JeroenNoten\LaravelAdminLte\Menu\Filters\HrefFilter::class,
         JeroenNoten\LaravelAdminLte\Menu\Filters\SearchFilter::class,
         JeroenNoten\LaravelAdminLte\Menu\Filters\ActiveFilter::class,
@@ -919,7 +953,7 @@ return [
             'auto_show_new_tab' => true,
             'use_navbar_items' => true,
         ],
-    ],
+    ], 
 
     /*
     |--------------------------------------------------------------------------
@@ -935,3 +969,4 @@ return [
 
     'livewire' => false,
 ];
+ 

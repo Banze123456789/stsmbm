@@ -1264,6 +1264,70 @@
         min-height: 85px;
     }
 }
+
+
+/* =========================================================
+   PADRÃO NOVO SIS20 — ADICIONAR SOLICITAÇÃO NA VIAGEM
+   Somente apresentação visual.
+   Rotas, variáveis, campos, IDs e JavaScript preservados.
+   ========================================================= */
+
+/* Cabeçalho */
+.content-header h1 { font-size: 24px !important; }
+.content-header h1 i { font-size: 18px !important; }
+.content-header small { font-size: 12px !important; }
+.content-header .btn { font-size: 12px !important; }
+
+/* Alertas */
+.alert { font-size: 12px !important; }
+.alert small { font-size: 11px !important; }
+
+/* Cards */
+.card-header .card-title { font-size: 15px !important; }
+.card-header .card-title i { font-size: 13px !important; }
+
+/* Labels e campos */
+label { font-size: 12px !important; }
+.form-control,
+select,
+input,
+textarea { font-size: 12px !important; }
+
+/* Solicitações */
+.form-check-label { font-size: 12.5px !important; }
+.form-check-label > strong { font-size: 12.5px !important; }
+.form-check-label small { font-size: 11px !important; }
+
+/* Badges */
+.badge { font-size: 11px !important; }
+
+/* Textos secundários */
+small,
+.text-muted { font-size: 11px !important; }
+
+/* Botões */
+.btn,
+.btn-sm { font-size: 12px !important; }
+
+.btn-xs { font-size: 11px !important; }
+
+/* Indicadores de ocupação */
+.card-info .alert { font-size: 12px !important; }
+.card-info .alert strong { font-size: 12px !important; }
+.card-info .alert h4 { font-size: 24px !important; }
+
+/* Barra de ações */
+.d-flex.justify-content-between.mb-3 .btn { font-size: 12px !important; }
+
+/* Responsivo */
+@media (max-width: 768px) {
+    .content-header h1 { font-size: 20px !important; }
+    .content-header small { font-size: 12px !important; }
+    .card-header .card-title { font-size: 15px !important; }
+    .form-check-label { font-size: 12.5px !important; }
+    .btn,
+    .btn-sm { font-size: 12px !important; }
+}
 </style>
 @stop
 

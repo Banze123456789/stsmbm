@@ -40,6 +40,51 @@ class RelatorioController extends Controller
             now()->format('Y-m-d')
         );
 
+        /*
+        |--------------------------------------------------------------------------
+        | LIMITE DO PERÍODO: MÁXIMO DE 3 MESES
+        |--------------------------------------------------------------------------
+        | Validação exclusiva do Relatório de Utilização dos Transportes.
+        | Aceita períodos passados ou futuros, sem alterar as datas informadas.
+        */
+        $erroPeriodo = null;
+        $periodoValido = true;
+
+        if (empty($dataInicial) || empty($dataFinal)) {
+            $periodoValido = false;
+            $erroPeriodo = 'Informe a data inicial e a data final. O período máximo permitido para consulta é de 3 meses.';
+        } elseif (
+            !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $dataInicial)
+            || !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $dataFinal)
+        ) {
+            $periodoValido = false;
+            $erroPeriodo = 'Informe datas válidas. O período máximo permitido para consulta é de 3 meses.';
+        } else {
+            try {
+                $inicioPeriodo = Carbon::createFromFormat('!Y-m-d', $dataInicial);
+                $fimPeriodo = Carbon::createFromFormat('!Y-m-d', $dataFinal);
+
+                if (
+                    !$inicioPeriodo
+                    || !$fimPeriodo
+                    || $inicioPeriodo->format('Y-m-d') !== $dataInicial
+                    || $fimPeriodo->format('Y-m-d') !== $dataFinal
+                ) {
+                    $periodoValido = false;
+                    $erroPeriodo = 'Informe datas válidas. O período máximo permitido para consulta é de 3 meses.';
+                } elseif ($inicioPeriodo->gt($fimPeriodo)) {
+                    $periodoValido = false;
+                    $erroPeriodo = 'A data inicial não pode ser maior que a data final.';
+                } elseif ($fimPeriodo->gt($inicioPeriodo->copy()->addMonthsNoOverflow(3))) {
+                    $periodoValido = false;
+                    $erroPeriodo = 'O período informado ultrapassa o limite permitido. A consulta permite no máximo 3 meses.';
+                }
+            } catch (\Throwable $e) {
+                $periodoValido = false;
+                $erroPeriodo = 'Informe datas válidas. O período máximo permitido para consulta é de 3 meses.';
+            }
+        }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -95,19 +140,25 @@ class RelatorioController extends Controller
             ->where(
                 'transportes_agendamentos.ativo',
                 true
-            )
-
-            ->whereDate(
-                'transportes_agendamentos.inicio',
-                '>=',
-                $dataInicial
-            )
-
-            ->whereDate(
-                'transportes_agendamentos.inicio',
-                '<=',
-                $dataFinal
             );
+
+        if ($periodoValido) {
+            $agendamentos
+                ->whereDate(
+                    'transportes_agendamentos.inicio',
+                    '>=',
+                    $dataInicial
+                )
+                ->whereDate(
+                    'transportes_agendamentos.inicio',
+                    '<=',
+                    $dataFinal
+                );
+        } else {
+            // Mantém os cálculos e a estrutura da tela, mas não retorna dados
+            // quando o período informado é inválido ou ultrapassa 3 meses.
+            $agendamentos->whereRaw('1 = 0');
+        }
 
 
         /*
@@ -398,6 +449,8 @@ class RelatorioController extends Controller
             compact(
                 'dataInicial',
                 'dataFinal',
+                'erroPeriodo',
+                'periodoValido',
                 'motoristaId',
                 'veiculoId',
                 'motoristas',

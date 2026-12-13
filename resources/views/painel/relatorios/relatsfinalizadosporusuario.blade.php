@@ -217,14 +217,14 @@
 
 .sis20-page-header h1{
     margin:0;
-    font-size:22px;
+    font-size:24px;
     font-weight:600;
     color:#343a40;
 }
 
 .sis20-subtitle{
     margin-top:3px;
-    font-size:11px;
+    font-size:12px;
     color:#6c757d;
 }
 
@@ -264,13 +264,13 @@
 }
 
 .sis20-card-title{
-    font-size:14px;
+    font-size:15px;
     font-weight:600;
     color:#343a40;
 }
 
 .sis20-card-subtitle{
-    font-size:10px;
+    font-size:12px;
     color:#6c757d;
     margin-top:1px;
 }
@@ -282,7 +282,7 @@
 .sis20-label{
     display:block;
     margin-bottom:4px;
-    font-size:11px;
+    font-size:12px;
     font-weight:600;
     color:#495057;
 }
@@ -302,12 +302,12 @@
 }
 
 .sis20-metric{
-    min-height:35px;
+    min-height:46px;
     border:1px solid #dce6f1;
     border-left:3px solid #007bff;
     background:#f6faff;
-    border-radius:6px;
-    padding:5px 10px;
+    border-radius:7px;
+    padding:6px 10px;
     display:flex;
     align-items:center;
     justify-content:space-between;
@@ -315,13 +315,13 @@
 }
 
 .sis20-metric-label{
-    font-size:10px;
+    font-size:12px;
     color:#5f6b76;
     white-space:nowrap;
 }
 
 .sis20-metric-value{
-    font-size:14px;
+    font-size:24px;
     font-weight:700;
     color:#007bff;
     white-space:nowrap;
@@ -334,7 +334,7 @@
     gap:8px;
     padding:7px 10px;
     border-radius:6px;
-    font-size:10px;
+    font-size:11px;
 }
 
 .sis20-notice-secondary{
@@ -364,13 +364,13 @@
 }
 
 .sis20-section-title{
-    font-size:13px;
+    font-size:15px;
     font-weight:600;
     color:#343a40;
 }
 
 .sis20-section-subtitle{
-    font-size:10px;
+    font-size:12px;
     color:#6c757d;
     margin-top:2px;
 }
@@ -379,7 +379,7 @@
     display:flex;
     align-items:center;
     gap:12px;
-    font-size:10px;
+    font-size:11px;
     color:#6c757d;
 }
 
@@ -394,7 +394,7 @@
 
 .sis20-table{
     margin-bottom:0 !important;
-    font-size:11px;
+    font-size:12.5px;
 }
 
 .sis20-table thead th{
@@ -402,7 +402,7 @@
     background:#343a40;
     color:#fff;
     border-color:#454d55;
-    font-size:10px;
+    font-size:11.5px;
     font-weight:600;
     letter-spacing:.2px;
 }
@@ -418,31 +418,31 @@
 }
 
 .paciente-nome{
-    font-size:11px;
+    font-size:12.5px;
     font-weight:600;
     color:#343a40;
 }
 
 .setor-cell,
 .profissional-cell{
-    font-size:10.5px;
+    font-size:12px;
     color:#59636e;
 }
 
 .data-cell{
     color:#59636e;
-    font-size:10.5px;
+    font-size:12px;
 }
 
 .sis20-status{
     padding:4px 7px;
     border-radius:5px;
-    font-size:9px;
+    font-size:11px;
     font-weight:600;
 }
 
 .dataTables_wrapper{
-    font-size:11px;
+    font-size:12px;
 }
 
 .dataTables_wrapper .dataTables_filter{
@@ -451,14 +451,14 @@
 
 .dataTables_wrapper .dataTables_filter label,
 .dataTables_wrapper .dataTables_length label{
-    font-size:10px;
+    font-size:11px;
     color:#6c757d;
 }
 
 .dataTables_wrapper .dataTables_filter input,
 .dataTables_wrapper .dataTables_length select{
     height:30px;
-    font-size:11px;
+    font-size:12px;
     border:1px solid #ced4da;
     border-radius:5px;
     padding:3px 7px;
@@ -469,14 +469,14 @@
 }
 
 .dt-button{
-    font-size:11px !important;
+    font-size:12px !important;
     padding:5px 9px !important;
     border-radius:5px !important;
 }
 
 .dataTables_wrapper .dataTables_info,
 .dataTables_wrapper .dataTables_paginate{
-    font-size:10px;
+    font-size:11px;
     margin-top:8px;
 }
 
@@ -487,15 +487,16 @@
     }
 
     .sis20-page-header h1{
-        font-size:19px;
+        font-size:20px;
     }
 
     .sis20-subtitle{
-        font-size:10px;
+        font-size:11px;
     }
 
     .sis20-btn-voltar{
         flex-shrink:0;
+        font-size:12px;
     }
 
     .sis20-filter-body,

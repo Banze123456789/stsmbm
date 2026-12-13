@@ -102,7 +102,7 @@
                 <div class="access-content">
 
                     <h6>
-                        Lançar Atividade
+                        Atividades
                     </h6>
 
                     <p>

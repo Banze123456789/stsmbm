@@ -1257,6 +1257,202 @@
             }
         }
 
+
+
+/* =========================================================
+   PADRÃO NOVO SIS20 — AGENDA DE TRANSPORTES
+   Somente apresentação visual.
+   Rotas, variáveis, IDs, FullCalendar e JavaScript preservados.
+   ========================================================= */
+
+/* Cabeçalho */
+.agenda-title-area h1 {
+    font-size: 24px !important;
+}
+
+.agenda-title-area h1 i {
+    font-size: 18px !important;
+}
+
+.agenda-title-area small {
+    font-size: 12px !important;
+}
+
+.agenda-header-actions .btn {
+    font-size: 12px !important;
+}
+
+/* Cards */
+.content .card-header .card-title {
+    font-size: 15px !important;
+}
+
+.content .card-header .card-title i {
+    font-size: 13px !important;
+}
+
+/* Indicadores */
+.small-box h3 {
+    font-size: 24px !important;
+}
+
+.small-box p {
+    font-size: 12px !important;
+}
+
+.small-box .icon {
+    font-size: 28px !important;
+}
+
+/* Alertas */
+.alert {
+    font-size: 12px !important;
+}
+
+.alert .small,
+.alert small {
+    font-size: 11px !important;
+}
+
+/* Ocupação */
+.ocupacao-nome {
+    font-size: 12.5px !important;
+}
+
+.ocupacao-status {
+    font-size: 11px !important;
+}
+
+.ocupacao-transporte {
+    font-size: 12px !important;
+}
+
+.ocupacao-horario {
+    font-size: 12px !important;
+}
+
+.ocupacao-rota {
+    font-size: 11px !important;
+}
+
+/* Filtros */
+.content .form-group label {
+    font-size: 12px !important;
+}
+
+.content .form-control,
+.content select.form-control {
+    font-size: 12px !important;
+}
+
+/* Linha do tempo */
+.linha-tempo-header-col {
+    font-size: 11.5px !important;
+}
+
+.linha-tempo-hora {
+    font-size: 11.5px !important;
+}
+
+.linha-tempo-motorista {
+    font-size: 12px !important;
+}
+
+.linha-tempo-veiculo-nome {
+    font-size: 12px !important;
+}
+
+.linha-tempo-placa {
+    font-size: 11px !important;
+}
+
+.linha-tempo-horario {
+    font-size: 11px !important;
+}
+
+.linha-tempo-rota {
+    font-size: 11px !important;
+}
+
+.linha-tempo-vazia {
+    font-size: 12px !important;
+}
+
+/* FullCalendar */
+#calendar {
+    font-size: 12px !important;
+}
+
+#calendar .fc-toolbar-title {
+    font-size: 15px !important;
+}
+
+#calendar .fc-button {
+    font-size: 11px !important;
+}
+
+#calendar .fc-col-header-cell-cushion {
+    font-size: 11px !important;
+}
+
+#calendar .fc-daygrid-day-number {
+    font-size: 11px !important;
+}
+
+#calendar .fc-event-main {
+    font-size: 11px !important;
+}
+
+#calendar .fc-more-link {
+    font-size: 11px !important;
+}
+
+/* Badges */
+.badge {
+    font-size: 11px !important;
+}
+
+/* Textos secundários */
+small,
+.text-muted {
+    font-size: 11px !important;
+}
+
+/* Responsivo */
+@media (max-width: 767.98px) {
+    .agenda-title-area h1 {
+        font-size: 20px !important;
+    }
+
+    .agenda-title-area small {
+        font-size: 12px !important;
+    }
+
+    .content .card-header .card-title {
+        font-size: 15px !important;
+    }
+
+    .small-box h3 {
+        font-size: 24px !important;
+    }
+
+    .small-box p {
+        font-size: 12px !important;
+    }
+
+    .content .form-control,
+    .content select.form-control {
+        font-size: 12px !important;
+    }
+
+    #calendar .fc-toolbar-title {
+        font-size: 15px !important;
+    }
+
+    #calendar .fc-button {
+        font-size: 11px !important;
+    }
+}
 </style>
 
 @stop

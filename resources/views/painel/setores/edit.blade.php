@@ -3,14 +3,14 @@
 @section('title', 'Editar de Setor')
 
 @section('content_header')
-    <h1>Editar de Setor</h1>
+    <div class="sis20-page-header"><h1><i class="fas fa-layer-group mr-2"></i>Editar Setor</h1><div class="sis20-subtitle">Atualize a unidade e o nome do setor.</div></div>
 @stop
 
 @section('content')
 
-<div class="card">
+<div class="card sis20-form-card">
     <div class="card-header">
-        <h3 class="card-title">Editar Setor</h3>
+        <h3 class="card-title"><i class="fas fa-edit text-primary"></i>Editar Setor</h3>
     </div>
 
     <form action="{{ route('painelsetor.update', $setor->painel_setoresespecialidades_id) }}" method="POST" id="form_gravar" name="form_gravar">
@@ -22,7 +22,7 @@
 
             {{-- Unidade --}}
             <div class="form-group">
-                <label for="idunidade">Unidade</label>
+                <label for="idunidade"><i class="fas fa-building mr-1 text-muted"></i>Unidade</label>
                 <select name="idunidade" id="idunidade" class="form-control" required>
                     <option value="0">Selecione...</option>
                     @foreach($unidades as $unidade)
@@ -36,7 +36,7 @@
 
             {{-- Nome do Setor --}}
             <div class="form-group">
-                <label for="nome">Nome do Setor</label>
+                <label for="nome"><i class="fas fa-layer-group mr-1 text-muted"></i>Nome do Setor</label>
                 <input type="text" name="nome" id="nome"
                         class="form-control"
                         placeholder="Digite o nome do setor"
@@ -65,6 +65,32 @@
 
 @stop
 
+
+@section('css')
+<style>
+
+.sis20-page-header{margin-bottom:14px;}
+.sis20-page-header h1{font-size:24px;font-weight:700;margin:0;color:#343a40;line-height:1.2;}
+.sis20-page-header .sis20-subtitle{font-size:12px;color:#6c757d;margin-top:3px;}
+.sis20-form-card{border:0;border-radius:10px;box-shadow:0 3px 14px rgba(0,0,0,.07);overflow:hidden;}
+.sis20-form-card .card-header{background:#fff;border-bottom:1px solid #edf0f2;padding:13px 16px;}
+.sis20-form-card .card-title{font-size:15px;font-weight:600;color:#343a40;margin:0;}
+.sis20-form-card .card-title i{margin-right:7px;}
+.sis20-form-card .card-body{padding:18px;}
+.sis20-form-card label{font-size:12px;font-weight:600;color:#495057;margin-bottom:5px;}
+.sis20-form-card .form-control{font-size:12px;height:36px;border-radius:6px;border-color:#dfe3e7;box-shadow:none;}
+.sis20-form-card .form-control:focus{border-color:#80bdff;box-shadow:0 0 0 .12rem rgba(0,123,255,.10);}
+.sis20-form-card .card-footer{background:#fff;border-top:1px solid #edf0f2;padding:12px 16px;display:flex;justify-content:flex-end;gap:7px;}
+.sis20-form-card .btn{font-size:12px;font-weight:600;border-radius:6px;padding:7px 13px;}
+@media(max-width:576px){
+ .sis20-page-header h1{font-size:21px;}
+ .sis20-form-card .card-body{padding:14px;}
+ .sis20-form-card .card-footer{justify-content:stretch;flex-direction:column-reverse;}
+ .sis20-form-card .card-footer .btn{width:100%;}
+}
+
+</style>
+@stop
 
 @section('js')
  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/4.4.0/bootbox.min.js"></script>

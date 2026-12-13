@@ -12,26 +12,19 @@ class VotacaoVoto extends Model
 
     protected $table = 'votacao_votos';
 
-   protected $fillable = [
-
+    protected $fillable = [
         'evento_id',
-
         'candidato_id',
-
         'tipo_voto',
-
         'usuario_id',
-
         'idunidade',
-
         'ip',
-
+        'dispositivo',
+        'sistema_operacional',
+        'navegador',
         'email',
-
         'protocolo',
-
-        'ativo'
-
+        'ativo',
     ];
 
     protected $casts = [

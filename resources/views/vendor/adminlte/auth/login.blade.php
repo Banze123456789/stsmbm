@@ -214,7 +214,7 @@ a {
 
 @if($passResetUrl)
 <p class="text-center my-1">
-    {{-- <a href="{{ $passResetUrl }}">Esqueci minha senha</a> --}}
+    {{-- <a href="{{ $passResetUrl }}">Esqueci minha senha sss</a> --}}
 </p>
 @endif
 

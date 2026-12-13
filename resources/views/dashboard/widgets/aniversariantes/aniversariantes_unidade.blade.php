@@ -1940,7 +1940,7 @@
 
     cursor: pointer;
 
-    transition: **background** .15s ease, transform .15s ease;
+    transition: background .15s ease, transform .15s ease;
 
 }
 
@@ -3936,6 +3936,153 @@
         transform: none !important;
         height: 78px !important;
         min-height: 78px !important;
+    }
+}
+</style>
+
+
+<style>
+/* ==========================================================
+   HOVER FINAL — CARD DO ANIVERSARIANTE CRESCE MAIS
+   Somente visual. Lógica, filtros, Echo e atualização preservados.
+   ========================================================== */
+
+#aniversariantes-unidade-widget .aniversariantes-list {
+    position: relative;
+}
+
+/* Estado normal */
+#aniversariantes-unidade-widget .aniversariante-item {
+    position: relative !important;
+    z-index: 1;
+    transition:
+        flex-basis .18s ease,
+        width .18s ease,
+        min-width .18s ease,
+        max-width .18s ease,
+        height .18s ease,
+        min-height .18s ease,
+        padding .18s ease,
+        transform .18s ease,
+        box-shadow .18s ease,
+        border-color .18s ease !important;
+}
+
+/* Ao passar o mouse:
+   - fica significativamente maior
+   - mostra mais informações
+   - ganha destaque sobre os demais
+*/
+#aniversariantes-unidade-widget .aniversariante-item:hover {
+    flex: 0 0 310px !important;
+    width: 310px !important;
+    min-width: 310px !important;
+    max-width: 310px !important;
+    height: 96px !important;
+    min-height: 96px !important;
+
+    padding: 10px 12px !important;
+    gap: 11px !important;
+
+    transform: translateY(-5px) !important;
+    z-index: 100 !important;
+
+    border-color: #8fc8f5 !important;
+    background: #ffffff !important;
+    box-shadow:
+        0 12px 28px rgba(20, 78, 130, .20),
+        0 0 0 2px rgba(8, 126, 240, .07) !important;
+}
+
+/* Foto cresce junto */
+#aniversariantes-unidade-widget .aniversariante-item:hover .aniversariante-foto-wrapper,
+#aniversariantes-unidade-widget .aniversariante-item:hover .aniversariante-foto {
+    width: 68px !important;
+    height: 68px !important;
+    flex: 0 0 68px !important;
+}
+
+/* Nome maior no hover */
+#aniversariantes-unidade-widget .aniversariante-item:hover .aniversariante-nome {
+    font-size: .78rem !important;
+    line-height: 16px !important;
+    color: #103c73 !important;
+}
+
+/* Data maior */
+#aniversariantes-unidade-widget .aniversariante-item:hover .aniversariante-data-visivel {
+    margin-top: 4px !important;
+    font-size: .64rem !important;
+    line-height: 12px !important;
+}
+
+/* Detalhes aparecem no card expandido */
+#aniversariantes-unidade-widget .aniversariante-item:hover .aniversariante-hover-detalhes {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    max-width: 150px !important;
+    opacity: 1 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+}
+
+/* Informações do hover */
+#aniversariantes-unidade-widget .aniversariante-item:hover .aniversariante-hover-detalhes > div {
+    max-width: 150px !important;
+    font-size: .59rem !important;
+    line-height: 11px !important;
+}
+
+/* Ícone do card */
+#aniversariantes-unidade-widget .aniversariante-item:hover .aniversariante-card-icon {
+    width: 34px !important;
+    height: 34px !important;
+    flex: 0 0 34px !important;
+    font-size: .88rem !important;
+}
+
+/* Garante que o card ativo fique acima dos vizinhos */
+#aniversariantes-unidade-widget .aniversariante-item:hover .aniversariante-foto-wrapper {
+    z-index: 2;
+}
+
+/* Tablet: expansão um pouco menor */
+@media (max-width: 1100px) {
+    #aniversariantes-unidade-widget .aniversariante-item:hover {
+        flex-basis: 285px !important;
+        width: 285px !important;
+        min-width: 285px !important;
+        max-width: 285px !important;
+        height: 92px !important;
+        min-height: 92px !important;
+    }
+}
+
+/* Celular: não expandir fisicamente para evitar problemas de toque/scroll.
+   Mantém apenas o destaque visual. */
+@media (max-width: 600px) {
+    #aniversariantes-unidade-widget .aniversariante-item:hover {
+        flex: 0 0 155px !important;
+        width: 155px !important;
+        min-width: 155px !important;
+        max-width: 155px !important;
+        height: 78px !important;
+        min-height: 78px !important;
+        padding: 7px 9px !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 8px 18px rgba(20, 78, 130, .14) !important;
+    }
+
+    #aniversariantes-unidade-widget .aniversariante-item:hover .aniversariante-foto-wrapper,
+    #aniversariantes-unidade-widget .aniversariante-item:hover .aniversariante-foto {
+        width: 55px !important;
+        height: 55px !important;
+        flex-basis: 55px !important;
+    }
+
+    #aniversariantes-unidade-widget .aniversariante-item:hover .aniversariante-hover-detalhes {
+        display: none !important;
     }
 }
 </style>

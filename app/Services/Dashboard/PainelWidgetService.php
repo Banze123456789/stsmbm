@@ -5,6 +5,7 @@ namespace App\Services\Dashboard;
 use App\Models\PainelChamador\PainelFilaAtendimento;
 use App\Models\PainelChamador\PainelFilaStatusAtendimento;
 use App\Models\Unidade;
+use App\Models\Sts;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
@@ -197,6 +198,8 @@ class PainelWidgetService
      * Mantém a mesma regra que já existia no sistema:
      * a unidade é considerada configurada quando existe
      * registro em painel_fila_atendimentos.
+     *
+     * Agora também retorna a STS da unidade.
      */
     private function unidadesConfiguradas(): Collection
     {
@@ -209,12 +212,25 @@ class PainelWidgetService
                 'painel_fila_atendimentos.idunidade'
             )
 
+            ->leftJoin(
+                'sts',
+                'sts.id_sts',
+                '=',
+                'u.id_sts'
+            )
+
             ->select(
                 'u.idunidade',
-                'u.unidade'
+                'u.unidade',
+                'u.id_sts',
+                'sts.descricao as sts_descricao'
             )
 
             ->distinct()
+
+            ->orderBy(
+                'sts.descricao'
+            )
 
             ->orderBy(
                 'u.unidade'
@@ -240,16 +256,38 @@ class PainelWidgetService
                 ])
             );
 
-            $unidade = Unidade::where(
-                'idunidade',
-                $idunidade
-            )->first();
+            $unidade = Unidade::query()
+
+                ->leftJoin(
+                    'sts',
+                    'sts.id_sts',
+                    '=',
+                    'unidades.id_sts'
+                )
+
+                ->where(
+                    'unidades.idunidade',
+                    $idunidade
+                )
+
+                ->select(
+                    'unidades.idunidade',
+                    'unidades.unidade',
+                    'unidades.id_sts',
+                    'sts.descricao as sts_descricao'
+                )
+
+                ->first();
 
             $dados->push([
 
                 'idunidade' => $idunidade,
 
                 'unidade' => $unidade->unidade ?? '-',
+
+                'id_sts' => $unidade->id_sts ?? null,
+
+                'sts_descricao' => $unidade->sts_descricao ?? null,
 
                 'aguardando' => (clone $base)
                     ->where(
@@ -297,7 +335,7 @@ class PainelWidgetService
             'unidade' => '-',
 
             'aguardando' => 0,
-
+ 
             'chamando' => 0,
 
             'finalizados' => 0,

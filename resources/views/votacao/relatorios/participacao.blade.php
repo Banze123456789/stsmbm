@@ -450,7 +450,7 @@
                                 <tr>
 
 
-                                    <td colspan="5" class="text-center">
+                                    <td colspan="9" class="text-center">
 
 
                                         Nenhuma informação encontrada.
@@ -784,7 +784,27 @@
                                 </th>
 
 
-                                <th>
+                                <th class="text-center">
+                                    Dispositivo
+                                </th>
+
+
+                                <th class="text-center">
+                                    Sistema
+                                </th>
+
+
+                                <th class="text-center">
+                                    Navegador
+                                </th>
+
+
+                                <th class="text-center">
+                                    IP
+                                </th>
+
+
+                                <th class="text-center">
                                     Status
                                 </th>
 
@@ -842,38 +862,91 @@
 
 
 
-                                    <td>
+                                    <td class="text-center coluna-tecnica">
+                                        @if ($usuario->status == 'Votou')
+                                            <span class="info-tecnica" title="{{ $usuario->dispositivo ?? 'Dispositivo não identificado' }}">
+                                                @if (($usuario->dispositivo ?? null) === 'Celular')
+                                                    <i class="fas fa-mobile-alt text-primary mr-1"></i>
+                                                @elseif (($usuario->dispositivo ?? null) === 'Tablet')
+                                                    <i class="fas fa-tablet-alt text-primary mr-1"></i>
+                                                @else
+                                                    <i class="fas fa-desktop text-primary mr-1"></i>
+                                                @endif
+                                                {{ $usuario->dispositivo ?? '-' }}
+                                            </span>
+                                        @else
+                                            <span class="valor-ausente">-</span>
+                                        @endif
+                                    </td>
 
 
+                                    <td class="text-center coluna-tecnica">
+                                        @if ($usuario->status == 'Votou')
+                                            <span class="info-tecnica" title="{{ $usuario->sistema_operacional ?? 'Sistema não identificado' }}">
+                                                @if (($usuario->sistema_operacional ?? null) === 'Android')
+                                                    <i class="fab fa-android text-success mr-1"></i>
+                                                @elseif (($usuario->sistema_operacional ?? null) === 'iOS')
+                                                    <i class="fab fa-apple text-dark mr-1"></i>
+                                                @elseif (($usuario->sistema_operacional ?? null) === 'Windows')
+                                                    <i class="fab fa-windows text-primary mr-1"></i>
+                                                @elseif (($usuario->sistema_operacional ?? null) === 'Linux')
+                                                    <i class="fab fa-linux text-dark mr-1"></i>
+                                                @elseif (($usuario->sistema_operacional ?? null) === 'macOS')
+                                                    <i class="fab fa-apple text-dark mr-1"></i>
+                                                @else
+                                                    <i class="fas fa-laptop-code text-secondary mr-1"></i>
+                                                @endif
+                                                {{ $usuario->sistema_operacional ?? '-' }}
+                                            </span>
+                                        @else
+                                            <span class="valor-ausente">-</span>
+                                        @endif
+                                    </td>
 
+
+                                    <td class="text-center coluna-tecnica">
+                                        @if ($usuario->status == 'Votou')
+                                            <span class="info-tecnica" title="Navegador utilizado: {{ $usuario->navegador ?? 'Não identificado' }}">
+                                                @if (($usuario->navegador ?? null) === 'Chrome')
+                                                    <i class="fab fa-chrome text-secondary mr-1"></i>
+                                                @elseif (($usuario->navegador ?? null) === 'Firefox')
+                                                    <i class="fab fa-firefox-browser text-secondary mr-1"></i>
+                                                @elseif (($usuario->navegador ?? null) === 'Edge')
+                                                    <i class="fab fa-edge text-primary mr-1"></i>
+                                                @elseif (($usuario->navegador ?? null) === 'Safari')
+                                                    <i class="fas fa-compass text-secondary mr-1"></i>
+                                                @else
+                                                    <i class="fas fa-globe text-info mr-1"></i>
+                                                @endif
+                                                {{ $usuario->navegador ?? '-' }}
+                                            </span>
+                                        @else
+                                            <span class="valor-ausente">-</span>
+                                        @endif
+                                    </td>
+
+
+                                    <td class="text-center coluna-ip">
+                                        @if ($usuario->status == 'Votou' && !empty($usuario->ip))
+                                            <span class="ip-value" title="Endereço IP registrado">{{ $usuario->ip }}</span>
+                                        @else
+                                            <span class="valor-ausente">-</span>
+                                        @endif
+                                    </td>
+
+
+                                    <td class="text-center">
                                         @if ($usuario->status == 'Votou')
                                             <span class="badge badge-success">
-
-
-                                                <i class="fas fa-check"></i>
-
-
+                                                <i class="fas fa-check mr-1"></i>
                                                 Votou
-
-
-
                                             </span>
                                         @else
                                             <span class="badge badge-danger">
-
-
-                                                <i class="fas fa-times"></i>
-
-
+                                                <i class="fas fa-times mr-1"></i>
                                                 Não votou
-
-
-
                                             </span>
                                         @endif
-
-
-
                                     </td>
 
 
@@ -917,15 +990,153 @@
 
 @section('css')
 
-
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap4.min.css">
-
-
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap4.min.css">
 
+    <style>
+        #tabelaEleitores {
+            font-size: 12px;
+        }
 
+        #tabelaEleitores thead th {
+            white-space: nowrap;
+            font-weight: 700;
+            vertical-align: middle;
+            text-transform: uppercase;
+            color: #365b83;
+            font-size: 10px;
+            letter-spacing: .2px;
+            background-color: #f5f7fa;
+            border-bottom: 2px solid #d9e0e7;
+            padding: 6px 8px;
+            height: 32px;
+            line-height: 1.2;
+        }
+
+        #tabelaEleitores tbody td {
+            vertical-align: middle;
+            padding: 4px 8px;
+            height: 35px;
+            color: #234a73;
+            font-size: 11px;
+            line-height: 1.2;
+        }
+
+        #tabelaEleitores.table-bordered th,
+        #tabelaEleitores.table-bordered td {
+            border: 1px solid #d9e0e7;
+        }
+
+        #tabelaEleitores.table-striped tbody tr:nth-of-type(odd) {
+            background-color: #f0f1f2;
+        }
+
+        #tabelaEleitores.table-striped tbody tr:nth-of-type(even) {
+            background-color: #ffffff;
+        }
+
+        #tabelaEleitores .badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 7px;
+            border-radius: 6px;
+        }
+
+        #tabelaEleitores .border {
+            border: 1px solid #dee2e6 !important;
+        }
+
+        #tabelaEleitores .coluna-tecnica {
+            white-space: nowrap;
+            min-width: 0;
+            text-align: center;
+        }
+
+        #tabelaEleitores thead th:nth-child(5),
+        #tabelaEleitores tbody td:nth-child(5) {
+            width: 136px;
+        }
+
+        #tabelaEleitores thead th:nth-child(6),
+        #tabelaEleitores tbody td:nth-child(6) {
+            width: 108px;
+        }
+
+        #tabelaEleitores thead th:nth-child(7),
+        #tabelaEleitores tbody td:nth-child(7) {
+            width: 132px;
+        }
+
+        #tabelaEleitores thead th:nth-child(8),
+        #tabelaEleitores tbody td:nth-child(8) {
+            width: 130px;
+        }
+
+        #tabelaEleitores .info-tecnica {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 0;
+            margin: 0;
+            color: #234a73;
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            font-size: 11px;
+            line-height: 1.3;
+            white-space: nowrap;
+            color: #234a73;
+        }
+
+        #tabelaEleitores .info-tecnica i {
+            font-size: 12px;
+        }
+
+        #tabelaEleitores .coluna-ip {
+            min-width: 130px;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        #tabelaEleitores .ip-value {
+            display: inline-block;
+            padding: 0;
+            color: #52769b;
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            font-family: inherit;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        #tabelaEleitores .valor-ausente {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .dataTables_wrapper .dataTables_filter input,
+        .dataTables_wrapper .dataTables_length select {
+            font-size: 12px;
+            height: 32px;
+        }
+
+        .dataTables_wrapper .dt-buttons .btn {
+            font-size: 12px;
+            font-weight: 700;
+            margin-right: 4px;
+        }
+
+        @media (max-width: 768px) {
+            #tabelaEleitores {
+                min-width: 1100px;
+            }
+        }
+    </style>
 
 @stop
+
 
 
 

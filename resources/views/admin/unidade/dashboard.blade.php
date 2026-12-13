@@ -34,7 +34,7 @@
                 aria-expanded="false"
                 aria-controls="administracaoGeral"
             >
-                <i class="fas fa-users-slash mr-2 text-danger"></i>
+                <i class="fas fa-sliders-h mr-2 text-danger"></i>
                 <strong>Administração geral</strong>
                 <i class="fas fa-chevron-down float-right mt-1 text-muted"></i>
             </button>
@@ -45,57 +45,72 @@
 
             <div class="card-body">
 
-            <div class="alert alert-warning mb-3">
-                <div class="d-flex align-items-start">
-                    <i class="fas fa-exclamation-triangle mr-3 mt-1"></i>
-                    <div>
-                        <strong>Atenção!</strong>
-                        <div class="mt-1">
-                            A ação abaixo irá retirar o dashboard selecionado de
-                            <strong>todos os usuários ativos de todas as unidades</strong>.
-                        </div>
-                        <div class="mt-1 small">
-                            Esta operação não altera senhas, usuários, roles ou outras permissões.
+                <div class="alert alert-warning mb-3">
+                    <div class="d-flex align-items-start">
+                        <i class="fas fa-exclamation-triangle mr-3 mt-1"></i>
+                        <div>
+                            <strong>Atenção!</strong>
+                            <div class="mt-1">
+                                As ações abaixo aplicam-se ao dashboard selecionado para
+                                <strong>todos os usuários ativos de todas as unidades</strong>.
+                            </div>
+                            <div class="mt-1 small">
+                                A operação não altera usuários, senhas, cargos, roles ou outras permissões.
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="row align-items-end">
-                <div class="col-12 col-md-8">
-                    <div class="form-group mb-md-0">
-                        <label for="dashboardGlobal">Dashboard</label>
+                <div class="row align-items-end">
 
-                        <select id="dashboardGlobal" class="form-control">
-                            <option value=""></option>
-                            @foreach($dashboards as $dashboard)
-                                <option value="{{ $dashboard->id }}">
-                                    {{ strtoupper($dashboard->modulo) }} - {{ $dashboard->nome }}
-                                </option>
-                            @endforeach
-                        </select>
+                    <div class="col-12 col-md-7">
+                        <div class="form-group mb-md-0">
+                            <label for="dashboardGlobal">Dashboard</label>
 
-                        <small class="form-text text-muted">
-                            Selecione o dashboard que deseja retirar de todas as unidades.
-                        </small>
+                            <select id="dashboardGlobal" class="form-control">
+                                <option value=""></option>
+                                @foreach($dashboards as $dashboard)
+                                    <option value="{{ $dashboard->id }}">
+                                        {{ strtoupper($dashboard->modulo) }} - {{ $dashboard->nome }}
+                                    </option>
+                                @endforeach
+                            </select>
+
+                            <small class="form-text text-muted">
+                                Selecione uma visão para liberar ou retirar globalmente.
+                            </small>
+                        </div>
                     </div>
+
+                    <div class="col-12 col-md-5 mt-3 mt-md-0">
+                        <div class="row">
+                            <div class="col-6">
+                                <button
+                                    type="button"
+                                    id="btnLiberarTodas"
+                                    class="btn btn-success btn-block"
+                                >
+                                    <i class="fas fa-user-check mr-1"></i>
+                                    Liberar para todas
+                                </button>
+                            </div>
+
+                            <div class="col-6">
+                                <button
+                                    type="button"
+                                    id="btnRetirarTodas"
+                                    class="btn btn-danger btn-block"
+                                >
+                                    <i class="fas fa-user-minus mr-1"></i>
+                                    Retirar de todas
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
 
-                <div class="col-12 col-md-4">
-                    <button
-                        type="button"
-                        id="btnRetirarTodas"
-                        class="btn btn-danger btn-block"
-                    >
-                        <i class="fas fa-user-minus mr-1"></i>
-                        Retirar de todas as unidades
-                    </button>
-                </div>
             </div>
-
-        </div>
-    </div>
-
         </div>
     </div>
 
@@ -343,19 +358,243 @@
             padding: 35px !important;
         }
 
+
+        /* ================================================================
+         * PADRÃO VISUAL SIS20 — MODERNO E COMPACTO
+         * ================================================================ */
+
+        .content-header {
+            padding-top: 6px;
+            padding-bottom: 10px;
+        }
+
+        .content-header h1 {
+            font-size: 24px;
+            font-weight: 500;
+            line-height: 1.2;
+        }
+
+        .content-header small {
+            display: block;
+            margin-top: 2px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .card {
+            margin-bottom: 14px;
+            border-radius: 7px;
+        }
+
+        .card-header {
+            padding: 10px 14px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            line-height: 1.3;
+        }
+
+        .card-body {
+            padding: 14px;
+        }
+
+        .form-group label,
+        label {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .form-control,
+        .custom-select,
+        select.form-control {
+            font-size: 12px;
+            min-height: 36px;
+        }
+
+        .form-text,
+        .text-muted.small,
+        small.form-text {
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        .alert {
+            font-size: 12px;
+            padding: 10px 12px;
+            line-height: 1.4;
+        }
+
+        .alert strong {
+            font-weight: 600;
+        }
+
+        .unidade-resumo {
+            min-height: 64px;
+            margin-top: 27px;
+            padding: 9px 12px;
+        }
+
+        .resumo-icone {
+            width: 40px;
+            height: 40px;
+            margin-right: 10px;
+        }
+
+        .resumo-label {
+            font-size: 11px;
+        }
+
+        .resumo-total {
+            font-size: 24px;
+            line-height: 24px;
+        }
+
+        .select2-container--default .select2-selection--single {
+            height: 36px;
+            border-color: #ced4da;
+            border-radius: 4px;
+        }
+
+        .select2-container--default
+        .select2-selection--single
+        .select2-selection__rendered {
+            font-size: 12px;
+            line-height: 34px;
+            color: #495057;
+        }
+
+        .select2-container--default
+        .select2-selection--single
+        .select2-selection__arrow {
+            height: 34px;
+        }
+
+        .select2-dropdown,
+        .select2-results__option,
+        .select2-search__field {
+            font-size: 12px;
+        }
+
+        #administracaoGeral > .card-header .btn {
+            font-size: 12px;
+            padding: 9px 12px;
+        }
+
+        #btnLiberarTodas,
+        #btnRetirarTodas,
+        .btn-acao {
+            font-size: 12px;
+            line-height: 1.2;
+        }
+
+        .btn-acao {
+            min-width: 82px;
+            min-height: 32px;
+            padding: 6px 9px;
+        }
+
+        .table {
+            font-size: 12.5px;
+        }
+
+        .table thead th {
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 9px 10px;
+            vertical-align: middle;
+        }
+
+        .dashboard-linha td {
+            padding: 10px 10px !important;
+        }
+
+        .dashboard-nome {
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .dashboard-nome i {
+            width: 24px;
+            margin-right: 4px;
+        }
+
+        .dashboard-descricao {
+            font-size: 11.5px;
+            line-height: 16px;
+        }
+
+        .acesso-numero {
+            font-size: 18px;
+            line-height: 20px;
+        }
+
+        .acesso-label {
+            font-size: 10px;
+        }
+
+        .modulo-linha td {
+            padding: 8px 10px !important;
+            border-top-width: 2px !important;
+        }
+
+        .modulo-titulo {
+            font-size: 14px;
+        }
+
+        .modulo-icone {
+            width: 29px;
+            height: 29px;
+            margin-right: 8px;
+            font-size: 13px;
+        }
+
+        .modulo-contador {
+            font-size: 10.5px;
+        }
+
+        #mensagemInicial .card-body {
+            padding: 34px 20px !important;
+        }
+
+        #mensagemInicial h5 {
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+
+        #mensagemInicial p {
+            font-size: 12px;
+        }
+
         @media (max-width: 768px) {
+            .content-header h1 {
+                font-size: 22px;
+            }
+
+            .content-header small {
+                font-size: 11.5px;
+            }
+
+            .card-header,
+            .card-body {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
             .unidade-resumo {
-                margin-top: 15px;
+                margin-top: 12px;
             }
 
             .table {
-                min-width: 900px;
+                min-width: 760px;
             }
 
-            .modulo-titulo {
-                font-size: 14px;
+            .dashboard-linha td {
+                padding: 9px 8px !important;
             }
         }
+
     </style>
 @stop
 
@@ -631,7 +870,7 @@
         }
 
 
-        function enviarAcaoGlobal(dashboardId) {
+        function enviarAcaoGlobal(dashboardId, acaoValor) {
 
             const form = document.createElement('form');
             form.method = 'POST';
@@ -652,7 +891,7 @@
             const acao = document.createElement('input');
             acao.type = 'hidden';
             acao.name = 'acao';
-            acao.value = 'retirar_todas';
+            acao.value = acaoValor;
             form.appendChild(acao);
 
             document.body.appendChild(form);
@@ -787,57 +1026,75 @@
 
 
             /* ------------------------------------------------------------
-             * RETIRAR TODAS
+             * LIBERAR / RETIRAR GLOBALMENTE
              * ------------------------------------------------------------ */
 
+            const btnLiberarTodas = document.getElementById('btnLiberarTodas');
             const btnRetirarTodas = document.getElementById('btnRetirarTodas');
 
-            if (btnRetirarTodas && selectDashboardGlobal) {
+            function confirmarAcaoGlobal(acao) {
 
-                btnRetirarTodas.addEventListener('click', function () {
+                const dashboardId = selectDashboardGlobal ? selectDashboardGlobal.value : '';
 
-                    const dashboardId = selectDashboardGlobal.value;
-
-                    if (!dashboardId) {
-
-                        Swal.fire({
-                            icon: 'warning',
-                            title: 'Selecione um dashboard',
-                            text: 'Escolha o dashboard que deseja retirar de todas as unidades.',
-                            confirmButtonText: 'OK',
-                            confirmButtonColor: '#007bff'
-                        });
-
-                        return;
-                    }
-
-                    const option = selectDashboardGlobal.options[selectDashboardGlobal.selectedIndex];
-                    const dashboardNome = option ? option.text.trim() : '';
+                if (!dashboardId) {
 
                     Swal.fire({
                         icon: 'warning',
-                        title: 'Atenção!',
-                        html:
-                            '<div class="text-left">' +
-                                '<p>Você está prestes a retirar a visão:</p>' +
-                                '<div class="alert alert-danger mb-3"><strong>' + escapeHtml(dashboardNome) + '</strong></div>' +
-                                '<p>Essa ação retirará o acesso de <strong>todos os usuários ativos</strong> de todas as unidades.</p>' +
-                                '<p class="mb-0 text-muted">Senhas, usuários, roles e outras permissões não serão alterados.</p>' +
-                            '</div>',
-                        showCancelButton: true,
-                        confirmButtonText: '<i class="fas fa-user-minus mr-1"></i> Sim, retirar de todas',
-                        cancelButtonText: 'Cancelar',
-                        confirmButtonColor: '#dc3545',
-                        cancelButtonColor: '#6c757d',
-                        reverseButtons: true,
-                        focusCancel: true
-                    }).then(function (result) {
-                        if (result.isConfirmed) {
-                            enviarAcaoGlobal(dashboardId);
-                        }
+                        title: 'Selecione um dashboard',
+                        text: 'Escolha o dashboard que deseja processar globalmente.',
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#007bff'
                     });
+
+                    return;
+                }
+
+                const option = selectDashboardGlobal.options[selectDashboardGlobal.selectedIndex];
+                const dashboardNome = option ? option.text.trim() : '';
+                const liberar = acao === 'liberar_todas';
+
+                Swal.fire({
+                    icon: liberar ? 'question' : 'warning',
+                    title: liberar ? 'Liberar para todas as unidades?' : 'Retirar de todas as unidades?',
+                    html:
+                        '<div class="text-left">' +
+                            '<p>' + (liberar
+                                ? 'Você está prestes a liberar a visão:'
+                                : 'Você está prestes a retirar a visão:') + '</p>' +
+                            '<div class="alert ' + (liberar ? 'alert-success' : 'alert-danger') + ' mb-3">' +
+                                '<strong>' + escapeHtml(dashboardNome) + '</strong>' +
+                            '</div>' +
+                            '<p>A ação será aplicada a <strong>todos os usuários ativos</strong> de todas as unidades.</p>' +
+                            '<p class="mb-0 text-muted">Nenhuma outra permissão, senha, usuário ou cargo será alterado.</p>' +
+                        '</div>',
+                    showCancelButton: true,
+                    confirmButtonText: liberar
+                        ? '<i class="fas fa-user-check mr-1"></i> Sim, liberar para todas'
+                        : '<i class="fas fa-user-minus mr-1"></i> Sim, retirar de todas',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: liberar ? '#28a745' : '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    reverseButtons: true,
+                    focusCancel: true
+                }).then(function (result) {
+                    if (result.isConfirmed) {
+                        enviarAcaoGlobal(dashboardId, acao);
+                    }
                 });
             }
+
+            if (btnLiberarTodas) {
+                btnLiberarTodas.addEventListener('click', function () {
+                    confirmarAcaoGlobal('liberar_todas');
+                });
+            }
+
+            if (btnRetirarTodas) {
+                btnRetirarTodas.addEventListener('click', function () {
+                    confirmarAcaoGlobal('retirar_todas');
+                });
+            }
+
         });
 
 

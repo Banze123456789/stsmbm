@@ -87,6 +87,7 @@
                             <th>Usuário</th>
                             <th>Contato / Login</th>
                             <th>Unidade / Cargo</th>
+                            <th>Unidades de Acesso</th>
                             <th>Acessos (Painéis)</th>
                             <th>Status</th>
                             <th style="width:100px;">Ações</th>
@@ -100,7 +101,7 @@
                         @foreach($users as $user)
 
                             <tr>
-                                <td class="usuario-cell">
+                                <td class="usuario-cell" data-order="{{ mb_strtolower($user->nome ?? '', 'UTF-8') }}">
                                     <div class="d-flex align-items-center">
                                         @if($user->foto)
                                             <a href="{{ asset('storage/'.$user->foto) }}" target="_blank">
@@ -136,6 +137,21 @@
                                             <span class="text-muted">Sem cargo</span>
                                         @endforelse
                                     </div>
+                                </td>
+                                <td class="unidades-acesso-cell">
+                                    @php($unidadesAcesso = $user->unidadesPermitidas)
+                                    @php($quantidadeUnidades = $unidadesAcesso->unique('idunidade')->count())
+                                    @if($quantidadeUnidades > 1)
+                                        <span class="badge badge-multiplas-unidades" title="{{ $unidadesAcesso->unique('idunidade')->pluck('unidade')->implode(', ') }}">
+                                            <i class="fas fa-building"></i> {{ $quantidadeUnidades }} unidades
+                                        </span>
+                                        <small class="unidades-acesso-nomes">{{ $unidadesAcesso->unique('idunidade')->pluck('unidade')->implode(', ') }}</small>
+                                    @elseif($quantidadeUnidades === 1)
+                                        <span class="badge badge-uma-unidade">1 unidade</span>
+                                        <small class="unidades-acesso-nomes">{{ $unidadesAcesso->unique('idunidade')->pluck('unidade')->implode(', ') }}</small>
+                                    @else
+                                        <span class="text-muted">Não informado</span>
+                                    @endif
                                 </td>
                                 <td class="coluna-paineis">
                                     @php($dashboards = $user->dashboards)
@@ -208,6 +224,10 @@
 .usuario-nome{display:block;color:#153b68;font-size:12px;line-height:1.25;white-space:nowrap}
 .usuario-subinfo{display:block;margin-top:3px;color:#718096;font-size:10px;white-space:nowrap}
 .contato-cell,.unidade-cell{min-width:180px}
+#table-roles .unidades-acesso-cell{min-width:190px;max-width:280px;white-space:normal}
+#table-roles .badge-multiplas-unidades{display:inline-block;background:#e3efff!important;color:#145db5!important;border:1px solid #c5dcff;border-radius:12px;padding:5px 8px;font-size:10px;font-weight:700;white-space:nowrap}
+#table-roles .badge-uma-unidade{display:inline-block;background:#edf2f7!important;color:#526579!important;border-radius:12px;padding:5px 8px;font-size:10px;font-weight:600}
+#table-roles .unidades-acesso-nomes{display:block;margin-top:5px;color:#64748b;font-size:10px;line-height:1.4;white-space:normal}
 .login-info,.email-info,.unidade-info{display:flex;align-items:center;gap:7px;line-height:1.35;white-space:nowrap}
 .login-info{color:#365b86;font-weight:500}
 .login-info i,.unidade-info i{width:14px;color:#4d78a6;text-align:center}
@@ -293,7 +313,7 @@
                 columnDefs: [
 
                     {
-                        targets: 5,
+                        targets: 6,
                         orderable: false,
                         searchable: false
                     }

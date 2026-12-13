@@ -182,7 +182,8 @@
 
             </li>
 
-
+            {{-- SIS20 - Usuários Online --}}
+            @include('adminlte::partials.navbar.menu-item-online-users')
             {{-- Configured right links --}}
             @each(
                 'adminlte::partials.navbar.menu-item',

@@ -234,8 +234,96 @@
             min-height: 62px;
         }
     }
+
+
+/* =========================================================
+       PADRÃO NOVO SIS20 — TIPOGRAFIA
+       Somente apresentação. IDs, names, rotas, JS e regras mantidos.
+       ========================================================= */
+
+    .content-header h1 {
+        font-size: 24px !important;
+    }
+
+    .content-header h1 i {
+        font-size: 18px !important;
+    }
+
+    .content-header small {
+        font-size: 12px !important;
+    }
+
+    .transport-page .card-header .card-title {
+        font-size: 15px !important;
+    }
+
+    .transport-page label {
+        font-size: 12px !important;
+    }
+
+    .transport-page .form-control,
+    .transport-page .custom-select {
+        font-size: 12px !important;
+    }
+
+    .transport-page .text-muted,
+    .transport-page small.form-text {
+        font-size: 11px !important;
+    }
+
+    .transport-service-title {
+        font-size: 12.5px !important;
+    }
+
+    .transport-service-description {
+        font-size: 11px !important;
+    }
+
+    .transport-page .alert {
+        font-size: 12px !important;
+    }
+
+    .transport-page .alert h5 {
+        font-size: 15px !important;
+    }
+
+    .transport-page .btn {
+        font-size: 12px !important;
+    }
+
+    .transport-page .custom-control-label {
+        font-size: 12px !important;
+    }
+
+    .transport-page .table {
+        font-size: 12.5px !important;
+    }
+
+    .transport-page .table thead th {
+        font-size: 11.5px !important;
+    }
+
+    .transport-page .table td {
+        font-size: 12.5px !important;
+    }
+
+    @media (max-width: 768px) {
+        .content-header h1 {
+            font-size: 20px !important;
+        }
+
+        .content-header .mt-3.mt-md-0 {
+            width: 100%;
+        }
+
+        .content-header .mt-3.mt-md-0 .btn {
+            width: 100%;
+        }
+    }
+
 </style>
-@stop
+
+    @stop
 
 @section('content_header')
 
@@ -257,6 +345,20 @@
             Transporte de Passageiros, Motoboy e Remanejamento.
 
         </small>
+
+    </div>
+
+    <div class="mt-3 mt-md-0">
+
+        <a
+            href="{{ route('transportes.solicitacoes.index') }}"
+            class="btn btn-secondary">
+
+            <i class="fas fa-arrow-left mr-1"></i>
+
+            Minhas Solicitações
+
+        </a>
 
     </div>
 
@@ -383,6 +485,8 @@
             somente das <strong>07:00 às 17:00</strong>.
 
         </li>
+
+
 
     </ul>
 
@@ -840,15 +944,32 @@
 
 
 
-                        <input
-
-                            type="time"
-
-                            name="hora_saida_passageiro"
-
-                            value="{{ old('hora_saida_passageiro') }}"
-
-                            class="form-control">
+                        <select
+                                name="hora_saida_passageiro"
+                                class="form-control">
+                                <option value="">Selecione...</option>
+                                    <option value="07:00" {{ old('hora_saida_passageiro') == '07:00' ? 'selected' : '' }}>07:00</option>
+                                    <option value="07:30" {{ old('hora_saida_passageiro') == '07:30' ? 'selected' : '' }}>07:30</option>
+                                    <option value="08:00" {{ old('hora_saida_passageiro') == '08:00' ? 'selected' : '' }}>08:00</option>
+                                    <option value="08:30" {{ old('hora_saida_passageiro') == '08:30' ? 'selected' : '' }}>08:30</option>
+                                    <option value="09:00" {{ old('hora_saida_passageiro') == '09:00' ? 'selected' : '' }}>09:00</option>
+                                    <option value="09:30" {{ old('hora_saida_passageiro') == '09:30' ? 'selected' : '' }}>09:30</option>
+                                    <option value="10:00" {{ old('hora_saida_passageiro') == '10:00' ? 'selected' : '' }}>10:00</option>
+                                    <option value="10:30" {{ old('hora_saida_passageiro') == '10:30' ? 'selected' : '' }}>10:30</option>
+                                    <option value="11:00" {{ old('hora_saida_passageiro') == '11:00' ? 'selected' : '' }}>11:00</option>
+                                    <option value="11:30" {{ old('hora_saida_passageiro') == '11:30' ? 'selected' : '' }}>11:30</option>
+                                    <option value="12:00" {{ old('hora_saida_passageiro') == '12:00' ? 'selected' : '' }}>12:00</option>
+                                    <option value="12:30" {{ old('hora_saida_passageiro') == '12:30' ? 'selected' : '' }}>12:30</option>
+                                    <option value="13:00" {{ old('hora_saida_passageiro') == '13:00' ? 'selected' : '' }}>13:00</option>
+                                    <option value="13:30" {{ old('hora_saida_passageiro') == '13:30' ? 'selected' : '' }}>13:30</option>
+                                    <option value="14:00" {{ old('hora_saida_passageiro') == '14:00' ? 'selected' : '' }}>14:00</option>
+                                    <option value="14:30" {{ old('hora_saida_passageiro') == '14:30' ? 'selected' : '' }}>14:30</option>
+                                    <option value="15:00" {{ old('hora_saida_passageiro') == '15:00' ? 'selected' : '' }}>15:00</option>
+                                    <option value="15:30" {{ old('hora_saida_passageiro') == '15:30' ? 'selected' : '' }}>15:30</option>
+                                    <option value="16:00" {{ old('hora_saida_passageiro') == '16:00' ? 'selected' : '' }}>16:00</option>
+                                    <option value="16:30" {{ old('hora_saida_passageiro') == '16:30' ? 'selected' : '' }}>16:30</option>
+                                    <option value="17:00" {{ old('hora_saida_passageiro') == '17:00' ? 'selected' : '' }}>17:00</option>
+                            </select>
 
 
                     </div>
@@ -959,15 +1080,32 @@
 
 
 
-                            <input
-
-                                type="time"
-
+                            <select
                                 name="hora_retorno"
-
-                                value="{{ old('hora_retorno') }}"
-
                                 class="form-control">
+                                <option value="">Selecione...</option>
+                                    <option value="07:00" {{ old('hora_retorno') == '07:00' ? 'selected' : '' }}>07:00</option>
+                                    <option value="07:30" {{ old('hora_retorno') == '07:30' ? 'selected' : '' }}>07:30</option>
+                                    <option value="08:00" {{ old('hora_retorno') == '08:00' ? 'selected' : '' }}>08:00</option>
+                                    <option value="08:30" {{ old('hora_retorno') == '08:30' ? 'selected' : '' }}>08:30</option>
+                                    <option value="09:00" {{ old('hora_retorno') == '09:00' ? 'selected' : '' }}>09:00</option>
+                                    <option value="09:30" {{ old('hora_retorno') == '09:30' ? 'selected' : '' }}>09:30</option>
+                                    <option value="10:00" {{ old('hora_retorno') == '10:00' ? 'selected' : '' }}>10:00</option>
+                                    <option value="10:30" {{ old('hora_retorno') == '10:30' ? 'selected' : '' }}>10:30</option>
+                                    <option value="11:00" {{ old('hora_retorno') == '11:00' ? 'selected' : '' }}>11:00</option>
+                                    <option value="11:30" {{ old('hora_retorno') == '11:30' ? 'selected' : '' }}>11:30</option>
+                                    <option value="12:00" {{ old('hora_retorno') == '12:00' ? 'selected' : '' }}>12:00</option>
+                                    <option value="12:30" {{ old('hora_retorno') == '12:30' ? 'selected' : '' }}>12:30</option>
+                                    <option value="13:00" {{ old('hora_retorno') == '13:00' ? 'selected' : '' }}>13:00</option>
+                                    <option value="13:30" {{ old('hora_retorno') == '13:30' ? 'selected' : '' }}>13:30</option>
+                                    <option value="14:00" {{ old('hora_retorno') == '14:00' ? 'selected' : '' }}>14:00</option>
+                                    <option value="14:30" {{ old('hora_retorno') == '14:30' ? 'selected' : '' }}>14:30</option>
+                                    <option value="15:00" {{ old('hora_retorno') == '15:00' ? 'selected' : '' }}>15:00</option>
+                                    <option value="15:30" {{ old('hora_retorno') == '15:30' ? 'selected' : '' }}>15:30</option>
+                                    <option value="16:00" {{ old('hora_retorno') == '16:00' ? 'selected' : '' }}>16:00</option>
+                                    <option value="16:30" {{ old('hora_retorno') == '16:30' ? 'selected' : '' }}>16:30</option>
+                                    <option value="17:00" {{ old('hora_retorno') == '17:00' ? 'selected' : '' }}>17:00</option>
+                            </select>
 
 
                         </div>
@@ -1555,15 +1693,32 @@
 
 
 
-                        <input
-
-                            type="time"
+                        <select
 
                             name="hora_saida_motoboy"
 
-                            value="{{ old('hora_saida_motoboy') }}"
+                            id="hora_saida_motoboy"
 
                             class="form-control">
+                            <option value="">Selecione...</option>
+                            <option value="09:00" {{ old('hora_saida_motoboy') == '09:00' ? 'selected' : '' }}>09:00</option>
+                            <option value="09:30" {{ old('hora_saida_motoboy') == '09:30' ? 'selected' : '' }}>09:30</option>
+                            <option value="10:00" {{ old('hora_saida_motoboy') == '10:00' ? 'selected' : '' }}>10:00</option>
+                            <option value="10:30" {{ old('hora_saida_motoboy') == '10:30' ? 'selected' : '' }}>10:30</option>
+                            <option value="11:00" {{ old('hora_saida_motoboy') == '11:00' ? 'selected' : '' }}>11:00</option>
+                            <option value="11:30" {{ old('hora_saida_motoboy') == '11:30' ? 'selected' : '' }}>11:30</option>
+                            <option value="12:00" {{ old('hora_saida_motoboy') == '12:00' ? 'selected' : '' }}>12:00</option>
+                            <option value="12:30" {{ old('hora_saida_motoboy') == '12:30' ? 'selected' : '' }}>12:30</option>
+                            <option value="13:00" {{ old('hora_saida_motoboy') == '13:00' ? 'selected' : '' }}>13:00</option>
+                            <option value="13:30" {{ old('hora_saida_motoboy') == '13:30' ? 'selected' : '' }}>13:30</option>
+                            <option value="14:00" {{ old('hora_saida_motoboy') == '14:00' ? 'selected' : '' }}>14:00</option>
+                            <option value="14:30" {{ old('hora_saida_motoboy') == '14:30' ? 'selected' : '' }}>14:30</option>
+                            <option value="15:00" {{ old('hora_saida_motoboy') == '15:00' ? 'selected' : '' }}>15:00</option>
+                            <option value="15:30" {{ old('hora_saida_motoboy') == '15:30' ? 'selected' : '' }}>15:30</option>
+                            <option value="16:00" {{ old('hora_saida_motoboy') == '16:00' ? 'selected' : '' }}>16:00</option>
+                            <option value="16:30" {{ old('hora_saida_motoboy') == '16:30' ? 'selected' : '' }}>16:30</option>
+                            <option value="17:00" {{ old('hora_saida_motoboy') == '17:00' ? 'selected' : '' }}>17:00</option>
+                        </select>
 
 
                     </div>
@@ -2193,15 +2348,32 @@
 
 
 
-                        <input
-
-                            type="time"
-
-                            name="hora_saida_vacina"
-
-                            value="{{ old('hora_saida_vacina') }}"
-
-                            class="form-control">
+                        <select
+                                name="hora_saida_vacina"
+                                class="form-control">
+                                <option value="">Selecione...</option>
+                                    <option value="07:00" {{ old('hora_saida_vacina') == '07:00' ? 'selected' : '' }}>07:00</option>
+                                    <option value="07:30" {{ old('hora_saida_vacina') == '07:30' ? 'selected' : '' }}>07:30</option>
+                                    <option value="08:00" {{ old('hora_saida_vacina') == '08:00' ? 'selected' : '' }}>08:00</option>
+                                    <option value="08:30" {{ old('hora_saida_vacina') == '08:30' ? 'selected' : '' }}>08:30</option>
+                                    <option value="09:00" {{ old('hora_saida_vacina') == '09:00' ? 'selected' : '' }}>09:00</option>
+                                    <option value="09:30" {{ old('hora_saida_vacina') == '09:30' ? 'selected' : '' }}>09:30</option>
+                                    <option value="10:00" {{ old('hora_saida_vacina') == '10:00' ? 'selected' : '' }}>10:00</option>
+                                    <option value="10:30" {{ old('hora_saida_vacina') == '10:30' ? 'selected' : '' }}>10:30</option>
+                                    <option value="11:00" {{ old('hora_saida_vacina') == '11:00' ? 'selected' : '' }}>11:00</option>
+                                    <option value="11:30" {{ old('hora_saida_vacina') == '11:30' ? 'selected' : '' }}>11:30</option>
+                                    <option value="12:00" {{ old('hora_saida_vacina') == '12:00' ? 'selected' : '' }}>12:00</option>
+                                    <option value="12:30" {{ old('hora_saida_vacina') == '12:30' ? 'selected' : '' }}>12:30</option>
+                                    <option value="13:00" {{ old('hora_saida_vacina') == '13:00' ? 'selected' : '' }}>13:00</option>
+                                    <option value="13:30" {{ old('hora_saida_vacina') == '13:30' ? 'selected' : '' }}>13:30</option>
+                                    <option value="14:00" {{ old('hora_saida_vacina') == '14:00' ? 'selected' : '' }}>14:00</option>
+                                    <option value="14:30" {{ old('hora_saida_vacina') == '14:30' ? 'selected' : '' }}>14:30</option>
+                                    <option value="15:00" {{ old('hora_saida_vacina') == '15:00' ? 'selected' : '' }}>15:00</option>
+                                    <option value="15:30" {{ old('hora_saida_vacina') == '15:30' ? 'selected' : '' }}>15:30</option>
+                                    <option value="16:00" {{ old('hora_saida_vacina') == '16:00' ? 'selected' : '' }}>16:00</option>
+                                    <option value="16:30" {{ old('hora_saida_vacina') == '16:30' ? 'selected' : '' }}>16:30</option>
+                                    <option value="17:00" {{ old('hora_saida_vacina') == '17:00' ? 'selected' : '' }}>17:00</option>
+                            </select>
 
 
                     </div>
@@ -2353,11 +2525,32 @@
                                         <span class="text-danger">*</span>
                                     </label>
 
-                                    <input
-                                        type="time"
-                                        name="hora_retorno_vacina"
-                                        value="{{ old('hora_retorno_vacina') }}"
-                                        class="form-control">
+                                    <select
+                                name="hora_retorno_vacina"
+                                class="form-control">
+                                <option value="">Selecione...</option>
+                                    <option value="07:00" {{ old('hora_retorno_vacina') == '07:00' ? 'selected' : '' }}>07:00</option>
+                                    <option value="07:30" {{ old('hora_retorno_vacina') == '07:30' ? 'selected' : '' }}>07:30</option>
+                                    <option value="08:00" {{ old('hora_retorno_vacina') == '08:00' ? 'selected' : '' }}>08:00</option>
+                                    <option value="08:30" {{ old('hora_retorno_vacina') == '08:30' ? 'selected' : '' }}>08:30</option>
+                                    <option value="09:00" {{ old('hora_retorno_vacina') == '09:00' ? 'selected' : '' }}>09:00</option>
+                                    <option value="09:30" {{ old('hora_retorno_vacina') == '09:30' ? 'selected' : '' }}>09:30</option>
+                                    <option value="10:00" {{ old('hora_retorno_vacina') == '10:00' ? 'selected' : '' }}>10:00</option>
+                                    <option value="10:30" {{ old('hora_retorno_vacina') == '10:30' ? 'selected' : '' }}>10:30</option>
+                                    <option value="11:00" {{ old('hora_retorno_vacina') == '11:00' ? 'selected' : '' }}>11:00</option>
+                                    <option value="11:30" {{ old('hora_retorno_vacina') == '11:30' ? 'selected' : '' }}>11:30</option>
+                                    <option value="12:00" {{ old('hora_retorno_vacina') == '12:00' ? 'selected' : '' }}>12:00</option>
+                                    <option value="12:30" {{ old('hora_retorno_vacina') == '12:30' ? 'selected' : '' }}>12:30</option>
+                                    <option value="13:00" {{ old('hora_retorno_vacina') == '13:00' ? 'selected' : '' }}>13:00</option>
+                                    <option value="13:30" {{ old('hora_retorno_vacina') == '13:30' ? 'selected' : '' }}>13:30</option>
+                                    <option value="14:00" {{ old('hora_retorno_vacina') == '14:00' ? 'selected' : '' }}>14:00</option>
+                                    <option value="14:30" {{ old('hora_retorno_vacina') == '14:30' ? 'selected' : '' }}>14:30</option>
+                                    <option value="15:00" {{ old('hora_retorno_vacina') == '15:00' ? 'selected' : '' }}>15:00</option>
+                                    <option value="15:30" {{ old('hora_retorno_vacina') == '15:30' ? 'selected' : '' }}>15:30</option>
+                                    <option value="16:00" {{ old('hora_retorno_vacina') == '16:00' ? 'selected' : '' }}>16:00</option>
+                                    <option value="16:30" {{ old('hora_retorno_vacina') == '16:30' ? 'selected' : '' }}>16:30</option>
+                                    <option value="17:00" {{ old('hora_retorno_vacina') == '17:00' ? 'selected' : '' }}>17:00</option>
+                            </select>
                                 </div>
                             </div>
 
@@ -2706,18 +2899,23 @@ function configurarPassageirosRemanejamento(){
 function configurarHorarioMotoboy(){
 
     function atualizarHorarioMotoboy(){
+        const tipo = $('#tipo_servico_id').val();
         const semHorario = $('#motoboy_sem_horario').is(':checked');
 
-        $('#hora_saida_motoboy')
-            .prop('disabled', semHorario)
-            .prop('required', !semHorario);
+        const ehMotoboy = tipo == '2';
 
-        if(semHorario){
+        $('#hora_saida_motoboy')
+            .prop('disabled', ehMotoboy && semHorario)
+            .prop('required', ehMotoboy && !semHorario);
+
+        if(!ehMotoboy || semHorario){
             $('#hora_saida_motoboy').val('');
         }
     }
 
     $('#motoboy_sem_horario').on('change', atualizarHorarioMotoboy);
+    $('#tipo_servico_id').on('change', atualizarHorarioMotoboy);
+
     atualizarHorarioMotoboy();
 }
 

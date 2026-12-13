@@ -28,6 +28,20 @@
 
 
 {{-- =====================================================
+     VERIFICAÇÃO DE ACESSO AO RELATÓRIO
+     ===================================================== --}}
+
+@php
+
+    $temAcessoRelatorio = \App\Models\BancoDente\BancoDentePermissao::query()
+        ->where('idusuario', auth()->id())
+        ->where('ativo', true)
+        ->exists();
+
+@endphp
+
+
+{{-- =====================================================
      CABEÇALHO
      ===================================================== --}}
 
@@ -124,6 +138,56 @@
         </div>
 
     </div>
+
+
+    {{-- =================================================
+         RELATÓRIO GERAL
+         EXIBIDO SOMENTE PARA USUÁRIO AUTORIZADO
+         ================================================= --}}
+
+    @if ($temAcessoRelatorio)
+
+        <div class="col-12 col-sm-6 col-lg-auto">
+
+            <div class="card access-card">
+
+                <div class="card-body">
+
+                    <div class="access-icon bg-success">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+
+                    <div class="access-content">
+
+                        <h6>
+                            Relatório Geral
+                        </h6>
+
+                        <p>
+                            Consulte os registros do Banco de Dentes de todas as unidades.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="card-footer">
+
+                    <a
+                        href="{{ route('banco-dentes.relatorios.index') }}"
+                        class="btn btn-success btn-sm"
+                    >
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        Acessar relatório
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    @endif
 
 
 </div>

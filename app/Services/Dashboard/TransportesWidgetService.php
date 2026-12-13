@@ -28,10 +28,6 @@ class TransportesWidgetService
         ];
     }
 
-
-    /**
-     * Dados da unidade logada.
-     */
     private function dadosUnidade($idunidade)
     {
         $base = DB::table('transportes_solicitacoes')
@@ -42,31 +38,15 @@ class TransportesWidgetService
                     ->orWhere('excluido', false);
             });
 
-
-        $solicitacoes = (clone $base)
-            ->count();
-
+        $solicitacoes = (clone $base)->count();
 
         $agendadas = (clone $base)
             ->where('status', 'AGENDADO')
             ->count();
 
-
         $canceladas = (clone $base)
             ->where('status', 'CANCELADO')
             ->count();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Solicitações por tipo
-        |--------------------------------------------------------------------------
-        |
-        | 1 = Passageiros
-        | 2 = Motoboy
-        | 3 = Remanejamento
-        |
-        */
 
         $porTipo = (clone $base)
             ->select(
@@ -84,38 +64,15 @@ class TransportesWidgetService
             })
             ->values();
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | Evolução mensal
-        |--------------------------------------------------------------------------
-        |
-        | Usa data_saida, que representa a data da solicitação/transporte.
-        |
-        */
-
         $porMes = (clone $base)
             ->whereNotNull('data_saida')
             ->select(
-                DB::raw(
-                    "EXTRACT(MONTH FROM data_saida) as mes"
-                ),
+                DB::raw("EXTRACT(MONTH FROM data_saida) as mes"),
                 DB::raw('COUNT(*) as total')
             )
-            ->whereYear(
-                'data_saida',
-                now()->year
-            )
-            ->groupBy(
-                DB::raw(
-                    "EXTRACT(MONTH FROM data_saida)"
-                )
-            )
-            ->orderBy(
-                DB::raw(
-                    "EXTRACT(MONTH FROM data_saida)"
-                )
-            )
+            ->whereYear('data_saida', now()->year)
+            ->groupBy(DB::raw("EXTRACT(MONTH FROM data_saida)"))
+            ->orderBy(DB::raw("EXTRACT(MONTH FROM data_saida)"))
             ->get()
             ->map(function ($item) {
                 return [
@@ -125,29 +82,41 @@ class TransportesWidgetService
             })
             ->values();
 
+        $porDia = (clone $base)
+            ->whereNotNull('data_saida')
+            ->select(
+                DB::raw("EXTRACT(MONTH FROM data_saida) as mes"),
+                DB::raw("EXTRACT(DAY FROM data_saida) as dia"),
+                DB::raw('COUNT(*) as total')
+            )
+            ->whereYear('data_saida', now()->year)
+            ->groupBy(
+                DB::raw("EXTRACT(MONTH FROM data_saida)"),
+                DB::raw("EXTRACT(DAY FROM data_saida)")
+            )
+            ->orderBy(DB::raw("EXTRACT(MONTH FROM data_saida)"))
+            ->orderBy(DB::raw("EXTRACT(DAY FROM data_saida)"))
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'mes' => (int) $item->mes,
+                    'dia' => (int) $item->dia,
+                    'total' => (int) $item->total,
+                ];
+            })
+            ->values();
 
         return [
             'idunidade' => $idunidade,
-
             'solicitacoes' => $solicitacoes,
-
             'agendadas' => $agendadas,
-
             'canceladas' => $canceladas,
-
             'por_tipo' => $porTipo,
-
             'por_mes' => $porMes,
+            'por_dia' => $porDia,
         ];
     }
 
-
-    /**
-     * Dados consolidados.
-     *
-     * IMPORTANTE:
-     * Não retorna nenhuma informação de unidade.
-     */
     private function dadosConsolidado()
     {
         $base = DB::table('transportes_solicitacoes')
@@ -157,26 +126,15 @@ class TransportesWidgetService
                     ->orWhere('excluido', false);
             });
 
-
-        $solicitacoes = (clone $base)
-            ->count();
-
+        $solicitacoes = (clone $base)->count();
 
         $agendadas = (clone $base)
             ->where('status', 'AGENDADO')
             ->count();
 
-
         $canceladas = (clone $base)
             ->where('status', 'CANCELADO')
             ->count();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Solicitações por tipo
-        |--------------------------------------------------------------------------
-        */
 
         $porTipo = (clone $base)
             ->select(
@@ -194,35 +152,15 @@ class TransportesWidgetService
             })
             ->values();
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | Evolução mensal
-        |--------------------------------------------------------------------------
-        */
-
         $porMes = (clone $base)
             ->whereNotNull('data_saida')
             ->select(
-                DB::raw(
-                    "EXTRACT(MONTH FROM data_saida) as mes"
-                ),
+                DB::raw("EXTRACT(MONTH FROM data_saida) as mes"),
                 DB::raw('COUNT(*) as total')
             )
-            ->whereYear(
-                'data_saida',
-                now()->year
-            )
-            ->groupBy(
-                DB::raw(
-                    "EXTRACT(MONTH FROM data_saida)"
-                )
-            )
-            ->orderBy(
-                DB::raw(
-                    "EXTRACT(MONTH FROM data_saida)"
-                )
-            )
+            ->whereYear('data_saida', now()->year)
+            ->groupBy(DB::raw("EXTRACT(MONTH FROM data_saida)"))
+            ->orderBy(DB::raw("EXTRACT(MONTH FROM data_saida)"))
             ->get()
             ->map(function ($item) {
                 return [
@@ -232,17 +170,37 @@ class TransportesWidgetService
             })
             ->values();
 
+        $porDia = (clone $base)
+            ->whereNotNull('data_saida')
+            ->select(
+                DB::raw("EXTRACT(MONTH FROM data_saida) as mes"),
+                DB::raw("EXTRACT(DAY FROM data_saida) as dia"),
+                DB::raw('COUNT(*) as total')
+            )
+            ->whereYear('data_saida', now()->year)
+            ->groupBy(
+                DB::raw("EXTRACT(MONTH FROM data_saida)"),
+                DB::raw("EXTRACT(DAY FROM data_saida)")
+            )
+            ->orderBy(DB::raw("EXTRACT(MONTH FROM data_saida)"))
+            ->orderBy(DB::raw("EXTRACT(DAY FROM data_saida)"))
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'mes' => (int) $item->mes,
+                    'dia' => (int) $item->dia,
+                    'total' => (int) $item->total,
+                ];
+            })
+            ->values();
 
         return [
             'solicitacoes' => $solicitacoes,
-
             'agendadas' => $agendadas,
-
             'canceladas' => $canceladas,
-
             'por_tipo' => $porTipo,
-
             'por_mes' => $porMes,
+            'por_dia' => $porDia,
         ];
     }
 }

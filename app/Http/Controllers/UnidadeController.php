@@ -15,7 +15,7 @@ class UnidadeController extends Controller
         $this->middleware('auth');
     }
 
-
+  
 
 
     /**
@@ -25,7 +25,7 @@ class UnidadeController extends Controller
     {
 
         $unidades = Unidade::where('apagado', 0)
-            ->where('os', 'cejam')
+           // ->where('os', 'cejam')
             ->get();
 
 
@@ -93,6 +93,11 @@ class UnidadeController extends Controller
     {
 
 
+        $request->merge([
+            'cep' => preg_replace('/\D/', '', (string) $request->cep),
+            'telefone' => preg_replace('/\D/', '', (string) $request->telefone),
+        ]);
+
         $request->validate([
 
             'cnes' => [
@@ -102,7 +107,7 @@ class UnidadeController extends Controller
 
 
             'centro_custo' => [
-                'required',
+                'nullable',
                 'digits_between:6,10'
             ],
 
@@ -118,12 +123,14 @@ class UnidadeController extends Controller
 
 
             'cep' => [
-                'required'
+                'required',
+                'digits:8'
             ],
 
 
             'telefone' => [
-                'required'
+                'required',
+                'digits:8'
             ],
 
 
@@ -153,6 +160,22 @@ class UnidadeController extends Controller
             ],
 
 
+            'os' => [
+                'required'
+            ],
+
+
+            'cod_servico' => [
+                'nullable'
+            ],
+
+
+            'is_cta' => [
+                'nullable',
+                'boolean'
+            ],
+
+
         ]);
 
 
@@ -173,7 +196,14 @@ class UnidadeController extends Controller
             'unidade' => $request->unidade,
 
 
-         
+            'endereco' => $request->endereco,
+
+
+            'cep' => $request->cep,
+
+
+            'telefone' => $request->telefone,
+
 
             'email' => $request->email,
 
@@ -184,13 +214,25 @@ class UnidadeController extends Controller
             'id_sts' => $request->id_sts,
 
 
+            'supervisao' => DB::table('sts')
+                ->where('id_sts', $request->id_sts)
+                ->where('ativo', true)
+                ->value('descricao'),
+
+
             'coordenadoria' => $request->coordenadoria,
 
 
             'idservico' => $request->idservico,
 
 
-            'os' => 'cejam',
+            'os' => $request->os,
+
+
+            'cod_servico' => $request->cod_servico,
+
+
+            'is_cta' => $request->boolean('is_cta'),
 
 
         ]);
@@ -248,10 +290,13 @@ class UnidadeController extends Controller
     {
 
 
-        $unidades = Unidade::where(
-            'idunidade',
-            $idunidade
-        )->firstOrFail();
+        $unidades = Unidade::query()
+            ->from('unidades')
+            ->join('sts', 'sts.id_sts', '=', 'unidades.id_sts')
+            ->join('servicos', 'servicos.idservico', '=', 'unidades.idservico')
+            ->select('unidades.*')
+            ->where('unidades.idunidade', $idunidade)
+            ->firstOrFail();
 
 
 
@@ -327,6 +372,11 @@ class UnidadeController extends Controller
 
    // dd($request);
 
+        $request->merge([
+            'cep' => preg_replace('/\D/', '', (string) $request->cep),
+            'telefone' => preg_replace('/\D/', '', (string) $request->telefone),
+        ]);
+
         $request->validate([
 
 
@@ -337,13 +387,30 @@ class UnidadeController extends Controller
 
 
             'centro_custo' => [
-                'required',
+                'nullable',
                 'digits_between:6,10'
             ],
 
 
             'unidade' => [
                 'required'
+            ],
+
+
+            'endereco' => [
+                'required'
+            ],
+
+
+            'cep' => [
+                'required',
+                'digits:8'
+            ],
+
+
+            'telefone' => [
+                'required',
+                'digits:8'
             ],
 
 
@@ -375,6 +442,22 @@ class UnidadeController extends Controller
             ],
 
 
+            'os' => [
+                'required'
+            ],
+
+
+            'cod_servico' => [
+                'nullable'
+            ],
+
+
+            'is_cta' => [
+                'nullable',
+                'boolean'
+            ],
+
+
         ]);
 
 
@@ -394,8 +477,15 @@ class UnidadeController extends Controller
             'email' => $request->email,
             'responsavel' => $request->responsavel,
             'id_sts' => $request->id_sts,
+            'supervisao' => DB::table('sts')
+                ->where('id_sts', $request->id_sts)
+                ->where('ativo', true)
+                ->value('descricao'),
             'coordenadoria' => $request->coordenadoria,
             'idservico' => $request->idservico,
+            'os' => $request->os,
+            'cod_servico' => $request->cod_servico,
+            'is_cta' => $request->boolean('is_cta'),
 
 
         ]);

@@ -3,16 +3,19 @@
 @section('title', 'Nova Escola')
 
 @section('content_header')
-    <h1>Cadastro de Escola</h1>
+    <div class="sis20-page-header">
+    <h1><i class="fas fa-school text-primary mr-2"></i>Cadastro de Escola</h1>
+    <div class="sis20-page-subtitle">Cadastre uma nova escola e informe os dados do PSE.</div>
+</div>
 @stop
 
 @section('content')
 
 <div class="container-fluid">
 
-    <div class="card card-primary">
+    <div class="card card-primary sis20-card">
         <div class="card-header">
-            <h3 class="card-title">Nova Escola</h3>
+            <h3 class="card-title"><i class="fas fa-plus-circle text-primary mr-2"></i>Nova Escola</h3>
         </div>
 
         <form action="{{ route('escolas.store') }}" method="POST">
@@ -164,11 +167,11 @@
             </div>
 
             <div class="card-footer">
-                <button type="submit" class="btn btn-success">
+                <button type="submit" class="btn btn-success sis20-btn">
                     <i class="fas fa-save"></i> Salvar
                 </button>
 
-                <a href="{{ route('escolas.index') }}" class="btn btn-secondary">
+                <a href="{{ route('escolas.index') }}" class="btn btn-secondary sis20-btn">
                     Cancelar
                 </a>
             </div>
@@ -181,6 +184,34 @@
 @stop
 
 @section('css')
+
+<style>
+.sis20-page-header{margin-bottom:16px}
+.sis20-page-header h1{font-size:24px;font-weight:700;margin:0;letter-spacing:-.2px}
+.sis20-page-subtitle{font-size:12px;color:#6c757d;margin-top:3px}
+.sis20-card{border:0!important;border-radius:12px!important;box-shadow:0 3px 14px rgba(0,0,0,.07)!important;overflow:hidden}
+.sis20-card .card-header{background:#fff;border-bottom:1px solid #edf0f3;padding:14px 18px}
+.sis20-card .card-title{font-size:15px;font-weight:700;margin:0}
+.sis20-card .card-body{padding:18px}
+.sis20-card .card-footer{background:#fff;border-top:1px solid #edf0f3;padding:12px 18px}
+.sis20-card label{font-size:12px;font-weight:600;color:#495057;margin-bottom:5px}
+.sis20-card .form-control{font-size:12px;min-height:38px;border-radius:7px;border-color:#dfe3e8;box-shadow:none}
+.sis20-card .form-control:focus{border-color:#80bdff;box-shadow:0 0 0 .12rem rgba(0,123,255,.12)}
+.sis20-card .form-group{margin-bottom:14px}
+.sis20-section{font-size:13px;font-weight:700;color:#343a40;margin:4px 0 14px;padding-bottom:8px;border-bottom:1px solid #edf0f3}
+.sis20-section i{margin-right:6px}
+.sis20-btn{font-size:12px!important;font-weight:600;padding:7px 13px!important;border-radius:7px!important}
+.sis20-hint{font-size:11px;color:#6c757d}
+.sis20-total .form-control{font-weight:700;background:#f4f6f9!important}
+@media(max-width:767.98px){
+ .sis20-page-header h1{font-size:22px}
+ .sis20-card .card-body{padding:14px}
+ .sis20-card .card-footer{padding:12px 14px}
+ .sis20-footer-actions{display:flex;gap:8px}
+ .sis20-footer-actions .btn{flex:1}
+}
+</style>
+
 @stop
 
 @section('js')

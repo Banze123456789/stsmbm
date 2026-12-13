@@ -32,6 +32,8 @@
                 type="button"
                 class="btn btn-outline-secondary"
                 onclick="window.print()"
+                {{ !$periodoValido ? 'disabled' : '' }}
+                title="{{ !$periodoValido ? 'Corrija o período antes de imprimir.' : 'Imprimir relatório' }}"
             >
 
                 <i class="fas fa-print"></i>
@@ -71,6 +73,7 @@
 
 
         <form
+            id="formRelatorioUtilizacaoTransportes"
             method="GET"
             action="{{ route('transportes.relatorios.index') }}"
         >
@@ -230,6 +233,26 @@
                     </div>
 
                 </div>
+
+                <div
+                    class="mt-1 mb-0"
+                    style="background:#fff8e1;border:1px solid #ffe08a;color:#856404;border-radius:6px;padding:8px 12px;font-size:11px;line-height:1.4;"
+                >
+                    <i class="fas fa-exclamation-triangle mr-1"></i>
+                    <strong>Atenção:</strong> período máximo permitido para consulta: <strong>3 meses.</strong>
+                </div>
+
+                @if(!$periodoValido && !empty($erroPeriodo))
+                    <div
+                        id="erroPeriodoRelatorio"
+                        class="mt-2 mb-0"
+                        role="alert"
+                        style="background:#fff8e1;border:1px solid #ffe08a;color:#856404;border-radius:6px;padding:8px 12px;font-size:11px;line-height:1.4;"
+                    >
+                        <i class="fas fa-exclamation-triangle mr-1"></i>
+                        {{ $erroPeriodo }}
+                    </div>
+                @endif
 
             </div>
 
@@ -407,11 +430,13 @@
 
                 <strong>Período consultado:</strong>
 
-                {{ \Carbon\Carbon::parse($dataInicial)->format('d/m/Y') }}
-
-                até
-
-                {{ \Carbon\Carbon::parse($dataFinal)->format('d/m/Y') }}
+                @if($periodoValido)
+                    {{ \Carbon\Carbon::parse($dataInicial)->format('d/m/Y') }}
+                    até
+                    {{ \Carbon\Carbon::parse($dataFinal)->format('d/m/Y') }}
+                @else
+                    {{ $dataInicial ?: '-' }} até {{ $dataFinal ?: '-' }}
+                @endif
 
             </div>
 
@@ -939,198 +964,649 @@
 
 
 @section('css')
+<style>
+    :root {
+        --sis20-blue: #0d6efd;
+        --sis20-blue-dark: #173b68;
+        --sis20-dark: #172554;
+        --sis20-text: #334155;
+        --sis20-muted: #64748b;
+        --sis20-border: #dbe4ee;
+        --sis20-border-dark: #cbd7e3;
+        --sis20-soft: #f8fafc;
+        --sis20-head: #eef4f9;
+        --sis20-green: #16a34a;
+        --sis20-green-dark: #15803d;
+        --sis20-cyan: #0891b2;
+        --sis20-orange: #d97706;
+    }
 
-    <style>
+    /* =========================================================
+       CABEÇALHO DA PÁGINA
+       ========================================================= */
+    .content-header {
+        padding: 12px 0 10px;
+    }
 
-        /*
-        |--------------------------------------------------------------------------
-        | CARDS
-        |--------------------------------------------------------------------------
-        */
+    .content-header h1 {
+        color: var(--sis20-dark);
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -.25px;
+        margin: 0;
+    }
+
+    .content-header h1 i {
+        color: var(--sis20-blue);
+        font-size: 21px;
+        margin-right: 5px;
+    }
+
+    .content-header .text-muted {
+        display: block;
+        color: var(--sis20-muted) !important;
+        font-size: 12px;
+        line-height: 1.4;
+        margin-top: 3px;
+    }
+
+    .content-header > div > .mt-3 {
+        margin-top: 0 !important;
+    }
+
+    .content-header .btn {
+        margin-top: 1px;
+    }
+
+    /* =========================================================
+       CONTEÚDO
+       ========================================================= */
+    .content {
+        color: var(--sis20-text);
+        font-size: 12.5px;
+    }
+
+    .content > .alert {
+        margin-bottom: 10px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        line-height: 1.45;
+    }
+
+    /* =========================================================
+       CARDS
+       ========================================================= */
+    .card {
+        border: 1px solid var(--sis20-border);
+        border-radius: 10px;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, .055);
+        overflow: hidden;
+        margin-bottom: 10px;
+        background: #fff;
+    }
+
+    .card.card-primary.card-outline {
+        border-top: 3px solid var(--sis20-blue);
+    }
+
+    .card.card-success.card-outline {
+        border-top: 3px solid var(--sis20-green);
+    }
+
+    .card.card-info.card-outline {
+        border-top: 3px solid var(--sis20-cyan);
+    }
+
+    .card-header {
+        min-height: 48px;
+        padding: 10px 13px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(135deg, #ffffff 0%, var(--sis20-soft) 100%);
+        border-bottom: 1px solid var(--sis20-border);
+    }
+
+    .card-header .card-title {
+        color: var(--sis20-dark);
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.25;
+        margin: 0;
+    }
+
+    .card-header .card-title i {
+        color: var(--sis20-blue);
+        font-size: 13px;
+        margin-right: 4px;
+    }
+
+    .card-header .card-tools {
+        margin-left: 10px;
+    }
+
+    .card-body {
+        padding: 12px 13px;
+    }
+
+    .card-body.p-0 {
+        padding: 0;
+    }
+
+    .card-footer {
+        padding: 10px 13px;
+        background: var(--sis20-soft);
+        border-top: 1px solid var(--sis20-border);
+    }
+
+    /* =========================================================
+       FORMULÁRIO / FILTROS
+       ========================================================= */
+    .form-group {
+        margin-bottom: 8px;
+    }
+
+    label {
+        display: block;
+        color: #1e293b;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.3;
+        margin-bottom: 5px;
+    }
+
+    label i {
+        color: var(--sis20-blue);
+        font-size: 11px;
+        margin-right: 3px;
+    }
+
+    .form-control,
+    .custom-select,
+    select.form-control {
+        min-height: 38px;
+        height: 38px;
+        padding: 7px 10px;
+        border: 1px solid var(--sis20-border-dark);
+        border-radius: 6px;
+        color: #1e293b;
+        background: #fff;
+        font-size: 12px;
+        line-height: 1.4;
+        box-shadow: none;
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .form-control:focus,
+    .custom-select:focus,
+    select.form-control:focus {
+        border-color: #80bdff;
+        box-shadow: 0 0 0 .15rem rgba(13, 110, 253, .10);
+    }
+
+    /* =========================================================
+       BOTÕES
+       ========================================================= */
+    .btn {
+        min-height: 36px;
+        padding: 7px 14px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.4;
+        box-shadow: none;
+        transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+    .btn i {
+        font-size: 13px;
+    }
+
+    .btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .btn-outline-secondary {
+        background: #fff;
+    }
+
+    /* =========================================================
+       RESUMO DO PERÍODO
+       ========================================================= */
+    .alert-light {
+        color: var(--sis20-text);
+        background: #fff;
+        border: 1px solid var(--sis20-border) !important;
+        border-left: 3px solid var(--sis20-blue) !important;
+        border-radius: 8px;
+        box-shadow: 0 2px 7px rgba(15, 23, 42, .03);
+    }
+
+    .alert-light strong {
+        color: var(--sis20-blue-dark);
+        font-weight: 700;
+    }
+
+    /* =========================================================
+       KPI — CARDS MODERNOS / FUTURISTAS
+       ========================================================= */
+    .row > .col-6.col-md-3 .small-box {
+        position: relative;
+        min-height: 108px;
+        margin-bottom: 10px;
+        border: 1px solid rgba(255, 255, 255, .18);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow:
+            0 7px 20px rgba(15, 23, 42, .11),
+            inset 0 1px 0 rgba(255, 255, 255, .20);
+        transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .row > .col-6.col-md-3 .small-box::before {
+        content: "";
+        position: absolute;
+        width: 150px;
+        height: 150px;
+        right: -55px;
+        top: -72px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .12);
+        pointer-events: none;
+    }
+
+    .row > .col-6.col-md-3 .small-box::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        background: rgba(255, 255, 255, .30);
+        pointer-events: none;
+    }
+
+    .row > .col-6.col-md-3 .small-box:hover {
+        transform: translateY(-3px);
+        box-shadow:
+            0 11px 27px rgba(15, 23, 42, .16),
+            inset 0 1px 0 rgba(255, 255, 255, .24);
+    }
+
+    .row > .col-6.col-md-3:nth-child(1) .small-box {
+        background: linear-gradient(135deg, #0ea5b7 0%, #0891b2 55%, #087f9d 100%) !important;
+    }
+
+    .row > .col-6.col-md-3:nth-child(2) .small-box {
+        background: linear-gradient(135deg, #22a447 0%, #16a34a 55%, #15803d 100%) !important;
+    }
+
+    .row > .col-6.col-md-3:nth-child(3) .small-box {
+        background: linear-gradient(135deg, #147df5 0%, #0d6efd 55%, #0758c9 100%) !important;
+    }
+
+    .row > .col-6.col-md-3:nth-child(4) .small-box {
+        background: linear-gradient(135deg, #e69b16 0%, #d97706 55%, #b45309 100%) !important;
+    }
+
+    .row > .col-6.col-md-3 .small-box .inner {
+        position: relative;
+        z-index: 2;
+        padding: 15px 16px;
+    }
+
+    .row > .col-6.col-md-3 .small-box h3 {
+        position: relative;
+        z-index: 2;
+        font-size: 27px;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -.45px;
+        margin: 0 0 6px;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, .10);
+    }
+
+    .row > .col-6.col-md-3 .small-box p {
+        position: relative;
+        z-index: 2;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.35;
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: .2px;
+        opacity: .97;
+    }
+
+    .row > .col-6.col-md-3 .small-box .icon {
+        top: 12px;
+        right: 14px;
+        z-index: 1;
+        opacity: .20;
+        transition: transform .2s ease, opacity .2s ease;
+    }
+
+    .row > .col-6.col-md-3 .small-box .icon i {
+        font-size: 50px;
+    }
+
+    .row > .col-6.col-md-3 .small-box:hover .icon {
+        opacity: .27;
+        transform: scale(1.08) rotate(-3deg);
+    }
+
+    /* =========================================================
+       BADGES
+       ========================================================= */
+    .badge {
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.25;
+        padding: 4px 7px;
+        border-radius: 5px;
+    }
+
+    /* =========================================================
+       TABELAS
+       ========================================================= */
+    .table-responsive {
+        border-radius: 0 0 8px 8px;
+    }
+
+    .table {
+        width: 100%;
+        margin-bottom: 0;
+        color: var(--sis20-text);
+        font-size: 12.5px;
+    }
+
+    .table thead th {
+        background: linear-gradient(180deg, #f3f7fb 0%, #eaf1f7 100%);
+        color: #1e293b;
+        font-size: 11.5px;
+        font-weight: 700;
+        line-height: 1.3;
+        padding: 8px 10px;
+        vertical-align: middle;
+        white-space: nowrap;
+        border-top: 0;
+        border-bottom: 1px solid var(--sis20-border);
+    }
+
+    .table tbody td {
+        padding: 8px 10px;
+        vertical-align: middle;
+        border-color: #e5ebf2;
+    }
+
+    .table tbody tr {
+        transition: background-color .12s ease, box-shadow .12s ease;
+    }
+
+    .table-hover tbody tr:hover {
+        background: #f4f8fc;
+        box-shadow: inset 3px 0 0 rgba(13, 110, 253, .50);
+    }
+
+    .table-striped tbody tr:nth-of-type(odd) {
+        background-color: rgba(248, 250, 252, .72);
+    }
+
+    .table tbody td strong {
+        color: var(--sis20-blue-dark);
+        font-weight: 700;
+    }
+
+    .table tbody td .fa-user-tie {
+        color: var(--sis20-green) !important;
+    }
+
+    .table tbody td .fa-car {
+        color: var(--sis20-blue) !important;
+    }
+
+    .table tfoot th {
+        background: #f1f5f9;
+        color: var(--sis20-dark);
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 8px 10px;
+        border-top: 2px solid var(--sis20-border);
+    }
+
+    /* =========================================================
+       ESTADOS / TEXTO SECUNDÁRIO
+       ========================================================= */
+    .text-muted {
+        color: var(--sis20-muted) !important;
+    }
+
+    /* =========================================================
+       IMPRESSÃO
+       ========================================================= */
+    @media print {
+        .main-sidebar,
+        .main-header,
+        .content-header,
+        .card-footer,
+        .btn,
+        .card-tools {
+            display: none !important;
+        }
+
+        .content-wrapper {
+            margin-left: 0 !important;
+        }
+
+        .content {
+            padding: 0 !important;
+        }
+
+        .card {
+            box-shadow: none !important;
+            border: 1px solid #ddd !important;
+            page-break-inside: avoid;
+        }
 
         .small-box {
+            border: 1px solid #ddd;
+            box-shadow: none !important;
+        }
+    }
 
-            border-radius: 6px;
-
+    /* =========================================================
+       TABLET
+       ========================================================= */
+    @media (max-width: 991.98px) {
+        .content-header h1 {
+            font-size: 22px;
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | TABELAS
-        |--------------------------------------------------------------------------
-        */
-
-        .table th {
-
-            white-space: nowrap;
-
-            vertical-align: middle;
-
+        .card-body {
+            padding: 11px;
         }
 
-
-        .table td {
-
-            vertical-align: middle;
-
+        .row > .col-6.col-md-3 .small-box .inner {
+            padding: 14px;
         }
 
+        .row > .col-6.col-md-3 .small-box h3 {
+            font-size: 25px;
+        }
+    }
 
-        /*
-        |--------------------------------------------------------------------------
-        | IMPRESSÃO
-        |--------------------------------------------------------------------------
-        */
-
-        @media print {
-
-            .main-sidebar,
-            .main-header,
-            .content-header,
-            .card-footer,
-            .btn,
-            .card-tools {
-
-                display: none !important;
-
-            }
-
-
-            .content-wrapper {
-
-                margin-left: 0 !important;
-
-            }
-
-
-            .content {
-
-                padding: 0 !important;
-
-            }
-
-
-            .card {
-
-                box-shadow: none !important;
-
-                border: 1px solid #ddd !important;
-
-                page-break-inside: avoid;
-
-            }
-
-
-            .small-box {
-
-                border: 1px solid #ddd;
-
-            }
-
+    /* =========================================================
+       CELULAR
+       ========================================================= */
+    @media (max-width: 767.98px) {
+        .content-header {
+            padding-top: 7px;
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | MOBILE
-        |--------------------------------------------------------------------------
-        */
-
-        @media (max-width: 767.98px) {
-
-            .card-header {
-
-                padding: .75rem;
-
-            }
-
-
-            .card-title {
-
-                font-size: 1rem;
-
-            }
-
-
-            .small-box h3 {
-
-                font-size: 22px;
-
-            }
-
-
-            .small-box p {
-
-                font-size: 13px;
-
-            }
-
-
-            .table {
-
-                font-size: 13px;
-
-            }
-
+        .content-header h1 {
+            font-size: 20px;
         }
 
-    </style>
+        .content-header .text-muted {
+            font-size: 11px;
+        }
 
+        .content-header .mt-3 {
+            margin-top: 9px !important;
+        }
+
+        .content-header .btn {
+            width: 100%;
+            margin: 0 0 6px !important;
+        }
+
+        .card-header {
+            min-height: 44px;
+            padding: 8px 10px;
+        }
+
+        .card-header .card-title {
+            font-size: 14px;
+        }
+
+        .card-body {
+            padding: 10px;
+        }
+
+        .card-footer {
+            padding: 9px 10px;
+        }
+
+        .card-footer .btn {
+            width: 100%;
+            margin: 0 0 6px !important;
+        }
+
+        .card-footer .btn:last-child {
+            margin-bottom: 0 !important;
+        }
+
+        .form-group {
+            margin-bottom: 8px;
+        }
+
+        .row > .col-6.col-md-3 .small-box {
+            min-height: 94px;
+            border-radius: 10px;
+        }
+
+        .row > .col-6.col-md-3 .small-box .inner {
+            padding: 13px;
+        }
+
+        .row > .col-6.col-md-3 .small-box h3 {
+            font-size: 22px;
+        }
+
+        .row > .col-6.col-md-3 .small-box p {
+            font-size: 10px;
+        }
+
+        .row > .col-6.col-md-3 .small-box .icon i {
+            font-size: 44px;
+        }
+
+        .table {
+            min-width: 720px;
+            font-size: 12px;
+        }
+
+        .table thead th {
+            font-size: 11px;
+        }
+
+        .table tbody td {
+            padding: 7px 8px;
+        }
+    }
+</style>
 @stop
-
-
 
 @section('js')
 
     <script>
-
         $(document).ready(function () {
+            const form = $('#formRelatorioUtilizacaoTransportes');
+            const campoInicial = $('#data_inicial');
+            const campoFinal = $('#data_final');
 
-            /*
-            |--------------------------------------------------------------------------
-            | VALIDAÇÃO DO PERÍODO
-            |--------------------------------------------------------------------------
-            */
+            function adicionarMesesSemEstourar(data, quantidade) {
+                const resultado = new Date(data.getTime());
+                const diaOriginal = resultado.getDate();
+                resultado.setDate(1);
+                resultado.setMonth(resultado.getMonth() + quantidade);
+                const ultimoDia = new Date(
+                    resultado.getFullYear(),
+                    resultado.getMonth() + 1,
+                    0
+                ).getDate();
+                resultado.setDate(Math.min(diaOriginal, ultimoDia));
+                return resultado;
+            }
 
-            $('form').on('submit', function (e) {
+            function mostrarErroPeriodo(mensagem) {
+                let alerta = $('#erroPeriodoRelatorio');
 
-                let dataInicial =
-                    $('#data_inicial').val();
-
-                let dataFinal =
-                    $('#data_final').val();
-
-
-                if (
-                    dataInicial &&
-                    dataFinal &&
-                    dataInicial > dataFinal
-                ) {
-
-                    e.preventDefault();
-
-
-                    Swal.fire({
-
-                        icon: 'warning',
-
-                        title: 'Período inválido',
-
-                        text:
-                            'A data inicial não pode ser maior que a data final.',
-
-                        confirmButtonText:
-                            'Fechar'
-
-                    });
-
+                if (!alerta.length) {
+                    alerta = $('<div>', {
+                        id: 'erroPeriodoRelatorio',
+                        role: 'alert',
+                        class: 'mt-2 mb-0'
+                    }).css({
+                        background: '#fff8e1',
+                        border: '1px solid #ffe08a',
+                        color: '#856404',
+                        borderRadius: '6px',
+                        padding: '8px 12px',
+                        fontSize: '11px',
+                        lineHeight: '1.4'
+                    }).appendTo(form.find('.card-body'));
                 }
 
+                alerta.html('<i class="fas fa-exclamation-triangle mr-1"></i> ' + mensagem);
+            }
+
+            form.on('submit', function (event) {
+                const valorInicial = campoInicial.val();
+                const valorFinal = campoFinal.val();
+
+                $('#erroPeriodoRelatorio').remove();
+
+                if (!valorInicial || !valorFinal) {
+                    event.preventDefault();
+                    mostrarErroPeriodo('Informe a data inicial e a data final. O período máximo permitido para consulta é de 3 meses.');
+                    return;
+                }
+
+                // Datas ISO permitem comparação lexical sem conversão ambígua.
+                if (valorInicial > valorFinal) {
+                    event.preventDefault();
+                    mostrarErroPeriodo('A data inicial não pode ser maior que a data final.');
+                    return;
+                }
+
+                const partes = valorInicial.split('-').map(Number);
+                const inicio = new Date(partes[0], partes[1] - 1, partes[2]);
+                const limite = adicionarMesesSemEstourar(inicio, 3);
+                const limiteFormatado = [
+                    limite.getFullYear(),
+                    String(limite.getMonth() + 1).padStart(2, '0'),
+                    String(limite.getDate()).padStart(2, '0')
+                ].join('-');
+
+                if (valorFinal > limiteFormatado) {
+                    event.preventDefault();
+                    mostrarErroPeriodo('O período informado ultrapassa o limite permitido. A consulta permite no máximo 3 meses.');
+                }
             });
-
         });
-
     </script>
 
 @stop

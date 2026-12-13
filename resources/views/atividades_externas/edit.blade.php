@@ -100,24 +100,24 @@
                                     Selecione...
                                 </option>
 
-                                <option value="Simpósio"
-                                    {{ old('tipo_atividade', $atividade->tipo_atividade) === 'Simpósio' ? 'selected' : '' }}>
-                                    Simpósio
+                                <option value="CEJAM METT"
+                                    {{ old('tipo_atividade', $atividade->tipo_atividade) === 'CEJAM METT' ? 'selected' : '' }}>
+                                    CEJAM METT
+                                </option>
+
+                                <option value="CEJAM Meet"
+                                    {{ old('tipo_atividade', $atividade->tipo_atividade) === 'CEJAM Meet' ? 'selected' : '' }}>
+                                    CEJAM Meet
+                                </option>
+
+                                <option value="Curso Online"
+                                    {{ old('tipo_atividade', $atividade->tipo_atividade) === 'Curso Online' ? 'selected' : '' }}>
+                                    Curso Online
                                 </option>
 
                                 <option value="Capacitação"
                                     {{ old('tipo_atividade', $atividade->tipo_atividade) === 'Capacitação' ? 'selected' : '' }}>
                                     Capacitação
-                                </option>
-
-                                <option value="Reunião"
-                                    {{ old('tipo_atividade', $atividade->tipo_atividade) === 'Reunião' ? 'selected' : '' }}>
-                                    Reunião
-                                </option>
-
-                                <option value="CEJAM METT"
-                                    {{ old('tipo_atividade', $atividade->tipo_atividade) === 'CEJAM METT' ? 'selected' : '' }}>
-                                    CEJAM METT
                                 </option>
 
                                 <option value="ONA"
@@ -128,6 +128,16 @@
                                 <option value="Outros"
                                     {{ old('tipo_atividade', $atividade->tipo_atividade) === 'Outros' ? 'selected' : '' }}>
                                     Outros
+                                </option>
+
+                                <option value="Reunião"
+                                    {{ old('tipo_atividade', $atividade->tipo_atividade) === 'Reunião' ? 'selected' : '' }}>
+                                    Reunião
+                                </option>
+
+                                <option value="Simpósio"
+                                    {{ old('tipo_atividade', $atividade->tipo_atividade) === 'Simpósio' ? 'selected' : '' }}>
+                                    Simpósio
                                 </option>
 
                             </select>
@@ -156,9 +166,9 @@
                                     Selecione...
                                 </option>
 
-                                <option value="SMS"
-                                    {{ old('instituicao_responsavel', $atividade->instituicao_responsavel) === 'SMS' ? 'selected' : '' }}>
-                                    SMS
+                                <option value="CEJAM SEDE"
+                                    {{ old('instituicao_responsavel', $atividade->instituicao_responsavel) === 'CEJAM SEDE' ? 'selected' : '' }}>
+                                    CEJAM SEDE
                                 </option>
 
                                 <option value="Coordenadoria"
@@ -166,29 +176,29 @@
                                     Coordenadoria
                                 </option>
 
-                                <option value="STS"
-                                    {{ old('instituicao_responsavel', $atividade->instituicao_responsavel) === 'STS' ? 'selected' : '' }}>
-                                    STS
-                                </option>
-
-                                <option value="CEJAM SEDE"
-                                    {{ old('instituicao_responsavel', $atividade->instituicao_responsavel) === 'CEJAM SEDE' ? 'selected' : '' }}>
-                                    CEJAM SEDE
-                                </option>
-
                                 <option value="CTA"
                                     {{ old('instituicao_responsavel', $atividade->instituicao_responsavel) === 'CTA' ? 'selected' : '' }}>
                                     CTA
                                 </option>
 
-                                <option value="UVIS"
-                                    {{ old('instituicao_responsavel', $atividade->instituicao_responsavel) === 'UVIS' ? 'selected' : '' }}>
-                                    UVIS
-                                </option>
-
                                 <option value="Outros"
                                     {{ old('instituicao_responsavel', $atividade->instituicao_responsavel) === 'Outros' ? 'selected' : '' }}>
                                     Outros
+                                </option>
+
+                                <option value="SMS"
+                                    {{ old('instituicao_responsavel', $atividade->instituicao_responsavel) === 'SMS' ? 'selected' : '' }}>
+                                    SMS
+                                </option>
+
+                                <option value="STS"
+                                    {{ old('instituicao_responsavel', $atividade->instituicao_responsavel) === 'STS' ? 'selected' : '' }}>
+                                    STS
+                                </option>
+
+                                <option value="UVIS"
+                                    {{ old('instituicao_responsavel', $atividade->instituicao_responsavel) === 'UVIS' ? 'selected' : '' }}>
+                                    UVIS
                                 </option>
 
                             </select>
@@ -203,7 +213,7 @@
               
                 {{-- OUTRA INSTITUIÇÃO --}}
                 <div class="row"
-                     id="campoOutraInstituicao">
+                     id="campoOutraInstituicao" style="display: none;">
 
                     <div class="col-md-12">
 
@@ -231,7 +241,7 @@
 
 
                 <div class="row"
-                     id="campoDescricaoAtividade">
+                     id="campoDescricaoAtividade" style="display: none;">
 
                     <div class="col-md-12">
 
@@ -247,6 +257,7 @@
                                       class="form-control"
                                       rows="3"
                                       maxlength="255"
+                                      required
                                       placeholder="Informe a descrição da atividade">{{ old('descricao_atividade', $atividade->descricao_atividade) }}</textarea>
 
                         </div>
@@ -705,7 +716,7 @@
 
                 <div class="d-flex justify-content-end">
 
-                    <a href="{{ route('atividades_externas.show', $atividade->id) }}"
+                    <a href="{{ route('atividades_externas.index') }}"
                        class="btn btn-secondary mr-2">
 
                         <i class="fas fa-times mr-1"></i>
@@ -787,7 +798,7 @@
 .page-title-wrapper h1 {
     margin: 0;
     color: #172b4d;
-    font-size: 27px;
+    font-size: 24px;
     font-weight: 600;
     line-height: 1.15;
 }
@@ -844,7 +855,7 @@
 .form-section-header .card-title {
     margin: 0;
     color: #172b4d;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
 }
 
@@ -869,7 +880,7 @@
 
 .form-atividade-moderna label {
     color: #243b53;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     margin-bottom: 6px;
 }
@@ -950,7 +961,7 @@
 
 #tabelaColaboradoresParticipantes {
     margin-bottom: 0;
-    font-size: 11px;
+    font-size: 12.5px;
 }
 
 #tabelaColaboradoresParticipantes th {
@@ -1151,20 +1162,12 @@ $(document).ready(function () {
 
         const tipo = $('#tipo_atividade').val();
 
-        if (tipo === 'Outros') {
-
+        if (tipo !== '') {
             $('#campoDescricaoAtividade').show();
-
-            $('#descricao_atividade')
-                .prop('required', true);
-
+            $('#descricao_atividade').prop('required', true);
         } else {
-
             $('#campoDescricaoAtividade').hide();
-
-            $('#descricao_atividade')
-                .prop('required', false);
-
+            $('#descricao_atividade').prop('required', false);
         }
     }
 
@@ -1346,7 +1349,7 @@ $(document).ready(function () {
     );
 
 
-    $('#retorno_unidade').on(
+    $('#destino_deslocamento').on(
         'change',
         function () {
             atualizarDestinoDeslocamento();
@@ -1629,19 +1632,19 @@ $(document).ready(function () {
                 const retornoUnidade =
                     $('#hora_retorno_unidade').val();
 
+                const destino =
+                    $('#destino_deslocamento').val();
 
                 /*
-                 * Todos preenchidos.
+                 * Os três primeiros horários são obrigatórios.
+                 * A chegada ao destino só é obrigatória para Unidade,
+                 * Outro evento e Outro local.
+                 * Residência e Não retorna não possuem esse horário.
                  */
-
-                const retornoParaUnidade =
-                    $('#retorno_unidade').val();
-
                 if (
                     !saidaUnidade ||
                     !chegadaLocal ||
-                    !saidaLocal ||
-                    !retornoParaUnidade
+                    !saidaLocal
                 ) {
 
                     e.preventDefault();
@@ -1659,6 +1662,34 @@ $(document).ready(function () {
 
                         window.alert(
                             'Informe todos os horários de deslocamento.'
+                        );
+
+                    }
+
+                    return false;
+                }
+
+                if (
+                    destino !== 'Residência' &&
+                    destino !== 'Não retorna' &&
+                    !retornoUnidade
+                ) {
+
+                    e.preventDefault();
+
+                    if (typeof Swal !== 'undefined') {
+
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Dados incompletos',
+                            text: 'Informe a hora de chegada ao destino.',
+                            confirmButtonText: 'OK'
+                        });
+
+                    } else {
+
+                        window.alert(
+                            'Informe a hora de chegada ao destino.'
                         );
 
                     }
@@ -1730,30 +1761,8 @@ $(document).ready(function () {
 
 
                 if (
-                    retornoParaUnidade === '1' &&
-                    !retornoUnidade
-                ) {
-                    e.preventDefault();
-
-                    if (typeof Swal !== 'undefined') {
-                        Swal.fire({
-                            icon: 'warning',
-                            title: 'Dados incompletos',
-                            text: 'Informe a hora do retorno à unidade.',
-                            confirmButtonText: 'OK'
-                        });
-                    } else {
-                        window.alert(
-                            'Informe a hora do retorno à unidade.'
-                        );
-                    }
-
-                    return false;
-                }
-
-
-                if (
-                    retornoParaUnidade === '1' &&
+                    destino !== 'Residência' &&
+                    destino !== 'Não retorna' &&
                     retornoUnidade <= saidaLocal
                 ) {
 
@@ -1764,14 +1773,14 @@ $(document).ready(function () {
                         Swal.fire({
                             icon: 'warning',
                             title: 'Horário inválido',
-                            text: 'O retorno à unidade deve ser posterior à saída do local.',
+                            text: 'A chegada ao destino deve ser posterior à saída do evento.',
                             confirmButtonText: 'OK'
                         });
 
                     } else {
 
                         window.alert(
-                            'O retorno à unidade deve ser posterior à saída do local.'
+                            'A chegada ao destino deve ser posterior à saída do evento.'
                         );
 
                     }

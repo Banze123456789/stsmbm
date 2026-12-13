@@ -266,10 +266,41 @@
                 </div>
 
 
+                <div class="form-group mt-3 sis20-unidades-picker">
+                    <label for="sis20-busca-unidades">Unidades adicionais autorizadas</label>
+                    <div class="sis20-unidades-box">
+                        <div class="sis20-unidades-search">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="text" id="sis20-busca-unidades" class="form-control" placeholder="Pesquisar unidade..." autocomplete="off">
+                            <button type="button" class="btn btn-light btn-sm" id="sis20-limpar-busca" title="Limpar pesquisa" aria-label="Limpar pesquisa"><i class="fas fa-times"></i></button>
+                        </div>
+                        <div class="sis20-unidades-actions">
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="sis20-selecionar-resultados"><i class="fas fa-check-double mr-1"></i>Selecionar resultados</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="sis20-limpar-selecao"><i class="far fa-square mr-1"></i>Limpar seleção</button>
+                            <span class="sis20-unidades-contador" id="sis20-unidades-contador" aria-live="polite">0 selecionadas</span>
+                        </div>
+                        <div class="sis20-unidades-lista" id="sis20-unidades-lista">
+                            @foreach ($unidades as $unidade)
+                                <label class="sis20-unidade-item" data-nome="{{ mb_strtolower($unidade->unidade) }}">
+                                    <input type="checkbox" name="unidades[]" value="{{ $unidade->idunidade }}" {{ in_array((int) $unidade->idunidade, array_map('intval', old('unidades', $unidadesSelecionadas ?? [])), true) ? 'checked' : '' }}>
+                                    <span class="sis20-unidade-icone"><i class="fas fa-building" aria-hidden="true"></i></span>
+                                    <span class="sis20-unidade-nome">{{ $unidade->unidade }}</span>
+                                    <span class="sis20-unidade-check"><i class="fas fa-check-circle" aria-hidden="true"></i></span>
+                                </label>
+                            @endforeach
+                            <div class="sis20-unidades-vazio" id="sis20-unidades-vazio" style="display:none;">Nenhuma unidade encontrada.</div>
+                        </div>
+                    </div>
+                    <small class="form-text text-muted">Marque todas as unidades em que este usuário poderá atuar. A unidade de lotação acima continua sendo a padrão e será autorizada automaticamente.</small>
+                    @error('unidades')<span class="text-danger">{{ $message }}</span>@enderror
+                    @error('unidades.*')<span class="text-danger">{{ $message }}</span>@enderror
+                </div>
+
                 <hr>
 
 
                 {{-- ========================================================= --}}
+
                 {{-- SENHA                                                       --}}
                 {{-- ========================================================= --}}
 
@@ -595,7 +626,7 @@
 }
 .novo-usuario-title{display:flex;align-items:center;gap:12px;min-width:0}
 .novo-usuario-icon{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:11px;background:#007bff;color:#fff;font-size:20px;box-shadow:0 4px 10px rgba(0,123,255,.22)}
-.novo-usuario-title h1{font-size:23px;font-weight:700;color:#173b73;line-height:1.1}
+.novo-usuario-title h1{font-size:24px;font-weight:700;color:#173b73;line-height:1.1}
 .novo-usuario-title small{display:block;margin-top:3px;color:#71809a;font-size:12px}
 .btn-voltar-top{border:1px solid #d4dfec!important;color:#31435d!important;font-weight:600;border-radius:8px;padding:8px 13px;white-space:nowrap;background:#fff!important}
 .btn-voltar-top:hover{background:#f2f7fc!important;border-color:#b9cbe0!important}
@@ -605,13 +636,13 @@
 .novo-usuario-form-card .form-group{margin-bottom:12px}
 .novo-usuario-form-card label{font-size:12px;font-weight:700;color:#243b61;margin-bottom:5px}
 .novo-usuario-form-card .form-control,
-.novo-usuario-form-card select.form-control{height:38px;border:1px solid #d4dfec;border-radius:7px;background:#fff;font-size:13px;color:#31435d;box-shadow:none;transition:.15s ease}
+.novo-usuario-form-card select.form-control{height:38px;border:1px solid #d4dfec;border-radius:7px;background:#fff;font-size:12px;color:#31435d;box-shadow:none;transition:.15s ease}
 .novo-usuario-form-card .form-control:focus{border-color:#69aaf7;box-shadow:0 0 0 3px rgba(0,123,255,.08)}
 .novo-usuario-form-card .form-control[readonly],
 .novo-usuario-form-card select.form-control:disabled{background:#f4f7fb;color:#667893;opacity:1}
-#busca_colaborador{height:42px;padding-left:14px;font-size:13px;border:1px solid #8fc2ff;box-shadow:0 0 0 3px rgba(0,123,255,.06)}
+#busca_colaborador{height:40px;padding-left:14px;font-size:12px;border:1px solid #8fc2ff;box-shadow:0 0 0 3px rgba(0,123,255,.06)}
 #resultado_colaboradores{margin-top:5px;border:1px solid #dbe5f0;border-radius:7px;box-shadow:0 5px 16px rgba(20,52,90,.10)}
-.select-colaborador{padding:9px 12px!important;font-size:13px;border:0!important;border-bottom:1px solid #edf1f6!important}
+.select-colaborador{padding:9px 12px!important;font-size:12px;border:0!important;border-bottom:1px solid #edf1f6!important}
 .select-colaborador:last-child{border-bottom:0!important}
 .select-colaborador:hover{background:#007bff!important;color:#fff!important}
 .select-colaborador small{font-size:11px}
@@ -636,7 +667,7 @@
 .novo-usuario-form-card .card.card-outline.card-primary .custom-control{height:100%}
 
 /* Botões finais */
-.novo-usuario-form-card .btn{border-radius:7px;font-weight:600;font-size:13px;padding:8px 15px}
+.novo-usuario-form-card .btn{border-radius:7px;font-weight:600;font-size:12px;padding:8px 15px}
 .novo-usuario-form-card .btn-primary{box-shadow:0 3px 8px rgba(0,123,255,.18)}
 .novo-usuario-form-card .btn-secondary{background:#6c757d;border-color:#6c757d}
 
@@ -700,6 +731,29 @@
         }
 
     }
+
+
+/* Seletor de múltiplas unidades SIS20 */
+.sis20-unidades-picker .sis20-unidades-box{border:1px solid #d7e2ee;border-radius:9px;background:#fff;padding:10px;}
+.sis20-unidades-picker .sis20-unidades-search{display:flex;align-items:center;gap:8px;border:1px solid #cbd7e5;border-radius:7px;padding:0 9px;background:#fff;}
+.sis20-unidades-picker .sis20-unidades-search>i{color:#64748b;font-size:12px;}
+.sis20-unidades-picker .sis20-unidades-search .form-control{height:35px!important;border:0!important;box-shadow:none!important;padding-left:0;background:transparent;min-width:0;}
+.sis20-unidades-picker .sis20-unidades-search .btn{border:0;background:transparent;color:#64748b;padding:4px 6px;}
+.sis20-unidades-picker .sis20-unidades-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 0;}
+.sis20-unidades-picker .sis20-unidades-actions .btn{font-size:11px;border-radius:6px;}
+.sis20-unidades-picker .sis20-unidades-contador{margin-left:auto;color:#64748b;font-size:11px;font-weight:700;}
+.sis20-unidades-picker .sis20-unidades-lista{max-height:245px;overflow-y:auto;border:1px solid #e1e8f0;border-radius:7px;padding:4px;}
+.sis20-unidades-picker .sis20-unidade-item{display:flex!important;align-items:center;gap:10px;margin:0!important;padding:9px 10px;border-radius:6px;border:1px solid transparent;cursor:pointer;transition:background .12s,border-color .12s;}
+.sis20-unidades-picker .sis20-unidade-item:hover{background:#f4f8fd;}
+.sis20-unidades-picker .sis20-unidade-item.is-selected{background:#e8f3ff;border-color:#c6e0ff;color:#174a83;}
+.sis20-unidades-picker .sis20-unidade-item input[type=checkbox]{width:15px;height:15px;flex:0 0 15px;margin:0;accent-color:#007bff;}
+.sis20-unidades-picker .sis20-unidade-icone{width:25px;height:25px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#eef2f7;color:#64748b;flex:0 0 25px;}
+.sis20-unidades-picker .sis20-unidade-item.is-selected .sis20-unidade-icone{background:#d3e8ff;color:#0875df;}
+.sis20-unidades-picker .sis20-unidade-nome{font-size:12px;font-weight:500;line-height:1.35;flex:1;min-width:0;}
+.sis20-unidades-picker .sis20-unidade-check{color:#0875df;display:none;}
+.sis20-unidades-picker .sis20-unidade-item.is-selected .sis20-unidade-check{display:inline-block;}
+.sis20-unidades-picker .sis20-unidades-vazio{padding:16px 10px;text-align:center;color:#64748b;font-size:12px;}
+@media(max-width:575.98px){.sis20-unidades-picker .sis20-unidades-actions .btn{flex:1 1 auto}.sis20-unidades-picker .sis20-unidades-contador{width:100%;margin-left:0}}
 
 </style>
 
@@ -878,6 +932,56 @@ document.addEventListener('click', function (event) {
 
 });
 
+</script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const root = document.querySelector('.sis20-unidades-picker');
+    if (!root) return;
+
+    const search = root.querySelector('#sis20-busca-unidades');
+    const clearSearch = root.querySelector('#sis20-limpar-busca');
+    const selectResults = root.querySelector('#sis20-selecionar-resultados');
+    const clearSelection = root.querySelector('#sis20-limpar-selecao');
+    const counter = root.querySelector('#sis20-unidades-contador');
+    const empty = root.querySelector('#sis20-unidades-vazio');
+    const items = Array.from(root.querySelectorAll('.sis20-unidade-item'));
+
+    function refresh() {
+        const query = (search.value || '').trim().toLocaleLowerCase();
+        let visible = 0;
+        let selected = 0;
+        items.forEach(function (item) {
+            const checkbox = item.querySelector('input[type="checkbox"]');
+            const matches = item.dataset.nome.includes(query);
+            item.style.display = matches ? 'flex' : 'none';
+            if (matches) visible++;
+            item.classList.toggle('is-selected', checkbox.checked);
+            if (checkbox.checked) selected++;
+        });
+        counter.textContent = selected + (selected === 1 ? ' selecionada' : ' selecionadas');
+        empty.style.display = visible ? 'none' : 'block';
+    }
+
+    search.addEventListener('input', refresh);
+    clearSearch.addEventListener('click', function () { search.value = ''; refresh(); search.focus(); });
+    selectResults.addEventListener('click', function () {
+        const query = (search.value || '').trim().toLocaleLowerCase();
+        items.forEach(function (item) {
+            if (item.dataset.nome.includes(query)) item.querySelector('input[type="checkbox"]').checked = true;
+        });
+        refresh();
+    });
+    clearSelection.addEventListener('click', function () {
+        items.forEach(function (item) { item.querySelector('input[type="checkbox"]').checked = false; });
+        refresh();
+    });
+    items.forEach(function (item) {
+        item.querySelector('input[type="checkbox"]').addEventListener('change', refresh);
+    });
+    refresh();
+});
 </script>
 
 @stop

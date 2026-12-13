@@ -6,18 +6,11 @@
 @section('content_header')
 
 
-<div class="d-flex justify-content-between align-items-center flex-wrap">
-
-
-    <h1 class="mb-2 mb-md-0">
-
-        <i class="fas fa-user-lock"></i>
-
-        Permissões do Controle de Equipamentos
-
-    </h1>
-
-
+<div class="sis20-page-header d-flex justify-content-between align-items-center flex-wrap">
+    <div>
+        <h1><i class="fas fa-user-lock text-primary"></i>Permissões do Controle de Equipamentos</h1>
+        <span class="sis20-page-subtitle">Gerencie os analistas autorizados a acessar o módulo.</span>
+    </div>
 </div>
 
 
@@ -38,7 +31,7 @@
 
 
 
-<div class="card card-primary">
+<div class="card sis20-list-card">
 
 
 
@@ -323,6 +316,167 @@ Inativo
 
 
 <style>
+
+/* =========================================================
+   SIS20 — padrão visual moderno e compacto
+   Apenas apresentação; DataTables/rotas/ações preservados.
+   ========================================================= */
+.sis20-page-header {
+    margin-bottom: 14px;
+}
+
+.sis20-page-header h1 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.2;
+    font-weight: 600;
+    color: #343a40;
+}
+
+.sis20-page-header h1 i {
+    font-size: 20px;
+    margin-right: 7px;
+}
+
+.sis20-page-subtitle {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    color: #6c757d;
+}
+
+.sis20-list-card {
+    border: 1px solid #e1e5e9;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.055);
+    overflow: hidden;
+}
+
+.sis20-list-card .card-header {
+    padding: 11px 15px;
+    background: #fff;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.sis20-list-card .card-title {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 600;
+}
+
+.sis20-list-card .card-title i {
+    font-size: 13px;
+    margin-right: 6px;
+}
+
+.sis20-list-card .card-tools .btn {
+    font-size: 12px;
+    padding: 5px 9px;
+    border-radius: 5px;
+}
+
+.sis20-list-card .card-body {
+    padding: 14px 15px;
+}
+
+#tabela-permissoes {
+    margin-bottom: 0 !important;
+    font-size: 12.5px;
+}
+
+#tabela-permissoes thead th {
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    padding: 8px 9px;
+    vertical-align: middle;
+    border-top: 0;
+}
+
+#tabela-permissoes tbody td {
+    font-size: 12.5px;
+    padding: 7px 9px;
+    vertical-align: middle;
+}
+
+#tabela-permissoes .badge {
+    font-size: 11px;
+    line-height: 1;
+    padding: 4px 7px;
+    border-radius: 4px;
+}
+
+#tabela-permissoes .btn {
+    font-size: 12px;
+    line-height: 1.2;
+    padding: 5px 8px;
+    border-radius: 4px;
+}
+
+.dataTables_wrapper {
+    font-size: 12px;
+}
+
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter {
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.dataTables_wrapper .dataTables_length select,
+.dataTables_wrapper .dataTables_filter input {
+    height: 32px;
+    font-size: 12px;
+    padding: 4px 7px;
+}
+
+.dataTables_wrapper .dataTables_info {
+    font-size: 11px;
+    padding-top: 8px;
+}
+
+.dataTables_wrapper .dataTables_paginate {
+    font-size: 11px;
+    padding-top: 5px;
+}
+
+.dataTables_wrapper .paginate_button {
+    padding: 3px 8px !important;
+}
+
+@media (max-width: 767.98px) {
+    .sis20-page-header h1 {
+        font-size: 22px;
+    }
+
+    .sis20-list-card {
+        border-radius: 6px;
+    }
+
+    .sis20-list-card .card-header {
+        padding: 10px 11px;
+    }
+
+    .sis20-list-card .card-body {
+        padding: 10px;
+    }
+
+    .sis20-list-card .card-tools {
+        width: 100%;
+        margin-top: 8px;
+    }
+
+    .sis20-list-card .card-tools .btn {
+        width: 100%;
+    }
+
+    #tabela-permissoes thead th,
+    #tabela-permissoes tbody td {
+        padding: 6px 7px;
+    }
+}
+
 
 
 .table td,

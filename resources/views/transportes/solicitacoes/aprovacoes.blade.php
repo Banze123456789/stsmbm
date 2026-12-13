@@ -241,6 +241,33 @@
 
     <div class="card-body">
 
+        <div class="mt-2 mb-3" id="statusTempoRealTransportes">
+            <div class="alert alert-success py-2 px-3 mb-0 d-flex align-items-center">
+                <i class="fas fa-bolt mr-2"></i>
+                <span>
+                    <strong>Atualização em tempo real:</strong>
+                    novas solicitações são carregadas automaticamente.
+                    Não é necessário atualizar a página.
+                </span>
+                <span class="ml-auto badge badge-success d-none" id="badgeNovaSolicitacao">
+                    <i class="fas fa-bell mr-1"></i> Nova solicitação
+                </span>
+            </div>
+        </div>
+
+        <div id="toastNovaSolicitacao" class="toast-nova-solicitacao" role="alert" aria-live="polite" aria-atomic="true">
+            <div class="toast-nova-icone">
+                <i class="fas fa-check"></i>
+            </div>
+            <div class="toast-nova-conteudo">
+                <strong>Nova solicitação recebida!</strong>
+                <span id="toastNovaTexto">Uma nova solicitação foi criada.</span>
+            </div>
+            <button type="button" class="toast-nova-fechar" id="fecharToastNovaSolicitacao" aria-label="Fechar">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
         <div class="table-responsive">
 
             <table
@@ -283,7 +310,19 @@
 
                     @foreach ($solicitacoes as $solicitacao)
 
-                        <tr>
+                        @php
+                            /*
+                             * NOVA SOLICITAÇÃO:
+                             * criada hoje e ainda PENDENTE (sem ação concluída).
+                             * No dia seguinte, o destaque desaparece automaticamente.
+                             */
+                            $solicitacaoNova =
+                                $solicitacao->created_at
+                                && \Carbon\Carbon::parse($solicitacao->created_at)->isToday()
+                                && $solicitacao->status === 'PENDENTE';
+                        @endphp
+
+                        <tr class="{{ $solicitacaoNova ? 'nova-solicitacao' : '' }}">
 
                             {{-- ID --}}
 
@@ -298,6 +337,13 @@
                             <td>
 
                                 {{ $solicitacao->unidade ?? '-' }}
+
+                                @if($solicitacaoNova)
+                                    <br>
+                                    <span class="badge badge-novo-solicitacao">
+                                        NOVO
+                                    </span>
+                                @endif
 
                             </td>
 
@@ -1507,6 +1553,137 @@
     }
 
 
+    /* =========================================================
+       ATUALIZAÇÃO EM TEMPO REAL - APROVAÇÕES
+       Destaque durante o dia da criação enquanto PENDENTE.
+       ========================================================= */
+
+    #statusTempoRealTransportes .alert {
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+        border-left: 3px solid #28a745;
+    }
+
+    #badgeNovaSolicitacao {
+        white-space: nowrap;
+        font-size: 11px;
+    }
+
+    #tabelaSolicitacoes tbody tr.nova-solicitacao > td {
+        background-color: #edf9f0 !important;
+        border-top-color: #8bd19b !important;
+        border-bottom-color: #8bd19b !important;
+    }
+
+    #tabelaSolicitacoes tbody tr.nova-solicitacao > td:first-child {
+        border-left: 2px solid #28a745 !important;
+    }
+
+    #tabelaSolicitacoes tbody tr.nova-solicitacao > td:last-child {
+        border-right: 2px solid #28a745 !important;
+    }
+
+    #tabelaSolicitacoes tbody tr.nova-solicitacao:hover > td {
+        background-color: #e2f5e7 !important;
+    }
+
+    #tabelaSolicitacoes .badge-novo-solicitacao {
+        display: inline-block;
+        margin-top: 3px;
+        padding: 3px 7px;
+        background: #28a745;
+        color: #fff;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.1;
+    }
+
+    /* =========================================================
+       TOAST - NOVA SOLICITAÇÃO
+       ========================================================= */
+
+    .toast-nova-solicitacao {
+        position: fixed;
+        top: 46px;
+        right: 18px;
+        z-index: 1100;
+        width: min(380px, calc(100vw - 36px));
+        min-height: 68px;
+        display: none;
+        align-items: center;
+        padding: 12px 14px 12px 12px;
+        background: #fff;
+        border: 1px solid #d9e2ec;
+        border-left: 5px solid #28a745;
+        border-radius: 7px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
+    }
+
+    .toast-nova-icone {
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 10px;
+        border-radius: 50%;
+        background: #28a745;
+        color: #fff;
+        font-size: 15px;
+    }
+
+    .toast-nova-conteudo {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        line-height: 1.25;
+    }
+
+    .toast-nova-conteudo strong {
+        color: #1f2937;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .toast-nova-conteudo span {
+        margin-top: 3px;
+        color: #64748b;
+        font-size: 11px;
+    }
+
+    .toast-nova-fechar {
+        margin-left: auto;
+        padding: 3px 0 3px 10px;
+        border: 0;
+        background: transparent;
+        color: #64748b;
+        cursor: pointer;
+        font-size: 11px;
+    }
+
+    .toast-nova-fechar:hover {
+        color: #1f2937;
+    }
+
+    @media (max-width: 768px) {
+        #statusTempoRealTransportes .alert {
+            flex-wrap: wrap;
+        }
+
+        #badgeNovaSolicitacao {
+            margin-left: 0 !important;
+        }
+
+        .toast-nova-solicitacao {
+            top: 12px;
+            right: 12px;
+            width: calc(100vw - 24px);
+        }
+    }
+
 
     #tabelaCancelamentos th,
     #tabelaCancelamentos td {
@@ -1809,6 +1986,134 @@
 
     }
 
+
+
+    /* =========================================================
+       PADRÃO NOVO SIS20 — TIPOGRAFIA
+       Somente apresentação visual.
+       ========================================================= */
+
+    .content-header h1 {
+        font-size: 24px !important;
+    }
+
+    .content-header h1 i {
+        font-size: 18px !important;
+    }
+
+    .content-header small {
+        font-size: 12px !important;
+    }
+
+    .content-header .btn {
+        font-size: 12px !important;
+    }
+
+    .alert {
+        font-size: 12px !important;
+    }
+
+    .card-header .card-title {
+        font-size: 15px !important;
+    }
+
+    #tabelaSolicitacoes {
+        font-size: 12.5px !important;
+    }
+
+    #tabelaSolicitacoes thead th {
+        font-size: 11.5px !important;
+    }
+
+    #tabelaSolicitacoes tbody td {
+        font-size: 12.5px !important;
+    }
+
+    #tabelaSolicitacoes tbody td strong {
+        font-size: 12.5px !important;
+    }
+
+    #tabelaSolicitacoes tbody td small,
+    #tabelaSolicitacoes .small {
+        font-size: 11px !important;
+    }
+
+    #tabelaSolicitacoes .badge {
+        font-size: 11px !important;
+    }
+
+    #tabelaSolicitacoes .btn-sm {
+        font-size: 12px !important;
+    }
+
+    #tabelaSolicitacoes .dropdown-menu {
+        font-size: 12px !important;
+    }
+
+    .dataTables_wrapper {
+        font-size: 12px !important;
+    }
+
+    .dataTables_wrapper .dataTables_length label,
+    .dataTables_wrapper .dataTables_filter label {
+        font-size: 11px !important;
+    }
+
+    .dataTables_wrapper .dataTables_length select,
+    .dataTables_wrapper .dataTables_filter input {
+        font-size: 12px !important;
+    }
+
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        font-size: 11px !important;
+    }
+
+    .card-success.card-outline .form-control {
+        font-size: 12px !important;
+    }
+
+    .card-success.card-outline .btn {
+        font-size: 12px !important;
+    }
+
+    .modal .modal-title {
+        font-size: 15px !important;
+    }
+
+    .modal .modal-body,
+    .modal .modal-footer,
+    .modal label,
+    .modal .form-control,
+    .modal small {
+        font-size: 12px !important;
+    }
+
+    @media (max-width: 768px) {
+        .content-header h1 {
+            font-size: 20px !important;
+        }
+
+        .content-header small {
+            font-size: 12px !important;
+        }
+
+        #tabelaSolicitacoes {
+            font-size: 12.5px !important;
+        }
+
+        #tabelaSolicitacoes thead th {
+            font-size: 11.5px !important;
+        }
+
+        #tabelaSolicitacoes tbody td {
+            font-size: 12.5px !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            font-size: 11px !important;
+        }
+    }
 </style>
 
 @stop
@@ -1988,9 +2293,11 @@ $(function() {
     |--------------------------------------------------------------------------
     */
 
-    $('.btn-ver-motivo').on('click', function() {
+    function bindSolicitacaoActions() {
 
-        let botao = $(this);
+        $('.btn-ver-motivo').off('click.tempoReal').on('click.tempoReal', function() {
+
+            let botao = $(this);
 
         $('#motivoViagemId').text('#' + botao.data('id'));
         $('#motivoViagemTipo').text(botao.attr('data-tipo') || '-');
@@ -2027,9 +2334,9 @@ $(function() {
     |--------------------------------------------------------------------------
     */
 
-    $('.btn-cancelar-solicitacao').on('click', function() {
+        $('.btn-cancelar-solicitacao').off('click.tempoReal').on('click.tempoReal', function() {
 
-        let id = $(this).data('id');
+            let id = $(this).data('id');
 
         let action = @json(route('transportes.solicitacoes.cancelar', '__ID__'));
 
@@ -2041,7 +2348,11 @@ $(function() {
 
         $('#modalCancelarSolicitacao').modal('show');
 
-    });
+        });
+
+    }
+
+    bindSolicitacaoActions();
 
 
     $('#modalCancelarSolicitacao').on('shown.bs.modal', function() {
@@ -2437,6 +2748,206 @@ $(function() {
             }
 
         });
+
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | ATUALIZAÇÃO EM TEMPO REAL - APROVAÇÕES
+    |--------------------------------------------------------------------------
+    | Não recarrega a página.
+    | O Reverb apenas sinaliza uma nova solicitação; a tabela é atualizada
+    | buscando novamente o conteúdo do próprio endpoint da tela.
+    | O sino/notificações do sistema não é alterado.
+    */
+
+    let atualizacaoAprovacoesEmAndamento = false;
+
+    function mostrarNovaSolicitacao(solicitacaoId = null) {
+
+        const badge = $('#badgeNovaSolicitacao');
+
+        badge
+            .removeClass('d-none')
+            .hide()
+            .fadeIn(180)
+            .delay(3000)
+            .fadeOut(350, function() {
+                $(this).addClass('d-none').show();
+            });
+
+        const toast = $('#toastNovaSolicitacao');
+
+        if (!toast.length) {
+            return;
+        }
+
+        let texto = 'Uma nova solicitação foi criada.';
+
+        if (solicitacaoId !== null) {
+            texto = 'Solicitação #' + solicitacaoId + ' adicionada à lista.';
+        }
+
+        $('#toastNovaTexto').text(texto);
+
+        toast
+            .stop(true, true)
+            .css('display', 'flex')
+            .hide()
+            .fadeIn(180)
+            .delay(5000)
+            .fadeOut(350);
+    }
+
+
+    function atualizarTabelaSolicitacoesTempoReal(solicitacaoId = null) {
+
+        if (atualizacaoAprovacoesEmAndamento) {
+            return;
+        }
+
+        const tabelaAtual = $('#tabelaSolicitacoes');
+
+        if (!tabelaAtual.length) {
+            return;
+        }
+
+        atualizacaoAprovacoesEmAndamento = true;
+
+        $.ajax({
+
+            url: window.location.href,
+
+            type: 'GET',
+
+            cache: false,
+
+            success: function(response) {
+
+                const novoTbody = $(response)
+                    .find('#tabelaSolicitacoes tbody')
+                    .html();
+
+                if (novoTbody === undefined) {
+                    return;
+                }
+
+                const dataTable = $.fn.DataTable.isDataTable('#tabelaSolicitacoes')
+                    ? $('#tabelaSolicitacoes').DataTable()
+                    : null;
+
+                if (dataTable) {
+                    dataTable.destroy();
+                }
+
+                $('#tabelaSolicitacoes tbody').html(novoTbody);
+
+                $('#tabelaSolicitacoes').DataTable({
+
+                    responsive: true,
+
+                    autoWidth: false,
+
+                    order: [
+                        [0, 'desc']
+                    ],
+
+                    pageLength: 25,
+
+                    lengthMenu: [
+                        [10, 25, 50, 100, -1],
+                        [10, 25, 50, 100, 'Todos']
+                    ],
+
+                    columnDefs: [
+                        {
+                            targets: [8, 10],
+                            searchable: false,
+                            orderable: false
+                        },
+                        {
+                            targets: [0],
+                            type: 'num'
+                        },
+                        {
+                            targets: [5],
+                            type: 'date'
+                        }
+                    ],
+
+                    search: {
+                        smart: true,
+                        caseInsensitive: true
+                    },
+
+                    language: {
+                        url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json",
+                        search: "Filtrar:",
+                        searchPlaceholder: "Digite para pesquisar..."
+                    }
+                });
+
+                bindSolicitacaoActions();
+
+                if (solicitacaoId !== null) {
+
+                    const linhaNova = $('#tabelaSolicitacoes tbody tr').filter(function() {
+                        return String($(this).find('td').first().text().trim()) === String(solicitacaoId);
+                    }).first();
+
+                    if (linhaNova.length) {
+                        linhaNova.addClass('nova-solicitacao');
+                    }
+                }
+
+                mostrarNovaSolicitacao(solicitacaoId);
+            },
+
+            error: function(xhr) {
+                console.error(
+                    'Erro ao atualizar solicitações em tempo real:',
+                    xhr.responseText
+                );
+
+                // Em caso de erro, a tela continua funcionando normalmente.
+                // Não exibimos erro bloqueante nem recarregamos a página.
+            },
+
+            complete: function() {
+
+                atualizacaoAprovacoesEmAndamento = false;
+            }
+        });
+    }
+
+
+    if (window.Echo) {
+
+        window.Echo
+            .private('transportes.aprovacoes')
+            .listen('.transportes.solicitacao.criada', function(evento) {
+
+                atualizarTabelaSolicitacoesTempoReal(
+                    evento && evento.solicitacaoId
+                        ? evento.solicitacaoId
+                        : null
+                );
+            });
+
+    } else {
+
+        console.warn(
+            'Echo não está disponível para atualização em tempo real das aprovações.'
+        );
+    }
+
+
+    $('#fecharToastNovaSolicitacao').on('click', function() {
+
+        $('#toastNovaSolicitacao')
+            .stop(true, true)
+            .fadeOut(180);
 
     });
 

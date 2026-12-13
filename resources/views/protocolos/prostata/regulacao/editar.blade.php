@@ -1057,6 +1057,306 @@
 @stop
 
 
+
+@section('css')
+<style>
+    /* =========================================================
+       PADRÃO VISUAL SIS20 — REGULAÇÃO / PROTOCOLO DE PRÓSTATA
+       Alterações somente visuais.
+       ========================================================= */
+
+    .content-wrapper {
+        background: #f8fafc !important;
+    }
+
+    .content-header {
+        padding-bottom: 8px !important;
+    }
+
+    .content-header h1 {
+        margin: 0;
+        color: #172554;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .content-header h1 .fas,
+    .content-header h1 .far,
+    .content-header h1 .fab {
+        color: #0d6efd;
+        font-size: 20px;
+    }
+
+    .content-header p {
+        color: #64748b !important;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .content-header .btn {
+        min-height: 36px;
+        padding: 7px 14px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .content-header .btn i {
+        font-size: 13px;
+    }
+
+    /* Cards */
+    .content .card {
+        border: 1px solid #dbe4ee;
+        border-radius: 9px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, .05);
+        overflow: hidden;
+        margin-bottom: 12px;
+    }
+
+    .content .card.card-primary,
+    .content .card.card-info,
+    .content .card.card-warning,
+    .content .card.card-success,
+    .content .card.card-dark,
+    .content .card.card-secondary {
+        border-top-width: 3px;
+    }
+
+    .content .card-header {
+        min-height: 50px;
+        padding: 11px 15px;
+        display: flex;
+        align-items: center;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        border-bottom: 1px solid #e0e7ef;
+    }
+
+    .content .card-header .card-title {
+        margin: 0;
+        color: #173b68;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .content .card-header .card-title i {
+        color: #0d6efd;
+        font-size: 13px;
+        width: 18px;
+        text-align: center;
+    }
+
+    .content .card-body {
+        padding: 14px 15px;
+        font-size: 12.5px;
+    }
+
+    .content .card-footer {
+        padding: 10px 15px;
+        background: #f8fafc;
+        border-top: 1px solid #e0e7ef;
+    }
+
+    /* Campos */
+    .content label {
+        margin-bottom: 5px;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .content .form-control,
+    .content select.form-control,
+    .content textarea.form-control {
+        border: 1px solid #cbd7e3;
+        border-radius: 6px;
+        color: #1e293b;
+        font-size: 12px;
+        line-height: 1.4;
+        box-shadow: none;
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .content .form-control:not(textarea),
+    .content select.form-control {
+        min-height: 38px;
+        height: 38px;
+    }
+
+    .content textarea.form-control {
+        min-height: 78px;
+        resize: vertical;
+    }
+
+    .content .form-control:focus,
+    .content select.form-control:focus,
+    .content textarea.form-control:focus {
+        border-color: #80bdff;
+        box-shadow: 0 0 0 .15rem rgba(13, 110, 253, .10);
+    }
+
+    .content .form-control.bg-light {
+        background: #f8fafc !important;
+        color: #334155;
+        display: flex;
+        align-items: center;
+        min-height: 38px;
+    }
+
+    /* Badges */
+    .content .badge {
+        padding: 4px 8px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    /* Botões */
+    .content .btn {
+        min-height: 36px;
+        padding: 7px 14px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .content .btn i {
+        font-size: 13px;
+    }
+
+    .content .btn-primary {
+        background: #0d6efd;
+        border-color: #0d6efd;
+    }
+
+    .content .btn-warning {
+        color: #1e293b;
+    }
+
+    /* Alertas */
+    .content .alert {
+        margin-bottom: 12px;
+        padding: 10px 13px;
+        border-radius: 7px;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .content .alert .close {
+        font-size: 18px;
+        padding: 8px 10px;
+    }
+
+    /* Tabelas */
+    .content .table {
+        margin-bottom: 0;
+        color: #334155;
+        font-size: 12.5px;
+    }
+
+    .content .table thead th {
+        padding: 8px 9px;
+        background: #eef4f9;
+        color: #334155;
+        border-color: #dbe4ee;
+        font-size: 11.5px;
+        font-weight: 700;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .content .table tbody td {
+        padding: 8px 9px;
+        border-color: #e0e7ef;
+        vertical-align: middle;
+        line-height: 1.4;
+    }
+
+    .content .table-hover tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .content .table-striped tbody tr:nth-of-type(odd) {
+        background-color: rgba(248, 250, 252, .75);
+    }
+
+    /* Espaçamentos dos blocos */
+    .content .mb-3 {
+        margin-bottom: 10px !important;
+    }
+
+    /* Estado vazio */
+    .content .text-center.text-muted {
+        color: #64748b !important;
+        font-size: 12px;
+    }
+
+    .content .text-center.text-muted .fas {
+        color: #94a3b8;
+    }
+
+    /* Responsividade */
+    @media (max-width: 767.98px) {
+        .content-header {
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        .content-header h1 {
+            font-size: 21px;
+        }
+
+        .content-header h1 .fas {
+            font-size: 18px;
+        }
+
+        .content-header .mt-2 {
+            width: 100%;
+        }
+
+        .content-header .btn {
+            width: 100%;
+        }
+
+        .content .card-header {
+            min-height: 46px;
+            padding: 10px 12px;
+        }
+
+        .content .card-header .card-title {
+            font-size: 14px;
+        }
+
+        .content .card-body {
+            padding: 12px;
+        }
+
+        .content .card-footer {
+            padding: 10px 12px;
+        }
+
+        .content .card-footer .btn {
+            width: 100%;
+        }
+
+        .content .table {
+            font-size: 12px;
+        }
+
+        .content .table thead th {
+            font-size: 11px;
+        }
+    }
+</style>
+@stop
+
 @section('js')
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

@@ -4,16 +4,16 @@
 
 @section('content_header')
 
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+    <div class="transport-page-header d-flex flex-column flex-md-row justify-content-between align-items-md-center">
 
         <div>
 
-            <h1 class="m-0">
+            <h1 class="transport-page-title m-0">
                 <i class="fas fa-user-shield text-primary mr-2"></i>
                 Acesso - Administrador de Transportes
             </h1>
 
-            <small class="text-muted">
+            <small class="transport-page-subtitle text-muted">
                 Gerencie os usuários autorizados a acessar o Administrador de Transportes.
             </small>
 
@@ -23,7 +23,7 @@
 
             <a
                 href="{{ route('transportes-admin-central.index') }}"
-                class="btn btn-secondary btn-sm"
+                class="btn btn-secondary btn-sm transport-header-btn"
             >
                 <i class="fas fa-arrow-left mr-1"></i>
                 Voltar
@@ -31,7 +31,7 @@
 
             <a
                 href="{{ route('transportes.permissao.create') }}"
-                class="btn btn-primary btn-sm"
+                class="btn btn-primary btn-sm transport-header-btn"
             >
                 <i class="fas fa-user-plus mr-1"></i>
                 Adicionar Usuário
@@ -46,9 +46,9 @@
 
 @section('content')
 
-<div class="card card-primary card-outline">
+<div class="card card-primary card-outline transport-list-card">
 
-    <div class="card-header">
+    <div class="card-header transport-card-header">
 
         <h3 class="card-title">
             <i class="fas fa-users-cog mr-2"></i>
@@ -58,7 +58,7 @@
     </div>
 
 
-    <div class="card-body">
+    <div class="card-body transport-card-body">
 
         @if(session('success'))
 
@@ -85,7 +85,7 @@
             <div class="table-responsive">
 
                 <table
-                    class="table table-bordered table-hover table-striped"
+                    class="table table-bordered table-hover table-striped transport-table"
                 >
 
                     <thead>
@@ -244,6 +244,105 @@
 @section('css')
 
 <style>
+
+    .transport-page-header {
+        margin-bottom: 12px;
+    }
+
+    .transport-page-title {
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .transport-page-subtitle {
+        display: block;
+        margin-top: 3px;
+        font-size: 12px;
+    }
+
+    .transport-header-btn {
+        font-size: 12px;
+        line-height: 1.4;
+        padding: 5px 9px;
+    }
+
+    .transport-list-card {
+        margin-bottom: 0;
+        border-radius: 7px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    }
+
+    .transport-card-header {
+        padding: 10px 14px;
+    }
+
+    .transport-card-header .card-title {
+        font-size: 15px;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .transport-card-body {
+        padding: 12px 14px;
+    }
+
+    .transport-table {
+        margin-bottom: 0;
+        font-size: 12.5px;
+    }
+
+    .transport-table thead th {
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 8px 9px;
+    }
+
+    .transport-table tbody td {
+        padding: 8px 9px;
+    }
+
+    .transport-table .badge {
+        font-size: 11px;
+        padding: 4px 7px;
+        font-weight: 600;
+    }
+
+    .transport-table .btn {
+        font-size: 12px;
+        padding: 5px 8px;
+    }
+
+    .transport-card-body .alert {
+        font-size: 12px;
+        padding: 8px 10px;
+    }
+
+    .transport-card-body .text-center h5 {
+        font-size: 15px;
+        margin-bottom: 6px;
+    }
+
+    .transport-card-body .text-center p {
+        font-size: 12px;
+    }
+
+    @media (max-width: 767.98px) {
+        .transport-page-title {
+            font-size: 22px;
+        }
+
+        .transport-card-body,
+        .transport-card-header {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .transport-table {
+            font-size: 12px;
+        }
+    }
+
 
     .table td,
     .table th {

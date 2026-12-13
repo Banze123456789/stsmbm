@@ -687,6 +687,121 @@
 .select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow{height:42px!important}
 .recurso-aviso{margin-top:14px;padding:10px 12px;border-left:4px solid #f0ad00;background:#fff8df;color:#6c5200;border-radius:3px}
 @media(max-width:768px){.recurso-opcao{min-height:58px}.recurso-conteudo{padding:12px}.btn{width:100%;margin-bottom:10px}}
+
+    /* =========================================================
+       PADRÃO VISUAL SIS20 — TIPOGRAFIA
+       Ajustes somente de apresentação.
+       ========================================================= */
+
+    /* Título da página */
+    .content-header h1 {
+        font-size: 24px !important;
+        line-height: 1.2 !important;
+    }
+
+    .content-header small {
+        font-size: 12px !important;
+        line-height: 1.4 !important;
+    }
+
+    /* Botão superior */
+    .content-header .btn {
+        font-size: 12px !important;
+    }
+
+    /* Cards */
+    .content > .card .card-title {
+        font-size: 15px !important;
+        line-height: 1.3 !important;
+    }
+
+    /* Labels */
+    .content form label,
+    .campo-label {
+        font-size: 12px !important;
+        line-height: 1.35 !important;
+    }
+
+    /* Campos */
+    .content form .form-control,
+    .content form select,
+    .content form textarea {
+        font-size: 12.5px !important;
+    }
+
+    /* Select2 */
+    .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered {
+        font-size: 12.5px !important;
+    }
+
+    .select2-results__option {
+        font-size: 12px !important;
+    }
+
+    /* Textos auxiliares */
+    .content form small,
+    .recurso-titulo small,
+    .recurso-opcao small,
+    .recurso-aviso {
+        font-size: 11.5px !important;
+        line-height: 1.4 !important;
+    }
+
+    /* Opções de recurso */
+    .recurso-titulo strong {
+        font-size: 15px !important;
+    }
+
+    .recurso-opcao strong {
+        font-size: 13px !important;
+        line-height: 1.3 !important;
+    }
+
+    /* Botões */
+    .content .btn {
+        font-size: 12px !important;
+    }
+
+    .content .btn i {
+        font-size: 12px;
+    }
+
+    /* Mensagens de validação */
+    .content form .invalid-feedback {
+        font-size: 11px !important;
+    }
+
+    /* Responsivo */
+    @media (max-width: 767.98px) {
+        .content-header h1 {
+            font-size: 20px !important;
+        }
+
+        .content-header small {
+            font-size: 12px !important;
+        }
+
+        .content > .card .card-title {
+            font-size: 15px !important;
+        }
+
+        .content form label,
+        .campo-label {
+            font-size: 12px !important;
+        }
+
+        .content form .form-control,
+        .content form select,
+        .content form textarea,
+        .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered {
+            font-size: 12.5px !important;
+        }
+
+        .content .btn {
+            font-size: 12px !important;
+        }
+    }
+
 </style>
 @stop
 

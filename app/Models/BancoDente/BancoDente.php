@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Models\BancoDente;
 
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +15,7 @@ class BancoDente extends Model
     protected $keyType = 'int';
 
     protected $fillable = [
+        'codigo_rastreabilidade',
         'idunidade',
         'idpaciente',
         'data_extracao',

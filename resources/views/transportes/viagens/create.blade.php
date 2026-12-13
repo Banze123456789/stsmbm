@@ -2165,6 +2165,136 @@ form > .d-flex.justify-content-between.flex-wrap.mb-3 {
         margin-top: 7px !important;
     }
 }
+
+
+/* =========================================================
+   PADRÃO NOVO SIS20 — CRIAR VIAGEM
+   Somente apresentação visual.
+   Rotas, variáveis, campos, IDs e JavaScript preservados.
+   ========================================================= */
+
+/* Cabeçalho */
+.content-header h1 {
+    font-size: 24px !important;
+}
+
+.content-header h1 i {
+    font-size: 18px !important;
+}
+
+.content-header small {
+    font-size: 12px !important;
+}
+
+/* Cards */
+.card-header .card-title {
+    font-size: 15px !important;
+}
+
+.card-header .card-title i {
+    font-size: 13px !important;
+}
+
+/* Labels e controles */
+label {
+    font-size: 12px !important;
+}
+
+.form-control,
+.custom-select,
+select,
+input,
+textarea {
+    font-size: 12px !important;
+}
+
+.form-check-label,
+.custom-control-label {
+    font-size: 12px !important;
+}
+
+/* Textos secundários */
+small,
+.form-text,
+.text-muted {
+    font-size: 11px !important;
+}
+
+/* Alertas */
+.alert {
+    font-size: 12px !important;
+}
+
+.alert small {
+    font-size: 11px !important;
+}
+
+/* Tabelas */
+.table {
+    font-size: 12.5px !important;
+}
+
+.table thead th {
+    font-size: 11.5px !important;
+}
+
+.table tbody td {
+    font-size: 12.5px !important;
+}
+
+.table .badge {
+    font-size: 11px !important;
+}
+
+/* Botões */
+.btn {
+    font-size: 12px !important;
+}
+
+.btn i {
+    font-size: 12px;
+}
+
+/* Opções de recurso */
+.recurso-opcoes .custom-control-label {
+    font-size: 12px !important;
+}
+
+/* Barra de ações */
+form > .d-flex.justify-content-between.flex-wrap.mb-3 .btn {
+    font-size: 12px !important;
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+    .content-header h1 {
+        font-size: 20px !important;
+    }
+
+    .content-header small {
+        font-size: 12px !important;
+    }
+
+    .card-header .card-title {
+        font-size: 15px !important;
+    }
+
+    .table {
+        font-size: 12.5px !important;
+    }
+
+    .table thead th {
+        font-size: 11.5px !important;
+    }
+
+    .table tbody td {
+        font-size: 12.5px !important;
+    }
+
+    .btn {
+        font-size: 12px !important;
+    }
+}
 </style>
 @stop
 

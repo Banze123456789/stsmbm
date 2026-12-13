@@ -121,6 +121,13 @@ class UsuariosAtivosWidgetService
                 'u.idunidade'
             )
 
+            ->leftJoin(
+                'sts',
+                'sts.id_sts',
+                '=',
+                'un.id_sts'
+            )
+
             ->where(
                 'u.ativo',
                 true
@@ -129,6 +136,8 @@ class UsuariosAtivosWidgetService
             ->select(
                 'un.idunidade',
                 'un.unidade',
+                'un.id_sts',
+                'sts.descricao as sts_descricao',
                 DB::raw(
                     'count(u.id) as total'
                 )
@@ -136,7 +145,13 @@ class UsuariosAtivosWidgetService
 
             ->groupBy(
                 'un.idunidade',
-                'un.unidade'
+                'un.unidade',
+                'un.id_sts',
+                'sts.descricao'
+            )
+
+            ->orderBy(
+                'sts.descricao'
             )
 
             ->orderBy(

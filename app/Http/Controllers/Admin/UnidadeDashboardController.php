@@ -116,16 +116,16 @@ class UnidadeDashboardController extends Controller
     /**
      * Libera, retira ou retira globalmente um dashboard.
      *
-     * A ação global não altera senhas, usuários, roles ou
-     * outras permissões. Somente remove o dashboard selecionado
-     * dos usuários ativos.
+     * As ações globais liberam ou retiram somente o dashboard
+     * selecionado dos usuários ativos, sem alterar senhas,
+     * usuários, roles ou outras permissões.
      */
     public function store(Request $request)
     {
         $validated = $request->validate(
             [
                 'idunidade' => [
-                    'required_unless:acao,retirar_todas',
+                    'required_unless:acao,retirar_todas,liberar_todas',
                     'nullable',
                     'integer',
                     'exists:unidades,idunidade',
@@ -139,7 +139,7 @@ class UnidadeDashboardController extends Controller
 
                 'acao' => [
                     'required',
-                    'in:liberar,retirar,retirar_todas',
+                    'in:liberar,retirar,liberar_todas,retirar_todas',
                 ],
             ],
             [
@@ -197,57 +197,83 @@ class UnidadeDashboardController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | RETIRAR DE TODAS AS UNIDADES
+        | LIBERAR OU RETIRAR DE TODAS AS UNIDADES
         |--------------------------------------------------------------------------
         |
-        | Não exige unidade.
-        | Remove somente o dashboard selecionado dos usuários ativos.
-        | Não altera senha, usuário, role ou outras permissões.
+        | A operação global atua somente sobre o dashboard selecionado
+        | e somente sobre usuários ativos. Não altera senhas, usuários,
+        | cargos, roles ou qualquer outra permissão.
         |
         */
 
-        if ($validated['acao'] === 'retirar_todas') {
+        if (in_array($validated['acao'], ['liberar_todas', 'retirar_todas'], true)) {
 
-            $usuariosIds = User::query()
-                ->where(
-                    'ativo',
-                    true
-                )
-                ->pluck('id');
+            $usuarios = User::query()
+                ->where('ativo', true)
+                ->get(['id']);
 
-
+            $adicionados = 0;
+            $jaPossuiam = 0;
             $removidos = 0;
 
-
             DB::transaction(function () use (
+                $usuarios,
                 $validated,
-                $usuariosIds,
+                &$adicionados,
+                &$jaPossuiam,
                 &$removidos
             ) {
 
-                if ($usuariosIds->isEmpty()) {
+                foreach ($usuarios as $usuario) {
 
-                    return;
+                    $consulta = DB::table('dashboard_usuario')
+                        ->where('usuario_id', $usuario->id)
+                        ->where('dashboard_id', $validated['dashboard_id']);
+
+                    if ($validated['acao'] === 'liberar_todas') {
+
+                        if ($consulta->exists()) {
+                            $jaPossuiam++;
+                            continue;
+                        }
+
+                        $inserido = DB::table('dashboard_usuario')
+                            ->insertOrIgnore([
+                                'usuario_id' => $usuario->id,
+                                'dashboard_id' => $validated['dashboard_id'],
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+
+                        if ($inserido) {
+                            $adicionados++;
+                        } else {
+                            $jaPossuiam++;
+                        }
+
+                    } else {
+
+                        $removidos += $consulta->delete();
+                    }
                 }
-
-
-                $removidos = DB::table('dashboard_usuario')
-                    ->where(
-                        'dashboard_id',
-                        $validated['dashboard_id']
-                    )
-                    ->whereIn(
-                        'usuario_id',
-                        $usuariosIds
-                    )
-                    ->delete();
             });
 
+            if ($validated['acao'] === 'liberar_todas') {
+
+                return redirect()
+                    ->route('admin.unidade.dashboard.index')
+                    ->with(
+                        'success',
+                        'Liberação global concluída. ' .
+                        $adicionados .
+                        ' usuário(s) receberam acesso ao dashboard e ' .
+                        $jaPossuiam .
+                        ' já possuíam acesso.'
+                    );
+            }
 
             return redirect()
-                ->route(
-                    'admin.unidade.dashboard.index'
-                )
+                ->route('admin.unidade.dashboard.index')
                 ->with(
                     'success',
                     'Retirada global concluída. ' .

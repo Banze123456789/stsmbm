@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Transportes;
-
+use App\Events\TransportesAtualizados;
 use App\Http\Controllers\Controller;
 use App\Models\Transportes\TipoServico;
 use App\Models\Transportes\Solicitacao;
@@ -18,6 +18,7 @@ use App\Services\Transportes\PrazoSolicitacaoService;
 use App\Services\Transportes\CancelamentoEmailService;
 use App\Services\NotificacaoSistemaService;
 use App\Jobs\EnviarCancelamento;
+use App\Events\TransportesSolicitacaoCriada;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -1193,6 +1194,22 @@ public function store(Request $request)
 
     $solicitacao->save();
 
+    /*
+    |--------------------------------------------------------------------------
+    | Atualização em tempo real da tela de Aprovações
+    |--------------------------------------------------------------------------
+    |
+    | Dispara somente após a solicitação ter sido gravada com sucesso.
+    | Não altera o evento/notificação já existente e não interfere
+    | nas demais funcionalidades do módulo.
+    |
+    */
+    event(
+        new TransportesSolicitacaoCriada(
+            (int) $solicitacao->id
+        )
+    );
+
     if (in_array((int) $solicitacao->tipo_servico_id, [2, 3], true)) {
 
         $campoParadas = (int) $solicitacao->tipo_servico_id === 2
@@ -1308,6 +1325,21 @@ public function store(Request $request)
             usuarioOrigemId: Auth::id()
         );
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Atualiza os dashboards de Transportes em tempo real
+    |--------------------------------------------------------------------------
+    |
+    | Mantém o evento de aprovações já existente e publica a atualização
+    | somente depois de concluir a gravação da solicitação e seus dados.
+    |
+    */
+    event(
+        new TransportesAtualizados(
+            (int) $solicitacao->idunidade
+        )
+    );
 
 
     /*

@@ -70,13 +70,14 @@
 @section('css')
 <style>
     /* =========================================================
-       EDITAR VEÍCULO
-       Visual moderno, compacto e alinhado ao Cadastro
-       Somente apresentação — formulário original preservado
+       SIS20 — PADRÃO VISUAL
+       Editar Veículo
+       Somente apresentação; formulário, rotas e comportamento
+       permanecem preservados.
        ========================================================= */
 
     .content-header {
-        padding: 5px 0 10px;
+        padding: 7px 0 12px;
     }
 
     .content-header h1 {
@@ -85,14 +86,14 @@
         gap: 9px;
         margin: 0;
         color: #172554;
-        font-size: 1.34rem;
+        font-size: 24px;
         font-weight: 700;
         line-height: 1.15;
     }
 
     .content-header h1 i {
-        width: 38px;
-        height: 38px;
+        width: 40px;
+        height: 40px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -100,17 +101,17 @@
         border-radius: 9px;
         background: #fff4cc;
         color: #f0ad00 !important;
-        font-size: 17px;
+        font-size: 13px;
     }
 
     .content-header small {
         display: block;
-        margin: 4px 0 0 47px;
+        margin: 5px 0 0 49px;
         color: #64748b !important;
-        font-size: .71rem;
+        font-size: 12px;
+        line-height: 1.35;
     }
 
-    /* Card principal */
     .content > .card {
         margin: 0;
         border: 1px solid #dbe5ee;
@@ -120,15 +121,26 @@
         overflow: hidden;
     }
 
-    /* Cabeçalho do veículo */
     .content > .card > .card-header {
-        min-height: 52px;
+        position: relative;
+        min-height: 53px;
         display: flex;
         align-items: center;
-        padding: 9px 15px;
+        padding: 10px 15px;
         background: linear-gradient(135deg, #eef6ff 0%, #f8fbff 55%, #fff 100%);
-        border-top: 3px solid #0d6efd;
         border-bottom: 1px solid #dfe8f0;
+        border-top: 3px solid #0d6efd;
+    }
+
+    .content > .card > .card-header::after {
+        content: "";
+        position: absolute;
+        left: 15px;
+        bottom: -1px;
+        width: 72px;
+        height: 3px;
+        border-radius: 3px 3px 0 0;
+        background: #0d6efd;
     }
 
     .content > .card > .card-header .card-title {
@@ -137,7 +149,7 @@
         gap: 8px;
         margin: 0;
         color: #173b68;
-        font-size: .9rem;
+        font-size: 15px;
         font-weight: 700;
     }
 
@@ -150,24 +162,22 @@
         margin: 0;
         border-radius: 7px;
         background: #0d6efd;
-        color: #fff;
-        font-size: .72rem;
+        color: #fff !important;
+        font-size: 13px;
     }
 
-    /* Área onde o _form é incluído */
     .content > .card > form > .card-body {
         padding: 16px 17px 0;
         background: #f8fafc;
     }
 
-    /* Primeiro bloco de campos */
     .content > .card > form > .card-body > .row:first-child {
         margin: 0;
-        padding: 13px 13px 2px;
-        border: 1px solid #e0e7ef;
+        padding: 13px 13px 3px;
+        border: 1px solid #e1e8ef;
         border-radius: 8px;
         background: #fff;
-        box-shadow: 0 2px 7px rgba(15, 23, 42, .035);
+        box-shadow: 0 2px 6px rgba(15, 23, 42, .035);
     }
 
     .content > .card > form > .card-body > .row:first-child > [class*="col-"] {
@@ -175,14 +185,13 @@
         padding-right: 7px;
     }
 
-    /* Segundo bloco */
     .content > .card > form > .card-body > .row:nth-child(2) {
         margin: 11px 0 0;
-        padding: 12px 13px 2px;
-        border: 1px solid #e0e7ef;
+        padding: 13px;
+        border: 1px solid #e1e8ef;
         border-radius: 8px;
         background: #fff;
-        box-shadow: 0 2px 7px rgba(15, 23, 42, .035);
+        box-shadow: 0 2px 6px rgba(15, 23, 42, .035);
     }
 
     .content > .card > form > .card-body > .row:nth-child(2) > [class*="col-"] {
@@ -190,30 +199,30 @@
         padding-right: 7px;
     }
 
-    /* Labels */
     .content form label {
         display: block;
-        margin-bottom: 5px;
+        margin-bottom: 6px;
         color: #334155;
-        font-size: .69rem;
+        font-size: 12px;
         font-weight: 700;
+        letter-spacing: .05px;
     }
 
     .content form .form-group {
-        margin-bottom: 9px;
+        margin-bottom: 10px;
     }
 
-    /* Inputs */
     .content form .form-control {
-        height: 37px;
-        padding: 6px 9px;
+        height: 38px;
+        padding: 7px 10px;
         border: 1px solid #cbd7e3;
         border-radius: 6px;
         background: #fff;
         color: #1e293b;
-        font-size: .73rem;
+        font-size: 12px;
+        line-height: 1.4;
         box-shadow: inset 0 1px 2px rgba(15, 23, 42, .025);
-        transition: border-color .15s ease, box-shadow .15s ease;
+        transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
     }
 
     .content form .form-control:hover {
@@ -226,18 +235,10 @@
         outline: none;
     }
 
-    .content form textarea.form-control {
-        height: 76px;
-        min-height: 76px;
-        resize: vertical;
-        line-height: 1.4;
-    }
-
-    /* Placa e capacidade */
     .content form input[name="placa"] {
         text-transform: uppercase;
         font-weight: 700;
-        letter-spacing: .6px;
+        letter-spacing: .7px;
     }
 
     .content form input[name="capacidade"] {
@@ -245,12 +246,18 @@
         font-weight: 600;
     }
 
-    /* Ativo */
+    .content form textarea.form-control {
+        height: 76px;
+        min-height: 76px;
+        resize: vertical;
+        line-height: 1.45;
+    }
+
     .content form .custom-control {
-        min-height: 37px;
+        min-height: 38px;
         display: flex;
         align-items: center;
-        padding: 7px 10px 7px 2.35rem;
+        padding: 8px 11px 8px 2.35rem;
         border: 1px solid #dbe5ee;
         border-radius: 7px;
         background: #f8fafc;
@@ -259,17 +266,17 @@
     .content form .custom-control-label {
         padding-top: 1px;
         color: #334155;
-        font-size: .72rem;
+        font-size: 12px;
         font-weight: 700;
         cursor: pointer;
     }
 
     .content form .custom-control-label::before {
-        top: .48rem;
+        top: .52rem;
     }
 
     .content form .custom-control-label::after {
-        top: calc(.48rem + 2px);
+        top: calc(.52rem + 2px);
     }
 
     .content form .custom-control-input:checked ~ .custom-control-label::before {
@@ -277,10 +284,9 @@
         background-color: #16a34a;
     }
 
-    /* Rodapé/botões */
-    .content form .card-footer {
+    .content > .card > form > .card-body > .card-footer {
         margin: 13px -17px 0;
-        padding: 10px 17px;
+        padding: 11px 17px;
         border-top: 1px solid #e0e7ef;
         background: #fff !important;
         text-align: right;
@@ -292,10 +298,16 @@
         margin-left: 5px;
         border: 0;
         border-radius: 6px;
-        font-size: .74rem;
+        font-size: 12px;
         font-weight: 700;
+        line-height: 1.35;
         box-shadow: 0 2px 5px rgba(15, 23, 42, .08);
         transition: transform .12s ease, box-shadow .12s ease;
+    }
+
+    .content form .card-footer .btn i {
+        font-size: 13px;
+        margin-right: 4px;
     }
 
     .content form .card-footer .btn:hover {
@@ -308,46 +320,55 @@
         border-color: #16a34a;
     }
 
+    .content form .card-footer .btn-success:hover {
+        background: #15803d;
+    }
+
     .content form .card-footer .btn-secondary {
         background: #64748b;
         border-color: #64748b;
     }
 
-    .content form .invalid-feedback,
-    .content form .text-danger {
-        margin-top: 3px;
-        font-size: .64rem;
+    .content form .invalid-feedback {
+        margin-top: 4px;
+        font-size: 11px;
+        line-height: 1.3;
     }
 
     @media (max-width: 767.98px) {
+        .content-header {
+            padding-bottom: 10px;
+        }
+
         .content-header h1 {
-            font-size: 1.08rem;
+            font-size: 24px;
         }
 
         .content-header h1 i {
-            width: 34px;
-            height: 34px;
-            flex-basis: 34px;
+            width: 36px;
+            height: 36px;
+            flex-basis: 36px;
+            font-size: 13px;
         }
 
         .content-header small {
-            margin-left: 43px;
-            font-size: .66rem;
+            margin-left: 45px;
+            font-size: 12px;
         }
 
         .content > .card > form > .card-body {
-            padding: 10px 9px 0;
+            padding: 11px 10px 0;
         }
 
         .content > .card > form > .card-body > .row:first-child,
         .content > .card > form > .card-body > .row:nth-child(2) {
             margin-left: 0;
             margin-right: 0;
-            padding: 10px 7px 2px;
+            padding: 10px 8px 2px;
         }
 
         .content > .card > form > .card-body > .row:nth-child(2) {
-            margin-top: 8px;
+            margin-top: 9px;
         }
 
         .content > .card > form > .card-body > .row:first-child > [class*="col-"],
@@ -356,9 +377,9 @@
             padding-right: 4px;
         }
 
-        .content form .card-footer {
-            margin: 10px -9px 0;
-            padding: 9px;
+        .content > .card > form > .card-body > .card-footer {
+            margin: 10px -10px 0;
+            padding: 10px;
         }
 
         .content form .card-footer .btn {

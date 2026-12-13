@@ -18,7 +18,29 @@
 @stop
 
 
+<style>
+.votacao-page{font-size:12px}
+.votacao-page .votacao-card{border:1px solid #e3e7ec;border-radius:9px;box-shadow:0 2px 10px rgba(0,0,0,.045);overflow:hidden}
+.votacao-page .votacao-card>.card-header{background:#fff;border-bottom:1px solid #edf0f3;padding:11px 14px}
+.votacao-page .votacao-card>.card-header .card-title{font-size:15px;font-weight:600;margin:0}
+.votacao-page .votacao-card>.card-body{padding:15px}
+.votacao-page label{font-size:12px;font-weight:600;margin-bottom:5px}
+.votacao-page .form-control,.votacao-page .custom-select{font-size:12px;height:36px;border-radius:6px}
+.votacao-page .select2-container--bootstrap4 .select2-selection--single{height:36px;border-radius:6px}
+.votacao-page .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered{font-size:12px;line-height:34px}
+.votacao-page .select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow{height:34px}
+.votacao-page small,.votacao-page .form-text{font-size:11px}
+.votacao-page .btn{font-size:12px;line-height:1.25;border-radius:6px;padding:7px 11px}
+.votacao-page .btn i{font-size:12px;margin-right:4px}
+.votacao-page .alert{font-size:12px;border-radius:7px;padding:8px 10px}
+.votacao-page .votacao-info{height:100%;border:1px solid #e3e7ec;border-radius:9px;background:#fafbfc;padding:13px}
+.votacao-page .votacao-info-title{font-size:13px;font-weight:600;margin-bottom:9px}
+.votacao-page .votacao-info p,.votacao-page .votacao-info li{font-size:11px;line-height:1.45}
+.votacao-page .form-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:14px;padding-top:13px;border-top:1px solid #edf0f3}
+@media(max-width:767.98px){.votacao-page .votacao-card>.card-body{padding:12px}.votacao-page .form-actions{flex-direction:column-reverse}.votacao-page .form-actions .btn{width:100%}}
+</style>
 @section('content')
+<div class="votacao-page">
 
 @if($errors->any())
 
@@ -359,6 +381,8 @@
 
 </div>
 
+
+</div>
 @stop
 
 

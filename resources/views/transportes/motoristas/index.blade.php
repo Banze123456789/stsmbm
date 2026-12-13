@@ -337,6 +337,115 @@
 
     }
 
+
+    /* =========================================================
+       PADRÃO SIS20 — TIPOGRAFIA E DATATABLES
+       Aplicado somente à apresentação.
+       ========================================================= */
+
+    .content-header h1 {
+        font-size: 24px !important;
+        line-height: 1.2;
+        font-weight: 700;
+    }
+
+    .content-header h1 i {
+        font-size: 18px !important;
+    }
+
+    .content-header small,
+    .content-header .text-muted {
+        font-size: 12px !important;
+        line-height: 1.4;
+    }
+
+    .content > .card .card-title {
+        font-size: 15px !important;
+        line-height: 1.25;
+        font-weight: 700;
+    }
+
+    .content > .card .card-title i {
+        font-size: 13px !important;
+    }
+
+    #tabelaMotoristas {
+        font-size: 12.5px !important;
+    }
+
+    #tabelaMotoristas thead th {
+        font-size: 11.5px !important;
+        line-height: 1.25;
+        font-weight: 700;
+    }
+
+    #tabelaMotoristas tbody td {
+        font-size: 12.5px !important;
+        line-height: 1.35;
+        vertical-align: middle;
+    }
+
+    #tabelaMotoristas .badge {
+        font-size: 11px !important;
+        line-height: 1.25;
+        font-weight: 700;
+    }
+
+    #tabelaMotoristas .btn,
+    .content-header .btn {
+        font-size: 12px !important;
+        line-height: 1.3;
+    }
+
+    #tabelaMotoristas .btn i,
+    .content-header .btn i {
+        font-size: 13px !important;
+    }
+
+    .dataTables_wrapper {
+        font-size: 12px !important;
+    }
+
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter,
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_paginate {
+        font-size: 11px !important;
+    }
+
+    .dataTables_wrapper .dataTables_length select,
+    .dataTables_wrapper .dataTables_filter input,
+    .dataTables_wrapper .paginate_button {
+        font-size: 12px !important;
+    }
+
+    .content .text-muted {
+        font-size: 11px;
+    }
+
+    @media (max-width: 767.98px) {
+        .content-header h1 {
+            font-size: 24px !important;
+        }
+
+        .content-header small,
+        .content-header .text-muted {
+            font-size: 12px !important;
+        }
+
+        #tabelaMotoristas {
+            font-size: 12.5px !important;
+        }
+
+        #tabelaMotoristas thead th {
+            font-size: 11.5px !important;
+        }
+
+        #tabelaMotoristas tbody td {
+            font-size: 12.5px !important;
+        }
+    }
+
 </style>
 
 @stop

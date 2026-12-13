@@ -29,8 +29,15 @@ class VotacaoComissaoUsuarioController extends Controller
                 '=',
                 'vc.created_by'
             )
+            ->leftJoin(
+                'colaboradores as c',
+                'c.id_colab',
+                '=',
+                'u.id_colab'
+            )
             ->select(
                 'vc.id',
+                'c.cpf as cpf',
                 'vc.ativo',
                 'vc.created_at',
                 'vc.updated_at',

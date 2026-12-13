@@ -18,7 +18,7 @@ class AtividadeExternaColaborador extends Model
      * Atividade externa.
      */
     public function atividade()
-    {
+    { 
         return $this->belongsTo(
             AtividadeExterna::class,
             'atividade_externa_id',

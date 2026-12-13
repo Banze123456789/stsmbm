@@ -37,10 +37,64 @@
 
 @php
     $filas = $filas ?? collect();
+    $filasConfig = collect($filas);
+
+    $totalFilas = $filasConfig->count();
+    $filasComCor = $filasConfig->filter(function ($fila) {
+        return !empty($fila->cor);
+    })->count();
+    $filasSemCor = $totalFilas - $filasComCor;
+    $somaPrioridades = $filasConfig->sum(function ($fila) {
+        return (int) ($fila->prioridade ?? 0);
+    });
+    $mediaPrioridade = $totalFilas > 0
+        ? number_format($somaPrioridades / $totalFilas, 1, ',', '.')
+        : '0,0';
 @endphp
 
 <div class="container-fluid fila-config-page">
 
+
+    {{-- INDICADORES --}}
+    <div class="fila-kpis">
+
+        <div class="fila-kpi kpi-total">
+            <div class="fila-kpi-icon"><i class="fas fa-list"></i></div>
+            <div class="fila-kpi-info">
+                <span>Total de filas</span>
+                <strong>{{ $totalFilas }}</strong>
+                <small>filas cadastradas</small>
+            </div>
+        </div>
+
+        <div class="fila-kpi kpi-prioridade">
+            <div class="fila-kpi-icon"><i class="fas fa-sort-amount-up"></i></div>
+            <div class="fila-kpi-info">
+                <span>Prioridade média</span>
+                <strong>{{ $mediaPrioridade }}</strong>
+                <small>escala de 0 a 10</small>
+            </div>
+        </div>
+
+        <div class="fila-kpi kpi-cor">
+            <div class="fila-kpi-icon"><i class="fas fa-palette"></i></div>
+            <div class="fila-kpi-info">
+                <span>Com cor</span>
+                <strong>{{ $filasComCor }}</strong>
+                <small>identificação visual ativa</small>
+            </div>
+        </div>
+
+        <div class="fila-kpi kpi-sem-cor">
+            <div class="fila-kpi-icon"><i class="fas fa-ban"></i></div>
+            <div class="fila-kpi-info">
+                <span>Sem cor</span>
+                <strong>{{ $filasSemCor }}</strong>
+                <small>sem identificação visual</small>
+            </div>
+        </div>
+
+    </div>
 
     {{-- MENSAGEM DE SUCESSO --}}
 
@@ -863,6 +917,299 @@
         width: 100%;
     }
 
+}
+
+
+/* =========================================================
+   PADRÃO SIS20 — FONTE E ACABAMENTO VISUAL
+   Título 24 | subtítulo 12 | card 15 | labels/campos 12
+   tabela 12,5 | cabeçalho 11,5 | secundário 11 | botões 12
+========================================================= */
+
+.content-header { padding: 10px 18px 5px !important; }
+
+.fila-config-page {
+    padding: 2px 18px 22px;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* Cabeçalho */
+.fila-config-title { gap: 12px; }
+
+.fila-config-title-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    font-size: 18px;
+}
+
+.fila-config-title h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -.2px;
+}
+
+.fila-config-title span {
+    margin-top: 3px;
+    font-size: 12px;
+}
+
+.fila-btn-voltar {
+    min-height: 38px;
+    padding: 0 13px;
+    gap: 7px;
+    border-radius: 9px;
+    font-size: 12px;
+}
+
+/* KPIs */
+.fila-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 12px 0 14px;
+}
+
+.fila-kpi {
+    min-height: 96px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #e6ebf0;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(33, 37, 41, .05);
+    transition: transform .16s ease, box-shadow .16s ease;
+}
+
+.fila-kpi::after {
+    content: "";
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    right: -24px;
+    top: -24px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .018);
+}
+
+.fila-kpi:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 7px 19px rgba(33, 37, 41, .075);
+}
+
+.fila-kpi-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+
+.kpi-total .fila-kpi-icon { background: #edf5ff; color: #007bff; }
+.kpi-prioridade .fila-kpi-icon { background: #fff5df; color: #d98d00; }
+.kpi-cor .fila-kpi-icon { background: #f0ebff; color: #6f42c1; }
+.kpi-sem-cor .fila-kpi-icon { background: #f1f3f5; color: #6c757d; }
+
+.fila-kpi-info { min-width: 0; }
+
+.fila-kpi-info span {
+    display: block;
+    color: #788696;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.fila-kpi-info strong {
+    display: block;
+    margin-top: 2px;
+    color: #273747;
+    font-size: 24px;
+    line-height: 1.1;
+}
+
+.fila-kpi-info small {
+    display: block;
+    margin-top: 3px;
+    color: #98a3ae;
+    font-size: 10px;
+}
+
+/* Alertas */
+.fila-alert-success {
+    margin: 10px 0 12px;
+    padding: 10px 13px;
+    border-radius: 9px;
+    font-size: 12px;
+}
+
+.fila-info {
+    min-height: 62px;
+    margin: 10px 0 14px;
+    padding: 10px 13px;
+    border-radius: 11px;
+}
+
+.fila-info-icon {
+    width: 36px;
+    height: 32px;
+    flex-basis: 36px;
+    font-size: 15px;
+}
+
+.fila-info-content strong {
+    margin-bottom: 2px;
+    font-size: 13px;
+}
+
+.fila-info-content span { font-size: 11px; }
+
+/* Card principal */
+.fila-config-card {
+    border: 1px solid #e5ebf1;
+    border-radius: 14px;
+    box-shadow: 0 5px 18px rgba(31, 88, 137, .07);
+}
+
+.fila-config-card-header {
+    min-height: 50px;
+    padding: 0 15px;
+}
+
+.fila-config-card-title {
+    gap: 9px;
+    font-size: 15px;
+}
+
+.fila-total-badge {
+    padding: 6px 10px;
+    font-size: 11px;
+}
+
+.fila-config-card-body { padding: 14px 16px 18px; }
+
+/* Tabela */
+.fila-table { font-size: 12.5px; }
+
+.fila-table thead th { padding: 9px 10px !important; }
+
+.fila-table thead th > div { font-size: 11.5px; }
+
+.fila-table thead th small {
+    margin-top: 3px;
+    font-size: 10px;
+}
+
+.fila-table tbody td { padding: 8px 10px !important; }
+
+.fila-numero {
+    width: 29px;
+    height: 29px;
+    font-size: 11px;
+}
+
+.fila-nome { font-size: 12.5px; }
+
+.fila-prioridade {
+    height: 34px;
+    font-size: 12px;
+}
+
+.fila-usar-cor { font-size: 12px; }
+
+.fila-color-control {
+    min-width: 205px;
+    height: 32px;
+    margin-left: 12px;
+}
+
+.fila-color-control span { font-size: 11px; }
+
+/* Ação */
+.fila-actions { padding-top: 14px; }
+
+.fila-btn-salvar {
+    min-height: 38px;
+    padding: 0 16px;
+    gap: 7px;
+    border-radius: 9px;
+    font-size: 12px;
+}
+
+.fila-btn-salvar i { font-size: 13px; }
+
+/* Responsivo */
+@media (max-width: 1100px) {
+    .fila-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .fila-config-page { padding: 2px 12px 18px; }
+
+    .fila-config-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .fila-config-title-icon {
+        width: 44px;
+        height: 44px;
+        flex-basis: 44px;
+        font-size: 17px;
+    }
+
+    .fila-config-title h1 { font-size: 21px; }
+    .fila-config-title span { font-size: 12px; }
+    .fila-btn-voltar { width: 100%; }
+
+    .fila-kpis {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+        margin-bottom: 11px;
+    }
+
+    .fila-kpi {
+        min-height: 86px;
+        padding: 11px;
+    }
+
+    .fila-kpi-icon {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        border-radius: 10px;
+        font-size: 14px;
+    }
+
+    .fila-kpi-info strong { font-size: 21px; }
+    .fila-kpi-info span { font-size: 10px; }
+    .fila-kpi-info small { font-size: 9px; }
+
+    .fila-config-card-body { padding: 9px; }
+
+    .fila-table {
+        min-width: 850px;
+        font-size: 12px;
+    }
+
+    .fila-table thead th,
+    .fila-table tbody td {
+        padding: 8px 10px !important;
+    }
+
+    .fila-btn-salvar { width: 100%; }
+}
+
+@media (max-width: 480px) {
+    .fila-kpis { grid-template-columns: 1fr; }
 }
 
 </style>

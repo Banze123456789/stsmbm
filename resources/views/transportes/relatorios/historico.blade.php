@@ -291,6 +291,19 @@
 
                 </div>
 
+                <div class="alert alert-periodo-info mb-0 mt-2" role="note">
+                    <i class="fas fa-exclamation-triangle mr-1"></i>
+                    <strong>Atenção:</strong> período máximo permitido para consulta:
+                    <strong>3 meses.</strong>
+                </div>
+
+                @if(!empty($erroPeriodo))
+                    <div class="alert alert-periodo-erro mb-0 mt-2" role="alert">
+                        <i class="fas fa-exclamation-triangle mr-1"></i>
+                        {{ $erroPeriodo }}
+                    </div>
+                @endif
+
             </div>
 
 
@@ -654,7 +667,7 @@
 
                 <div class="p-3">
 
-                    {{ $solicitacoes->links() }}
+                    {{ $solicitacoes->links('pagination::bootstrap-4') }}
 
                 </div>
 
@@ -2016,217 +2029,1052 @@
 
 
 @section('css')
-
 <style>
-
-    /*
-    |--------------------------------------------------------------------------
-    | DETALHES
-    |--------------------------------------------------------------------------
-    */
-
-    .detail-item {
-
-        padding: 10px 0;
-
-        border-bottom: 1px solid #eeeeee;
-
-        line-height: 1.6;
-
+    :root {
+        --sis20-blue: #0d6efd;
+        --sis20-blue-dark: #173b68;
+        --sis20-dark: #172554;
+        --sis20-text: #334155;
+        --sis20-muted: #64748b;
+        --sis20-border: #dbe4ee;
+        --sis20-border-dark: #cbd7e3;
+        --sis20-soft: #f8fafc;
+        --sis20-head: #eef4f9;
+        --sis20-green: #16a34a;
+        --sis20-cyan: #0891b2;
+        --sis20-warning: #d97706;
     }
 
+    /* =========================================================
+       CABEÇALHO
+       ========================================================= */
+    .content-header {
+        padding: 12px 0 10px;
+    }
 
-    /*
-    |--------------------------------------------------------------------------
-    | VIAGEM
-    |--------------------------------------------------------------------------
-    */
+    .content-header h1 {
+        color: var(--sis20-dark);
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -.25px;
+        margin: 0;
+    }
 
-    .viagem-box {
+    .content-header h1 i {
+        color: var(--sis20-blue);
+        font-size: 21px;
+        margin-right: 5px;
+    }
 
-        border: 1px solid #e0e0e0;
+    .content-header .text-muted {
+        display: block;
+        color: var(--sis20-muted) !important;
+        font-size: 12px;
+        line-height: 1.4;
+        margin-top: 3px;
+    }
 
-        border-radius: 6px;
+    .content-header .btn {
+        margin-top: 1px;
+    }
 
+    /* =========================================================
+       CONTEÚDO / CARDS
+       ========================================================= */
+    .content {
+        color: var(--sis20-text);
+        font-size: 12.5px;
+    }
+
+    .card {
+        border: 1px solid var(--sis20-border);
+        border-radius: 10px;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, .055);
         overflow: hidden;
-
+        margin-bottom: 10px;
+        background: #fff;
     }
 
+    .card.card-primary.card-outline {
+        border-top: 3px solid var(--sis20-blue);
+    }
+
+    .card.card-info.card-outline {
+        border-top: 3px solid var(--sis20-cyan);
+    }
+
+    .card.card-success.card-outline {
+        border-top: 3px solid var(--sis20-green);
+    }
+
+    .card.card-warning.card-outline {
+        border-top: 3px solid var(--sis20-warning);
+    }
+
+    .card-header {
+        min-height: 48px;
+        padding: 10px 13px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(135deg, #fff 0%, var(--sis20-soft) 100%);
+        border-bottom: 1px solid var(--sis20-border);
+    }
+
+    .card-header .card-title {
+        color: var(--sis20-dark);
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.25;
+        margin: 0;
+    }
+
+    .card-header .card-title i {
+        color: var(--sis20-blue);
+        font-size: 13px;
+        margin-right: 4px;
+    }
+
+    .card-body {
+        padding: 12px 13px;
+    }
+
+    .card-body.p-0 {
+        padding: 0;
+    }
+
+    .card-footer {
+        padding: 10px 13px;
+        background: var(--sis20-soft);
+        border-top: 1px solid var(--sis20-border);
+    }
+
+    /* =========================================================
+       FORMULÁRIOS
+       ========================================================= */
+    .form-group {
+        margin-bottom: 8px;
+    }
+
+    label {
+        display: block;
+        color: #1e293b;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.3;
+        margin-bottom: 5px;
+    }
+
+    label i {
+        color: var(--sis20-blue);
+        font-size: 11px;
+        margin-right: 3px;
+    }
+
+    .form-control,
+    .custom-select,
+    select.form-control {
+        min-height: 38px;
+        height: 38px;
+        padding: 7px 10px;
+        border: 1px solid var(--sis20-border-dark);
+        border-radius: 6px;
+        color: #1e293b;
+        background: #fff;
+        font-size: 12px;
+        line-height: 1.4;
+        box-shadow: none;
+    }
+
+    .form-control:focus,
+    .custom-select:focus,
+    select.form-control:focus {
+        border-color: #80bdff;
+        box-shadow: 0 0 0 .15rem rgba(13, 110, 253, .10);
+    }
+
+    /* =========================================================
+       BOTÕES
+       ========================================================= */
+    .btn {
+        min-height: 36px;
+        padding: 7px 14px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.4;
+        box-shadow: none;
+        transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+    .btn i {
+        font-size: 13px;
+    }
+
+    .btn:hover {
+        transform: translateY(-1px);
+    }
+
+    /* =========================================================
+       BADGES / RESUMOS
+       ========================================================= */
+    .badge {
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.25;
+        padding: 4px 7px;
+        border-radius: 5px;
+    }
+
+    .alert-light {
+        color: var(--sis20-text);
+        background: #fff;
+        border: 1px solid var(--sis20-border) !important;
+        border-left: 3px solid var(--sis20-blue) !important;
+        border-radius: 8px;
+    }
+
+    .alert-light strong {
+        color: var(--sis20-blue-dark);
+    }
+
+    /* =========================================================
+       TABELAS
+       ========================================================= */
+    .table-responsive {
+        border-radius: 0 0 8px 8px;
+    }
+
+    .table {
+        width: 100%;
+        margin-bottom: 0;
+        color: var(--sis20-text);
+        font-size: 12.5px;
+    }
+
+    .table thead th {
+        background: linear-gradient(180deg, #f3f7fb 0%, #eaf1f7 100%);
+        color: #1e293b;
+        font-size: 11.5px;
+        font-weight: 700;
+        line-height: 1.3;
+        padding: 8px 10px;
+        vertical-align: middle;
+        white-space: nowrap;
+        border-top: 0;
+        border-bottom: 1px solid var(--sis20-border);
+    }
+
+    .table tbody td {
+        padding: 8px 10px;
+        vertical-align: middle;
+        border-color: #e5ebf2;
+    }
+
+    .table-hover tbody tr:hover {
+        background: #f4f8fc;
+        box-shadow: inset 3px 0 0 rgba(13, 110, 253, .50);
+    }
+
+    .table-striped tbody tr:nth-of-type(odd) {
+        background-color: rgba(248, 250, 252, .72);
+    }
+
+    .table tbody td strong {
+        color: var(--sis20-blue-dark);
+        font-weight: 700;
+    }
+
+    .table tfoot th {
+        background: #f1f5f9;
+        color: var(--sis20-dark);
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 8px 10px;
+        border-top: 2px solid var(--sis20-border);
+    }
+
+    /* =========================================================
+       DETALHES
+       ========================================================= */
+    .detail-item {
+        padding: 9px 0;
+        border-bottom: 1px solid var(--sis20-border);
+        line-height: 1.55;
+        font-size: 12.5px;
+    }
+
+    .detail-item strong {
+        color: var(--sis20-blue-dark);
+        font-weight: 700;
+    }
+
+    .info-box {
+        min-height: 72px;
+        margin-bottom: 8px;
+        border: 1px solid var(--sis20-border);
+        border-radius: 8px;
+        box-shadow: 0 2px 7px rgba(15, 23, 42, .035);
+        overflow: hidden;
+    }
+
+    .info-box-icon {
+        width: 62px;
+        font-size: 20px;
+        background: rgba(13, 110, 253, .055);
+    }
+
+    .info-box-content {
+        padding: 9px 10px;
+    }
+
+    .info-box-text {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--sis20-muted);
+        text-transform: uppercase;
+        letter-spacing: .2px;
+    }
+
+    .info-box-number {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--sis20-dark);
+        line-height: 1.3;
+    }
+
+    /* =========================================================
+       VIAGENS / TRECHOS
+       ========================================================= */
+    .viagem-box {
+        border: 1px solid var(--sis20-border);
+        border-radius: 9px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, .035);
+    }
 
     .viagem-header {
-
         display: flex;
-
         justify-content: space-between;
-
         align-items: center;
-
-        padding: 12px 15px;
-
-        background: #f8f9fa;
-
-        border-bottom: 1px solid #e0e0e0;
-
+        padding: 10px 13px;
+        background: linear-gradient(135deg, #f8fafc 0%, #fff 100%);
+        border-bottom: 1px solid var(--sis20-border);
     }
-
 
     .viagem-observacao {
-
-        padding: 10px 15px;
-
-        background: #fffdf5;
-
-        border-bottom: 1px solid #eeeeee;
-
+        padding: 9px 13px;
+        background: #fffaf0;
+        border-bottom: 1px solid var(--sis20-border);
+        font-size: 12px;
     }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | TRECHO
-    |--------------------------------------------------------------------------
-    */
 
     .trecho-box {
-
-        padding: 15px;
-
-        border: 1px solid #e5e5e5;
-
-        border-radius: 6px;
-
-        background: #ffffff;
-
+        padding: 12px;
+        border: 1px solid var(--sis20-border);
+        border-radius: 8px;
+        background: #fff;
+        transition: box-shadow .15s ease, transform .15s ease;
     }
-
 
     .trecho-box:hover {
-
-        box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
-
+        box-shadow: 0 4px 12px rgba(15, 23, 42, .07);
+        transform: translateY(-1px);
     }
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | TIMELINE
-    |--------------------------------------------------------------------------
-    */
-
+    /* =========================================================
+       TIMELINE
+       ========================================================= */
     .timeline {
-
         margin: 0;
-
     }
-
 
     .timeline-item {
-
-        box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
-
+        box-shadow: 0 2px 7px rgba(15, 23, 42, .055);
+        border: 1px solid var(--sis20-border);
+        border-radius: 7px;
     }
 
+    .timeline-header {
+        font-size: 13px;
+    }
 
-    /*
-    |--------------------------------------------------------------------------
-    | MOBILE
-    |--------------------------------------------------------------------------
+    .timeline-body {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    /* =========================================================
+       PAGINAÇÃO SIS20 — BARRA ÚNICA
+       ========================================================= */
+    .card-body > .p-3 {
+        padding: 10px 13px !important;
+        border-top: 1px solid var(--sis20-border);
+        background: #fbfdff;
+    }
+
+    /* Estrutura real do paginator Tailwind do Laravel:
+       nav
+        ├── div.mobile
+        └── div.desktop
+            ├── div.texto
+            └── div.paginacao
     */
+    .card-body > .p-3 nav[role="navigation"] {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        min-height: 34px !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 16px !important;
+        color: var(--sis20-muted);
+        font-size: 11px !important;
+        line-height: 1.3 !important;
+        overflow: visible !important;
+    }
 
+    /* Esconde somente o bloco mobile Previous/Next.
+       O bloco desktop continua sendo usado. */
+    .card-body > .p-3 nav[role="navigation"] > div:first-child {
+        display: none !important;
+    }
+
+    /* Bloco desktop ocupa a barra inteira. */
+    .card-body > .p-3 nav[role="navigation"] > div:nth-child(2) {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 34px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 16px !important;
+        overflow: visible !important;
+    }
+
+    /* Texto de quantidade. */
+    .card-body > .p-3 nav[role="navigation"] > div:nth-child(2) > div:first-child {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+    }
+
+    .card-body > .p-3 nav[role="navigation"] p {
+        margin: 0 !important;
+        padding: 0 !important;
+        color: var(--sis20-muted) !important;
+        font-size: 11px !important;
+        font-weight: 400 !important;
+        line-height: 1.3 !important;
+        white-space: nowrap !important;
+    }
+
+    .card-body > .p-3 nav[role="navigation"] p span {
+        font-weight: 700 !important;
+        color: var(--sis20-blue-dark) !important;
+    }
+
+    /* Bloco dos botões. */
+    .card-body > .p-3 nav[role="navigation"] > div:nth-child(2) > div:last-child {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        height: 34px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        overflow: visible !important;
+    }
+
+    /* Container que o Laravel usa em volta dos links. */
+    .card-body > .p-3 nav[role="navigation"] span.relative.z-0 {
+        position: static !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        flex-wrap: nowrap !important;
+        width: auto !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 4px !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+    }
+
+    /* Botões individuais. */
+    .card-body > .p-3 nav[role="navigation"] span.relative.z-0 a,
+    .card-body > .p-3 nav[role="navigation"] span.relative.z-0 span {
+        position: relative !important;
+        z-index: 1 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 0 0 auto !important;
+        min-width: 32px !important;
+        width: auto !important;
+        height: 32px !important;
+        padding: 0 8px !important;
+        margin: 0 !important;
+        border: 1px solid var(--sis20-border) !important;
+        border-radius: 6px !important;
+        background: #fff !important;
+        color: var(--sis20-blue-dark) !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        line-height: 1 !important;
+        text-decoration: none !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, .035) !important;
+        transition: all .15s ease;
+    }
+
+    .card-body > .p-3 nav[role="navigation"] span.relative.z-0 a:hover {
+        z-index: 3 !important;
+        color: #fff !important;
+        background: var(--sis20-blue) !important;
+        border-color: var(--sis20-blue) !important;
+        transform: translateY(-1px);
+        box-shadow: 0 3px 8px rgba(13, 110, 253, .16) !important;
+    }
+
+    /* Página atual: maior e imediatamente identificável. */
+    .card-body > .p-3 nav[role="navigation"] span.relative.z-0 span[aria-current="page"] {
+        z-index: 5 !important;
+        min-width: 36px !important;
+        height: 36px !important;
+        margin-top: -2px !important;
+        margin-bottom: -2px !important;
+        color: #fff !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #0758c9 100%) !important;
+        border: 2px solid #fff !important;
+        border-radius: 8px !important;
+        font-size: 12px !important;
+        font-weight: 800 !important;
+        box-shadow:
+            0 0 0 2px rgba(13, 110, 253, .18),
+            0 5px 12px rgba(13, 110, 253, .25) !important;
+        transform: translateY(-1px);
+    }
+
+    .card-body > .p-3 nav[role="navigation"] span.relative.z-0 span[aria-current="page"]::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -5px;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #0d6efd;
+        transform: translateX(-50%);
+        box-shadow: 0 0 0 2px #fff;
+    }
+
+    /* Desabilitado. */
+    .card-body > .p-3 nav[role="navigation"] span.relative.z-0 span[aria-disabled="true"] {
+        color: #a0aec0 !important;
+        background: #f5f7fa !important;
+        border-color: #e6ebf1 !important;
+        box-shadow: none !important;
+        cursor: default !important;
+        transform: none !important;
+    }
+
+    /* Reticências. */
+    .card-body > .p-3 nav[role="navigation"] span.relative.z-0 span:not([aria-current]):not([aria-disabled]) {
+        min-width: 24px !important;
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+        border-color: transparent !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        color: var(--sis20-muted) !important;
+    }
+
+    /* Setas SVG. */
+    .card-body > .p-3 nav[role="navigation"] svg {
+        display: block !important;
+        width: 13px !important;
+        height: 13px !important;
+        max-width: 13px !important;
+        max-height: 13px !important;
+        flex: 0 0 13px !important;
+    }
+
+    .card-body > .p-3 nav[role="navigation"] * {
+        box-sizing: border-box;
+    }
+
+    /* =========================================================
+       MOBILE
+       ========================================================= */
     @media (max-width: 767.98px) {
+        .content-header {
+            padding-top: 7px;
+        }
+
+        .content-header h1 {
+            font-size: 20px;
+        }
+
+        .content-header .text-muted {
+            font-size: 11px;
+        }
+
+        .content-header .mt-3 {
+            margin-top: 9px !important;
+        }
+
+        .content-header .btn {
+            width: 100%;
+            margin: 0 0 6px !important;
+        }
+
+        .card-header {
+            min-height: 44px;
+            padding: 8px 10px;
+        }
+
+        .card-header .card-title {
+            font-size: 14px;
+        }
+
+        .card-body {
+            padding: 10px;
+        }
+
+        .card-footer {
+            padding: 9px 10px;
+        }
+
+        .card-footer .btn {
+            width: 100%;
+            margin: 0 0 6px !important;
+        }
 
         .viagem-header {
-
             flex-direction: column;
-
             align-items: flex-start;
-
             gap: 8px;
-
         }
-
 
         .trecho-box {
-
-            padding: 12px;
-
+            padding: 10px;
         }
-
 
         .trecho-box .row > div {
-
-            margin-bottom: 10px;
-
+            margin-bottom: 9px;
         }
-
-
-        .info-box {
-
-            min-height: 70px;
-
-        }
-
 
         .table {
-
-            font-size: 13px;
-
+            min-width: 820px;
+            font-size: 12px;
         }
 
+        .table thead th {
+            font-size: 11px;
+        }
+
+        .table tbody td {
+            padding: 7px 8px;
+        }
+
+        .card-body > .p-3 {
+            padding: 9px 8px !important;
+        }
+
+        .card-body > .p-3 nav {
+            gap: 6px;
+        }
+
+        .card-body > .p-3 nav p,
+        .card-body > .p-3 nav .small {
+            font-size: 10.5px !important;
+            text-align: center;
+        }
+
+        .card-body > .p-3 .pagination {
+            gap: 3px !important;
+            max-width: 100%;
+        }
+
+        .card-body > .p-3 .pagination .page-link {
+            min-width: 30px !important;
+            height: 30px !important;
+            padding: 0 6px !important;
+            font-size: 10.5px !important;
+        }
+
+        .card-body > .p-3 .pagination .page-link svg,
+        .card-body > .p-3 nav svg {
+            width: 12px !important;
+            height: 12px !important;
+            max-width: 12px !important;
+            max-height: 12px !important;
+        }
+
+        .card-body > .p-3 nav {
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px;
+        }
+
+        .card-body > .p-3 nav > div:first-child {
+            flex: 0 0 auto;
+            width: 100%;
+            text-align: center;
+        }
+
+        .card-body > .p-3 nav > div:last-child {
+            width: 100%;
+            justify-content: center !important;
+            margin-left: 0 !important;
+        }
+
+        .card-body > .p-3 nav p,
+        .card-body > .p-3 nav .small {
+            font-size: 10.5px !important;
+            text-align: center;
+        }
+
+        .card-body > .p-3 .pagination {
+            gap: 3px !important;
+            max-width: 100%;
+        }
+
+        .card-body > .p-3 .pagination .page-link {
+            min-width: 30px !important;
+            height: 30px !important;
+            padding: 0 6px !important;
+            font-size: 10.5px !important;
+        }
+
+        .card-body > .p-3 .pagination .page-link svg,
+        .card-body > .p-3 nav svg {
+            width: 12px !important;
+            height: 12px !important;
+            max-width: 12px !important;
+            max-height: 12px !important;
+        }
+
+        .card-body > .p-3 nav[role="navigation"] {
+            min-height: auto;
+        }
+
+        .card-body > .p-3 nav[role="navigation"] > div:last-child {
+            flex-direction: column !important;
+            justify-content: center !important;
+            align-items: center !important;
+            gap: 7px;
+        }
+
+        .card-body > .p-3 nav[role="navigation"] > div:last-child > div:first-child {
+            width: 100% !important;
+            text-align: center;
+        }
+
+        .card-body > .p-3 nav[role="navigation"] > div:last-child > div:last-child {
+            width: 100% !important;
+            justify-content: center !important;
+        }
+
+        .card-body > .p-3 nav[role="navigation"] p {
+            font-size: 10.5px !important;
+            text-align: center;
+        }
+
+        .card-body > .p-3 nav[role="navigation"] span.relative.z-0 {
+            gap: 3px !important;
+            max-width: 100%;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .card-body > .p-3 nav[role="navigation"] span.relative.z-0 a,
+        .card-body > .p-3 nav[role="navigation"] span.relative.z-0 span {
+            min-width: 30px !important;
+            height: 30px !important;
+            padding: 0 6px !important;
+            font-size: 10.5px !important;
+        }
+
+        .card-body > .p-3 nav[role="navigation"] span.relative.z-0 span[aria-current="page"] {
+            min-width: 34px !important;
+            height: 34px !important;
+            font-size: 11px !important;
+        }
+
+        .card-body > .p-3 nav[role="navigation"] svg {
+            width: 12px !important;
+            height: 12px !important;
+            max-width: 12px !important;
+            max-height: 12px !important;
+        }
+
+        /* Paginação no celular: texto acima, controles abaixo, centralizados. */
+        .card-body > .p-3 nav[role="navigation"] {
+            min-height: auto !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+        }
+
+        .card-body > .p-3 nav[role="navigation"] > div:nth-child(2) {
+            height: auto !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+        }
+
+        .card-body > .p-3 nav[role="navigation"] > div:nth-child(2) > div:first-child {
+            width: 100% !important;
+            justify-content: center !important;
+            text-align: center !important;
+        }
+
+        .card-body > .p-3 nav[role="navigation"] > div:nth-child(2) > div:last-child {
+            width: 100% !important;
+            height: auto !important;
+            justify-content: center !important;
+        }
+
+        .card-body > .p-3 nav[role="navigation"] p {
+            font-size: 10.5px !important;
+            text-align: center !important;
+        }
+
+        .card-body > .p-3 nav[role="navigation"] span.relative.z-0 {
+            height: auto !important;
+            min-height: 30px !important;
+            max-width: 100% !important;
+            flex-wrap: wrap !important;
+            justify-content: center !important;
+            gap: 3px !important;
+        }
+
+        .card-body > .p-3 nav[role="navigation"] span.relative.z-0 a,
+        .card-body > .p-3 nav[role="navigation"] span.relative.z-0 span {
+            min-width: 30px !important;
+            height: 30px !important;
+            padding: 0 6px !important;
+            font-size: 10.5px !important;
+        }
+
+        .card-body > .p-3 nav[role="navigation"] span.relative.z-0 span[aria-current="page"] {
+            min-width: 34px !important;
+            height: 34px !important;
+            font-size: 11px !important;
+        }
+
+        .card-body > .p-3 nav[role="navigation"] svg {
+            width: 12px !important;
+            height: 12px !important;
+            max-width: 12px !important;
+            max-height: 12px !important;
+        }
     }
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | IMPRESSÃO
-    |--------------------------------------------------------------------------
-    */
-
+    /* =========================================================
+       IMPRESSÃO
+       ========================================================= */
     @media print {
-
         .main-sidebar,
         .main-header,
         .content-header,
         .card-footer,
         .card-tools,
-        .btn {
-
+        .btn,
+        .card-body > .p-3 {
             display: none !important;
-
         }
-
 
         .content-wrapper {
-
             margin-left: 0 !important;
-
         }
-
 
         .content {
-
             padding: 0 !important;
-
         }
-
 
         .card {
-
             box-shadow: none !important;
-
             border: 1px solid #ddd !important;
-
             page-break-inside: avoid;
+        }
+    }
 
+    /* =========================================================
+       PAGINAÇÃO SIS20 — BOOTSTRAP COMPACTA
+       ========================================================= */
+    .card-body > .p-3:has(.pagination) {
+        padding: 10px 13px !important;
+        border-top: 1px solid var(--sis20-border);
+        background: #fbfdff;
+    }
+
+    .card-body > .p-3:has(.pagination) nav {
+        width: 100%;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .card-body > .p-3:has(.pagination) .pagination {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .card-body > .p-3:has(.pagination) .pagination .page-item {
+        margin: 0 !important;
+    }
+
+    .card-body > .p-3:has(.pagination) .pagination .page-link {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-width: 32px !important;
+        height: 32px !important;
+        padding: 0 8px !important;
+        margin: 0 !important;
+        border: 1px solid var(--sis20-border) !important;
+        border-radius: 6px !important;
+        background: #fff !important;
+        color: var(--sis20-blue-dark) !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        line-height: 1 !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, .035) !important;
+    }
+
+    .card-body > .p-3:has(.pagination) .pagination .page-link:hover {
+        color: #fff !important;
+        background: var(--sis20-blue) !important;
+        border-color: var(--sis20-blue) !important;
+    }
+
+    .card-body > .p-3:has(.pagination) .pagination .page-item.active .page-link {
+        min-width: 36px !important;
+        height: 36px !important;
+        margin-top: -2px !important;
+        margin-bottom: -2px !important;
+        color: #fff !important;
+        background: linear-gradient(135deg, #0d6efd, #0758c9) !important;
+        border: 2px solid #fff !important;
+        border-radius: 8px !important;
+        font-size: 12px !important;
+        font-weight: 800 !important;
+        box-shadow: 0 0 0 2px rgba(13,110,253,.18), 0 5px 12px rgba(13,110,253,.24) !important;
+    }
+
+    .card-body > .p-3:has(.pagination) .pagination .page-item.disabled .page-link {
+        color: #a0aec0 !important;
+        background: #f5f7fa !important;
+        border-color: #e6ebf1 !important;
+        box-shadow: none !important;
+    }
+
+    .card-body > .p-3:has(.pagination) .pagination .page-link svg {
+        width: 13px !important;
+        height: 13px !important;
+        max-width: 13px !important;
+        max-height: 13px !important;
+    }
+
+    .card-body > .p-3:has(.pagination) nav > div:first-child {
+        display: none !important;
+    }
+
+    .card-body > .p-3:has(.pagination) .small,
+    .card-body > .p-3:has(.pagination) p {
+        color: var(--sis20-muted) !important;
+        font-size: 11px !important;
+        margin: 0 !important;
+    }
+
+    @media (min-width: 768px) {
+        .card-body > .p-3:has(.pagination) nav {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
         }
 
+        .card-body > .p-3:has(.pagination) nav > div:last-child {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            gap: 12px !important;
+            width: 100% !important;
+        }
+
+        .card-body > .p-3:has(.pagination) nav > div:last-child > div:first-child {
+            flex: 1 1 auto !important;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .card-body > .p-3:has(.pagination) .pagination {
+            justify-content: center !important;
+        }
+
+        .card-body > .p-3:has(.pagination) .pagination .page-link {
+            min-width: 30px !important;
+            height: 30px !important;
+            padding: 0 6px !important;
+            font-size: 10.5px !important;
+        }
+
+        .card-body > .p-3:has(.pagination) .pagination .page-item.active .page-link {
+            min-width: 34px !important;
+            height: 34px !important;
+            font-size: 11px !important;
+        }
+    }
+    /*
+    |--------------------------------------------------------------------------
+    | AVISOS DO LIMITE DE PERÍODO (PADRÃO VISUAL DO RANKING)
+    |--------------------------------------------------------------------------
+    */
+    .alert-periodo-info,
+    .alert-periodo-erro {
+        padding: 8px 10px !important;
+        border: 1px solid #ffe3a3 !important;
+        border-radius: 6px !important;
+        background: #fff8e6 !important;
+        color: #8a5a00 !important;
+        font-size: 11px !important;
+        line-height: 1.45 !important;
+    }
+
+    .alert-periodo-info i,
+    .alert-periodo-erro i {
+        color: #b77900 !important;
     }
 
 </style>
-
 @stop
-
-
 
 @section('js')
 
@@ -2242,46 +3090,49 @@
 
         $('form').on('submit', function (e) {
 
-            const dataInicial =
-                $('#data_inicial').val();
+            const dataInicial = $('#data_inicial').val();
+            const dataFinal = $('#data_final').val();
 
-            const dataFinal =
-                $('#data_final').val();
+            let mensagem = '';
 
+            if (!dataInicial || !dataFinal) {
+                mensagem = 'Informe a data inicial e a data final para consultar. O período máximo permitido é de 3 meses.';
+            } else {
+                const inicio = new Date(dataInicial + 'T00:00:00');
+                const fim = new Date(dataFinal + 'T00:00:00');
 
-            if (
-                dataInicial &&
-                dataFinal &&
-                dataInicial > dataFinal
-            ) {
+                if (Number.isNaN(inicio.getTime()) || Number.isNaN(fim.getTime())) {
+                    mensagem = 'Informe datas válidas.';
+                } else if (inicio > fim) {
+                    mensagem = 'A data inicial não pode ser maior que a data final.';
+                } else {
+                    const limite = new Date(inicio);
+                    limite.setMonth(limite.getMonth() + 3);
 
+                    // Corrige o avanço automático de datas como 31/01 para maio.
+                    if (limite.getDate() !== inicio.getDate()) {
+                        limite.setDate(0);
+                    }
+
+                    if (fim > limite) {
+                        mensagem = 'O período informado ultrapassa o limite permitido. A consulta permite no máximo 3 meses.';
+                    }
+                }
+            }
+
+            if (mensagem) {
                 e.preventDefault();
 
-
                 if (typeof Swal !== 'undefined') {
-
                     Swal.fire({
-
                         icon: 'warning',
-
                         title: 'Período inválido',
-
-                        text:
-                            'A data inicial não pode ser maior que a data final.',
-
-                        confirmButtonText:
-                            'Fechar'
-
+                        text: mensagem,
+                        confirmButtonText: 'Fechar'
                     });
-
                 } else {
-
-                    alert(
-                        'A data inicial não pode ser maior que a data final.'
-                    );
-
+                    alert(mensagem);
                 }
-
             }
 
         });

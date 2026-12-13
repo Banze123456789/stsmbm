@@ -28,6 +28,70 @@
 
 <div class="container-fluid fila-page">
 
+    @php
+        $filaGeral = collect($dados ?? []);
+        $totalFila = $filaGeral->count();
+        $totalAguardando = $filaGeral->where('status', 'AGUARDANDO')->count();
+        $totalChamados = $filaGeral->where('status', 'CHAMADO')->count();
+        $totalFinalizados = $filaGeral->where('status', 'FINALIZADO')->count();
+    @endphp
+
+    <div class="row fila-kpis">
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="fila-kpi kpi-total">
+                <div class="fila-kpi-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="fila-kpi-info">
+                    <span>Total na fila</span>
+                    <strong>{{ $totalFila }}</strong>
+                    <small>atendimentos do dia</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="fila-kpi kpi-waiting">
+                <div class="fila-kpi-icon">
+                    <i class="fas fa-hourglass-half"></i>
+                </div>
+                <div class="fila-kpi-info">
+                    <span>Aguardando</span>
+                    <strong>{{ $totalAguardando }}</strong>
+                    <small>aguardando atendimento</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="fila-kpi kpi-called">
+                <div class="fila-kpi-icon">
+                    <i class="fas fa-bullhorn"></i>
+                </div>
+                <div class="fila-kpi-info">
+                    <span>Chamados</span>
+                    <strong>{{ $totalChamados }}</strong>
+                    <small>em atendimento</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="fila-kpi kpi-finished">
+                <div class="fila-kpi-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="fila-kpi-info">
+                    <span>Finalizados</span>
+                    <strong>{{ $totalFinalizados }}</strong>
+                    <small>atendimentos concluídos</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
     <div class="card fila-card">
 
         <div class="card-header fila-card-header">
@@ -46,6 +110,11 @@
                         Pacientes e situação dos atendimentos
                     </div>
                 </div>
+            </div>
+
+            <div class="fila-card-meta">
+                <i class="fas fa-layer-group"></i>
+                {{ $totalFila }} registro{{ $totalFila == 1 ? '' : 's' }}
             </div>
 
         </div>
@@ -561,10 +630,196 @@
 
 
 /* ================================
+   DASHBOARD / KPIs
+================================ */
+
+.fila-kpis {
+    margin-left: -7px;
+    margin-right: -7px;
+    margin-bottom: 14px;
+}
+
+.fila-kpis > [class*="col-"] {
+    padding-left: 7px;
+    padding-right: 7px;
+    margin-bottom: 12px;
+}
+
+.fila-kpi {
+    min-height: 102px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    border-radius: 13px;
+    border: 1px solid #e5ebf2;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(25, 62, 104, .055);
+    position: relative;
+    overflow: hidden;
+    transition: transform .16s ease, box-shadow .16s ease;
+}
+
+.fila-kpi::after {
+    content: "";
+    position: absolute;
+    width: 70px;
+    height: 70px;
+    right: -25px;
+    top: -25px;
+    border-radius: 50%;
+    background: rgba(13, 110, 253, .035);
+}
+
+.fila-kpi:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 7px 20px rgba(25, 62, 104, .08);
+}
+
+.fila-kpi-icon {
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+.kpi-total .fila-kpi-icon {
+    background: #eaf3ff;
+    color: #0d6efd;
+}
+
+.kpi-waiting .fila-kpi-icon {
+    background: #fff5da;
+    color: #dc9b00;
+}
+
+.kpi-called .fila-kpi-icon {
+    background: #e8f1ff;
+    color: #1769aa;
+}
+
+.kpi-finished .fila-kpi-icon {
+    background: #e7f7ed;
+    color: #218838;
+}
+
+.fila-kpi-info span {
+    display: block;
+    color: #7a8898;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.fila-kpi-info strong {
+    display: block;
+    margin-top: 2px;
+    color: #283849;
+    font-size: 24px;
+    line-height: 1.1;
+}
+
+.fila-kpi-info small {
+    display: block;
+    margin-top: 3px;
+    color: #99a3ad;
+    font-size: 9.5px;
+}
+
+.fila-card-meta {
+    margin-left: auto;
+    padding: 6px 9px;
+    border-radius: 999px;
+    background: #f6f9fc;
+    border: 1px solid #e7edf3;
+    color: #738194;
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.fila-card-meta i {
+    margin-right: 4px;
+    color: #7c8fa5;
+}
+
+.fila-card-header {
+    background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+}
+
+.fila-table-wrapper {
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px rgba(231, 238, 246, .35);
+}
+
+.fila-table tbody tr {
+    transition: background-color .15s ease, transform .15s ease;
+}
+
+.fila-table tbody tr:hover {
+    background: #fbfdff;
+}
+
+.fila-table tbody td:first-child {
+    border-left: 3px solid transparent;
+}
+
+.fila-table tbody tr:hover td:first-child {
+    border-left-color: #0d6efd;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.current {
+    background: #007bff !important;
+    border-color: #007bff !important;
+    color: #fff !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+    background: #edf5ff !important;
+    border-color: #d9e9ff !important;
+    color: #007bff !important;
+}
+
+.dataTables_wrapper .dataTables_info {
+    font-size: 11px;
+    color: #7b8794;
+}
+
+/* ================================
    RESPONSIVO
 ================================ */
 
 @media (max-width: 768px) {
+
+    .fila-kpi {
+        min-height: 92px;
+        padding: 13px;
+    }
+
+    .fila-kpi-icon {
+        width: 39px;
+        height: 39px;
+        min-width: 39px;
+        font-size: 15px;
+    }
+
+    .fila-kpi-info strong {
+        font-size: 21px;
+    }
+
+    .fila-card-meta {
+        margin-left: 0;
+        margin-top: 7px;
+    }
+
+    .fila-card-header {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
 
     .fila-title {
         font-size: 21px;
@@ -674,6 +929,10 @@ $(document).ready(function () {
         autoWidth: false,
 
         scrollX: true,
+
+        paging: true,
+
+        pagingType: "full_numbers",
 
         pageLength: 25,
 

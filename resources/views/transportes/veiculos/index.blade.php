@@ -313,32 +313,38 @@
 @section('css')
 <style>
     /* =========================================================
-       CADASTRO DE VEÍCULOS
-       Visual moderno e compacto
+       SIS20 — PADRÃO VISUAL
+       Cadastro de Veículos
+       Somente apresentação; filtros, DataTables, rotas e JS
+       permanecem preservados.
        ========================================================= */
 
     .content-header {
-        padding: 7px 0 11px;
+        padding: 7px 0 12px;
     }
 
     .content-header h1 {
+        display: flex;
+        align-items: center;
         margin: 0;
         color: #172554;
-        font-size: 1.35rem;
+        font-size: 24px;
         font-weight: 700;
         line-height: 1.2;
     }
 
     .content-header h1 i {
-        margin-right: 6px;
+        margin-right: 8px;
         color: #0d6efd !important;
+        font-size: 13px;
     }
 
     .content-header small {
         display: block;
-        margin-top: 3px;
+        margin-top: 4px;
         color: #64748b !important;
-        font-size: .73rem;
+        font-size: 12px;
+        line-height: 1.35;
     }
 
     .content-header .btn-primary {
@@ -346,12 +352,17 @@
         padding: 7px 13px;
         border: 0;
         border-radius: 6px;
-        font-size: .76rem;
+        font-size: 12px;
         font-weight: 700;
+        line-height: 1.35;
         box-shadow: 0 2px 6px rgba(13, 110, 253, .16);
     }
 
-    /* Card principal */
+    .content-header .btn-primary i {
+        font-size: 13px;
+        margin-right: 4px;
+    }
+
     .content > .card {
         margin-bottom: 10px;
         border: 1px solid #dbe4ee;
@@ -362,41 +373,49 @@
     }
 
     .content > .card > .card-header {
-        min-height: 45px;
+        min-height: 47px;
+        display: flex;
+        align-items: center;
         padding: 10px 13px;
         background: linear-gradient(90deg, #edf5ff 0%, #ffffff 100%);
         border-bottom: 1px solid #e5edf5;
     }
 
     .content > .card > .card-header .card-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
         margin: 0;
         color: #173b68;
-        font-size: .86rem;
+        font-size: 15px;
         font-weight: 700;
     }
 
     .content > .card > .card-header .card-title i {
-        margin-right: 5px;
         color: #0d6efd;
+        font-size: 13px;
     }
 
     .content > .card > .card-body {
         padding: 10px 12px;
     }
 
-    /* Alertas */
     .content .alert {
         margin-bottom: 9px;
         padding: 8px 11px;
         border-radius: 6px;
-        font-size: .72rem;
+        font-size: 12px;
+        line-height: 1.35;
     }
 
-    /* DataTables */
+    .content .alert .close {
+        font-size: 18px;
+    }
+
     #tabelaVeiculos {
         margin-bottom: 0 !important;
         border-color: #dbe3eb;
-        font-size: .73rem;
+        font-size: 12.5px;
     }
 
     #tabelaVeiculos thead th {
@@ -405,9 +424,10 @@
         background: #eef4f9;
         border-color: #d8e1ea;
         color: #263b53;
-        font-size: .68rem;
+        font-size: 11.5px;
         font-weight: 700;
         white-space: nowrap;
+        line-height: 1.25;
     }
 
     #tabelaVeiculos tbody td {
@@ -415,22 +435,17 @@
         vertical-align: middle;
         border-color: #dfe6ed;
         color: #334155;
-        line-height: 1.25;
+        font-size: 12.5px;
+        line-height: 1.35;
     }
 
-    /* Hover mais evidente */
     #tabelaVeiculos tbody tr {
-        transition:
-            background-color .15s ease,
-            box-shadow .15s ease,
-            transform .15s ease;
+        transition: background-color .15s ease, box-shadow .15s ease, transform .15s ease;
     }
 
     #tabelaVeiculos tbody tr:hover {
         background: #e8f3ff !important;
-        box-shadow:
-            inset 4px 0 0 #0d6efd,
-            0 2px 7px rgba(13, 110, 253, .12);
+        box-shadow: inset 4px 0 0 #0d6efd, 0 2px 7px rgba(13, 110, 253, .12);
         transform: translateY(-1px);
     }
 
@@ -450,14 +465,13 @@
         font-weight: 700;
     }
 
-    /* Placa */
     #tabelaVeiculos tbody td strong {
         display: inline-block;
         padding: 4px 7px;
         border-radius: 4px;
         background: #f1f5f9;
         color: #172554;
-        font-size: .7rem;
+        font-size: 12.5px;
         letter-spacing: .2px;
     }
 
@@ -466,12 +480,12 @@
         color: #0056b3;
     }
 
-    /* Status */
     #tabelaVeiculos .badge {
         padding: 4px 7px;
         border-radius: 4px;
-        font-size: .63rem;
+        font-size: 11px;
         font-weight: 700;
+        line-height: 1.2;
     }
 
     #tabelaVeiculos .badge-success {
@@ -482,20 +496,24 @@
         background: #dc3545;
     }
 
-    /* Ações */
     #tabelaVeiculos td:last-child {
         white-space: nowrap;
     }
 
     #tabelaVeiculos .btn {
-        width: 31px;
-        height: 30px;
-        padding: 5px 0;
+        width: 33px;
+        height: 31px;
+        padding: 6px 0;
         margin: 0 2px;
         border: 0;
         border-radius: 5px;
-        font-size: .7rem;
+        font-size: 12px;
+        line-height: 1;
         transition: transform .12s ease, box-shadow .12s ease;
+    }
+
+    #tabelaVeiculos .btn i {
+        font-size: 12px;
     }
 
     #tabelaVeiculos .btn:hover {
@@ -524,16 +542,15 @@
         background: #0d91a5;
     }
 
-    /* Controles do DataTables */
     .dataTables_wrapper {
-        font-size: .72rem;
+        font-size: 12px;
     }
 
     .dataTables_wrapper .dataTables_length,
     .dataTables_wrapper .dataTables_filter {
         margin-bottom: 9px;
         color: #475569;
-        font-size: .72rem;
+        font-size: 12px;
     }
 
     .dataTables_wrapper .dataTables_length select,
@@ -541,7 +558,7 @@
         height: 32px;
         border: 1px solid #cbd5e1;
         border-radius: 5px;
-        font-size: .71rem;
+        font-size: 12px;
         box-shadow: none;
     }
 
@@ -553,7 +570,7 @@
     .dataTables_wrapper .dataTables_info {
         padding-top: 10px;
         color: #64748b;
-        font-size: .7rem;
+        font-size: 11px;
     }
 
     .dataTables_wrapper .dataTables_paginate {
@@ -569,7 +586,8 @@
         border-radius: 5px !important;
         color: #475569 !important;
         background: #fff !important;
-        font-size: .68rem;
+        font-size: 11px;
+        line-height: 1.45;
     }
 
     .dataTables_wrapper .dataTables_paginate .paginate_button.current {
@@ -586,11 +604,11 @@
 
     @media (max-width: 767.98px) {
         .content-header h1 {
-            font-size: 1.08rem;
+            font-size: 24px;
         }
 
         .content-header small {
-            font-size: .68rem;
+            font-size: 12px;
         }
 
         .content-header .btn-primary {

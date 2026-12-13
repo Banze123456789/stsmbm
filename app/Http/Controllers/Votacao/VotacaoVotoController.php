@@ -404,6 +404,57 @@ class VotacaoVotoController extends Controller
 
             /*
             |--------------------------------------------------------------------------
+            /*
+            |--------------------------------------------------------------------------
+            | IDENTIFICAÇÃO DO DISPOSITIVO
+            |--------------------------------------------------------------------------
+            | Registra as informações técnicas utilizadas somente
+            | para exibição nos relatórios de participação.
+            */
+
+            $userAgent = $request->userAgent() ?? '';
+
+            // Dispositivo
+            if (preg_match('/ipad|tablet|playbook|silk/i', $userAgent)) {
+                $dispositivo = 'Tablet';
+            } elseif (preg_match('/mobile|iphone|ipod|android/i', $userAgent)) {
+                $dispositivo = 'Celular';
+            } else {
+                $dispositivo = 'Computador';
+            }
+
+            // Sistema operacional
+            if (preg_match('/windows nt/i', $userAgent)) {
+                $sistemaOperacional = 'Windows';
+            } elseif (preg_match('/android/i', $userAgent)) {
+                $sistemaOperacional = 'Android';
+            } elseif (preg_match('/iphone|ipad|ipod/i', $userAgent)) {
+                $sistemaOperacional = 'iOS';
+            } elseif (preg_match('/mac os x/i', $userAgent)) {
+                $sistemaOperacional = 'macOS';
+            } elseif (preg_match('/linux/i', $userAgent)) {
+                $sistemaOperacional = 'Linux';
+            } else {
+                $sistemaOperacional = 'Outro';
+            }
+
+            // Navegador
+            if (preg_match('/edg/i', $userAgent)) {
+                $navegador = 'Edge';
+            } elseif (preg_match('/opr|opera/i', $userAgent)) {
+                $navegador = 'Opera';
+            } elseif (preg_match('/firefox/i', $userAgent)) {
+                $navegador = 'Firefox';
+            } elseif (preg_match('/chrome|crios/i', $userAgent)) {
+                $navegador = 'Chrome';
+            } elseif (preg_match('/safari/i', $userAgent)) {
+                $navegador = 'Safari';
+            } else {
+                $navegador = 'Outro';
+            }
+
+            /*
+            |--------------------------------------------------------------------------
             | REGISTRA VOTO
             |--------------------------------------------------------------------------
             */
@@ -422,6 +473,12 @@ class VotacaoVotoController extends Controller
                 'idunidade' => $usuario->idunidade,
 
                 'ip' => $request->ip(),
+
+                'dispositivo' => $dispositivo,
+
+                'sistema_operacional' => $sistemaOperacional,
+
+                'navegador' => $navegador,
 
                 'email' => $request->email,
 

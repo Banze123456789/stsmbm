@@ -14,7 +14,7 @@ class InativarUsuariosInativos extends Command
 
     public function handle()
     {
-        $limite = Carbon::now()->subDays(180);
+        $limite = Carbon::now()->subDays(45);
 
         $usuarios = User::where('ativo', 1)
             ->where(function ($query) use ($limite) {

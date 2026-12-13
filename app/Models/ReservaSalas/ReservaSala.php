@@ -36,7 +36,6 @@ class ReservaSala extends Model
     protected $casts = [
         'data_solicitacao' => 'datetime',
         'data_reuniao' => 'date',
-        'toalha_tnt' => 'boolean',
         'necessario_copa' => 'boolean',
         'necessario_transporte' => 'boolean',
         'data_agendamento' => 'datetime',

@@ -264,7 +264,8 @@ class VotacaoResultadoController extends Controller
                 'evento' => $evento,
 
                 'resumo' => $this->obterResumoEvento(
-                    $evento->id
+                    $evento->id,
+                    $idUnidade
                 ),
 
                 'ranking' => $this->obterRankingEvento(
@@ -341,9 +342,54 @@ class VotacaoResultadoController extends Controller
      * Resumo individual do evento.
      */
     private function obterResumoEvento(
-        int $eventoId
+        int $eventoId,
+        int $idUnidade
     ): array {
 
+        /*
+        |--------------------------------------------------------------------------
+        | TOTAL DE ELEITORES HABILITADOS
+        |--------------------------------------------------------------------------
+        | Replica os critérios do Relatório de Participação: usuários ativos,
+        | aplicando filtros de unidade e CBO somente quando configurados no evento.
+        */
+
+        $evento = VotacaoEvento::findOrFail($eventoId);
+
+        $queryEleitores = DB::table('usuarios')
+            ->leftJoin(
+                'colaboradores',
+                'colaboradores.id_colab',
+                '=',
+                'usuarios.id_colab'
+            )
+            ->where('usuarios.ativo', true);
+
+        if ($evento->validar_unidade) {
+            $unidadesPermitidas = DB::table('votacao_evento_unidades')
+                ->where('evento_id', $eventoId)
+                ->pluck('idunidade');
+
+            $queryEleitores->whereIn(
+                'usuarios.idunidade',
+                $unidadesPermitidas
+            );
+        }
+
+        if ($evento->validar_cbo) {
+            $cbosPermitidos = DB::table('votacao_evento_cbos')
+                ->where('evento_id', $eventoId)
+                ->pluck('cbo');
+
+            $queryEleitores->whereIn(
+                'colaboradores.codigo',
+                $cbosPermitidos
+            );
+        }
+
+        $totalEleitores = $queryEleitores
+            ->distinct()
+            ->count('usuarios.id');
 
         return [
 
@@ -375,7 +421,7 @@ class VotacaoResultadoController extends Controller
 
 
 
-            'total_votantes' => VotacaoVoto::where(
+            'total_brancos' => VotacaoVoto::where(
                     'evento_id',
                     $eventoId
                 )
@@ -385,8 +431,39 @@ class VotacaoResultadoController extends Controller
                 )
                 ->where(
                     'tipo_voto',
-                    'CANDIDATO'
+                    'BRANCO'
                 )
+                ->count(),
+
+
+
+            'total_nulos' => VotacaoVoto::where(
+                    'evento_id',
+                    $eventoId
+                )
+                ->where(
+                    'ativo',
+                    true
+                )
+                ->where(
+                    'tipo_voto',
+                    'NULO'
+                )
+                ->count(),
+
+
+
+            'total_eleitores' => $totalEleitores,
+
+            'total_votantes' => VotacaoVoto::where(
+                    'evento_id',
+                    $eventoId
+                )
+                ->where(
+                    'ativo',
+                    true
+                )
+                ->whereNotNull('usuario_id')
                 ->distinct('usuario_id')
                 ->count('usuario_id'),
 

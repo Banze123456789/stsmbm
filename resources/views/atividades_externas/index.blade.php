@@ -7,7 +7,7 @@
     <div class="page-header-custom">
 
         <div class="page-title-wrapper">
-            <div class="page-title-icon">
+            <div class="page-title-icon">  
                 <i class="fas fa-external-link-alt"></i>
             </div>
 
@@ -19,7 +19,7 @@
 
         <a href="{{ route('atividades_externas.create') }}"
            class="btn btn-primary btn-nova-atividade">
-            <i class="fas fa-plus mr-1"></i>
+            <i class="fas fa-plus mr-1"></i> 
             Nova Atividade
         </a>
 
@@ -97,10 +97,20 @@
         <div class="warning-text">
 
             <strong>Atenção:</strong>
-            as atividades externas poderão ser editadas ou excluídas por até
-            <strong>3 dias úteis após a data e hora do registro</strong>.
+            as atividades externas poderão ser editadas
+            @if((int) $configuracao->dias_edicao === 0)
+                <strong>somente na data da atividade</strong>
+            @else
+                por até <strong>{{ $configuracao->dias_edicao }} {{ (int) $configuracao->dias_edicao === 1 ? 'dia útil' : 'dias úteis' }} após a data da atividade</strong>
+            @endif
+            e excluídas
+            @if((int) $configuracao->dias_exclusao === 0)
+                <strong>somente na data da atividade</strong>.
+            @else
+                por até <strong>{{ $configuracao->dias_exclusao }} {{ (int) $configuracao->dias_exclusao === 1 ? 'dia útil' : 'dias úteis' }} após a data da atividade</strong>.
+            @endif
+            Datas futuras e a data de hoje também podem ser editadas ou excluídas.
             Sábados, domingos e feriados não são contabilizados.
-            Após esse prazo, as ações de editar e excluir serão bloqueadas.
 
         </div>
 
@@ -151,6 +161,10 @@
 
                             <th>
                                 Atividade
+                            </th>
+
+                            <th class="col-descricao">
+                                Descrição da atividade
                             </th>
 
                             <th>
@@ -221,17 +235,16 @@
                                         {{ $atividade->tipo_atividade }}
                                     </strong>
 
-                                    @if(
-                                        $atividade->tipo_atividade === 'Outros'
-                                        && $atividade->descricao_atividade
-                                    )
+                                </td>
 
-                                        <div class="activity-description">
-                                            {{ $atividade->descricao_atividade }}
-                                        </div>
 
+                                {{-- DESCRIÇÃO DA ATIVIDADE --}}
+                                <td class="description-cell">
+                                    @if($atividade->descricao_atividade)
+                                        {{ $atividade->descricao_atividade }}
+                                    @else
+                                        <span class="text-muted">Não informada</span>
                                     @endif
-
                                 </td>
 
 
@@ -408,9 +421,9 @@
 
                                         {{-- EDITAR --}}
                                         <a href="{{ route('atividades_externas.edit', $atividade->id) }}"
-                                           class="action-btn action-edit {{ !$atividade->pode_alterar ? 'disabled' : '' }}"
-                                           title="{{ $atividade->pode_alterar ? 'Editar' : 'Prazo para editar encerrado' }}"
-                                           @if(!$atividade->pode_alterar)
+                                           class="action-btn action-edit {{ !$atividade->pode_editar ? 'disabled' : '' }}"
+                                           title="{{ $atividade->pode_editar ? 'Editar' : 'Prazo para editar encerrado' }}"
+                                           @if(!$atividade->pode_editar)
                                                aria-disabled="true"
                                                tabindex="-1"
                                                style="opacity: 0.45; pointer-events: none; cursor: not-allowed;"
@@ -425,8 +438,8 @@
                                         <button type="button"
                                                 class="action-btn action-delete btn-excluir"
                                                 data-id="{{ $atividade->id }}"
-                                                title="{{ $atividade->pode_alterar ? 'Excluir' : 'Prazo para excluir encerrado' }}"
-                                                {{ !$atividade->pode_alterar ? 'disabled' : '' }}>
+                                                title="{{ $atividade->pode_excluir ? 'Excluir' : 'Prazo para excluir encerrado' }}"
+                                                {{ !$atividade->pode_excluir ? 'disabled' : '' }}>
 
                                             <i class="fas fa-trash"></i>
 
@@ -455,7 +468,7 @@
 
                             <tr>
 
-                                <td colspan="7"
+                                <td colspan="8"
                                     class="empty-state">
 
                                     <i class="fas fa-info-circle"></i>
@@ -778,6 +791,21 @@
     color: #7b8794;
     font-size: 11px;
     line-height: 1.4;
+}
+
+.col-descricao {
+    min-width: 240px;
+    width: 260px;
+}
+
+.description-cell {
+    min-width: 240px;
+    max-width: 320px;
+    color: #52606d;
+    font-size: 12px;
+    line-height: 1.45;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 
@@ -1254,8 +1282,8 @@
 
                         formulario.submit();
 
-                    }
-
+                    } 
+ 
                 });
 
             });

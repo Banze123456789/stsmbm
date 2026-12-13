@@ -4,412 +4,429 @@ namespace App\Http\Controllers\AtividadesExternas;
 
 use App\Http\Controllers\Controller;
 use App\Models\AtividadesExternas\AtividadeExterna;
-use App\Models\Unidade;
+use App\Models\Cbo;
+use App\Models\Colaboradores;
+use App\Models\FuncaoColaborador;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class AtividadeExternaRelatorioCentralController extends Controller
 {
     /**
-     * Dashboard + relatório geral das Atividades Externas.
-     *
-     * Regra:
-     * - Somente unidades cujo campo unidades.os seja exatamente "cejam".
-     * - Os filtros são aplicados sobre esse conjunto.
+     * Relatório das atividades externas da unidade do usuário logado.
      */
     public function index(Request $request)
     {
-        $unidadesCejam = Unidade::query()
-            ->where('os', 'cejam')
-            ->orderBy('unidade')
-            ->get(['idunidade', 'unidade']);
+        $usuario = Auth::user();
 
-        $tiposAtividade = [
-            'Simpósio',
-            'Capacitação',
-            'Reunião',
-            'CEJAM METT',
-            'Outros',
-        ];
+        if (!$usuario || !$usuario->idunidade) {
+            abort(403);
+        }
 
-        $instituicoes = [
-            'CEJAM',
-            'SMS',
-            'Coordenadoria',
-            'STS',
-            'Outros',
-        ];
+        /*
+         * Período padrão:
+         * mês atual.
+         */
+        $dataInicial = $request->input(
+            'data_inicial',
+            now()->startOfMonth()->format('Y-m-d')
+        );
 
-        $dataInicial = $request->filled('data_inicial')
-            ? $request->input('data_inicial')
-            : null;
-
-        $dataFinal = $request->filled('data_final')
-            ? $request->input('data_final')
-            : null;
-
-        $unidadeId = $request->filled('unidade_id')
-            ? (int) $request->input('unidade_id')
-            : null;
+        $dataFinal = $request->input(
+            'data_final',
+            now()->format('Y-m-d')
+        );
 
         $tipoAtividade = $request->input('tipo_atividade');
-        $instituicao = $request->input('instituicao_responsavel');
+        $instituicaoResponsavel = $request->input('instituicao_responsavel');
+        $colaboradorId = $request->input('colaborador_id');
         $cboCodigo = $request->input('cbo_codigo');
+$funcaoId = $request->input('funcao_id');
 
         /*
-         * Base do relatório.
-         *
-         * O filtro CEJAM é aplicado diretamente em unidades.os.
-         * Não usamos LIKE, pois a regra informada é os = "cejam".
+         * Colaboradores da unidade.
          */
-        $base = AtividadeExterna::query()
-            ->join(
-                'unidades',
-                'unidades.idunidade',
+        $colaboradores = Colaboradores::query()
+            ->where('colaboradores.id_unidade_exercicio', $usuario->idunidade)
+            ->where('colaboradores.ativo', true)
+            ->leftJoin(
+                'cbo',
+                'colaboradores.codigo',
                 '=',
-                'atividades_externas.unidade_id'
+                'cbo.codigo'
             )
-            ->where('unidades.os', 'cejam');
-
-        if ($dataInicial) {
-            $base->whereDate('atividades_externas.data', '>=', $dataInicial);
-        }
-
-        if ($dataFinal) {
-            $base->whereDate('atividades_externas.data', '<=', $dataFinal);
-        }
-
-        if ($unidadeId) {
-            $base->where('atividades_externas.unidade_id', $unidadeId);
-        }
-
-        if ($tipoAtividade) {
-            $base->where(
-                'atividades_externas.tipo_atividade',
-                $tipoAtividade
-            );
-        }
-
-        if ($instituicao) {
-            $base->where(
-                'atividades_externas.instituicao_responsavel',
-                $instituicao
-            );
-        }
-
-        /*
-         * CBO é obtido pela relação existente no banco:
-         * colaboradores.codigo = cbo.codigo.
-         */
-        if ($cboCodigo) {
-            $base->whereExists(function ($query) use ($cboCodigo) {
-                $query->select(DB::raw(1))
-                    ->from('atividade_externa_colaboradores as aec')
-                    ->join(
-                        'colaboradores as c',
-                        'c.id_colab',
-                        '=',
-                        'aec.colaborador_id'
-                    )
-                    ->join(
-                        'cbo',
-                        'cbo.codigo',
-                        '=',
-                        'c.codigo'
-                    )
-                    ->whereColumn(
-                        'aec.atividade_externa_id',
-                        'atividades_externas.id'
-                    )
-                    ->where('cbo.codigo', $cboCodigo);
-            });
-        }
-
-        $atividades = $base
+            ->leftJoin(
+                'funcoes_colaboradores',
+                'colaboradores.id_funcao',
+                '=',
+                'funcoes_colaboradores.id_funcao'
+            )
             ->select(
-                'atividades_externas.*',
-                'unidades.unidade as unidade_nome'
+                'colaboradores.id_colab',
+                'colaboradores.nome',
+                'colaboradores.codigo',
+                'cbo.descricao as cbo_descricao',
+                'funcoes_colaboradores.descricao as funcao_descricao'
             )
-            ->with([
-                'usuario',
-                'participantes.colaborador',
-            ])
-            ->orderByDesc('atividades_externas.data')
-            ->orderByDesc('atividades_externas.hora_inicio')
+            ->orderBy('colaboradores.nome')
             ->get();
 
-        $atividadeIds = $atividades->pluck('id')->values();
+        /*
+         * CBOs existentes nos colaboradores da unidade.
+         */
+        $cbos = Cbo::query()
+            ->whereIn(
+                'codigo',
+                Colaboradores::query()
+                    ->where(
+                        'id_unidade_exercicio',
+                        $usuario->idunidade
+                    )
+                    ->where('ativo', true)
+                    ->whereNotNull('codigo')
+                    ->select('codigo')
+            )
+            ->orderBy('descricao')
+            ->get();
 
         /*
-         * CBOs disponíveis para o filtro.
-         * Também ficam restritos aos colaboradores vinculados
-         * às atividades de unidades CEJAM.
+         * Funções que realmente já foram utilizadas em
+         * atividades externas lançadas pela unidade.
+         *
+         * A função NÃO é buscada somente no cadastro de
+         * colaboradores da unidade.
+         *
+         * A regra é:
+         *
+         * Unidade
+         *     ↓
+         * Atividades externas já lançadas
+         *     ↓
+         * Participantes dessas atividades
+         *     ↓
+         * Função dos participantes
+         *
+         * Portanto:
+         *
+         * - se a unidade ainda não lançou nenhuma atividade,
+         *   o filtro ficará somente com "Todas";
+         * - se já lançou uma atividade com Enfermeiro,
+         *   Enfermeiro aparecerá;
+         * - uma função cadastrada na unidade, mas que nunca
+         *   participou de uma atividade lançada, não aparecerá.
+         *
+         * As atividades excluídas logicamente também não entram.
          */
-        $cbos = DB::table('atividade_externa_colaboradores as aec')
+        $funcoes = FuncaoColaborador::query()
             ->join(
-                'atividades_externas as ae',
-                'ae.id',
+                'colaboradores',
+                'colaboradores.id_funcao',
                 '=',
-                'aec.atividade_externa_id'
+                'funcoes_colaboradores.id_funcao'
             )
             ->join(
-                'unidades as u',
-                'u.idunidade',
+                'atividade_externa_colaboradores',
+                'atividade_externa_colaboradores.colaborador_id',
                 '=',
-                'ae.unidade_id'
+                'colaboradores.id_colab'
             )
             ->join(
-                'colaboradores as c',
-                'c.id_colab',
+                'atividades_externas',
+                'atividades_externas.id',
                 '=',
-                'aec.colaborador_id'
+                'atividade_externa_colaboradores.atividade_externa_id'
             )
-            ->join(
-                'cbo',
-                'cbo.codigo',
-                '=',
-                'c.codigo'
+            ->where(
+                'atividades_externas.unidade_id',
+                $usuario->idunidade
             )
-            ->where('u.os', 'cejam')
-            ->whereNull('ae.deleted_at')
+            ->whereNull('atividades_externas.deleted_at')
+            ->whereNotNull('colaboradores.id_funcao')
+            ->where('funcoes_colaboradores.ativo', true)
             ->select(
-                'cbo.codigo',
-                'cbo.descricao'
+                'funcoes_colaboradores.id_funcao',
+                'funcoes_colaboradores.descricao'
             )
             ->distinct()
-            ->orderBy('cbo.descricao')
+            ->orderBy('funcoes_colaboradores.descricao')
             ->get();
 
         /*
-         * Função para calcular horas com segurança.
-         * Retorna minutos, evitando problemas com horários.
+         * Consulta principal.
+         *
+         * SoftDeletes faz com que registros excluídos
+         * logicamente não sejam retornados.
          */
-        $minutosEntre = static function ($inicio, $fim) {
-            if (!$inicio || !$fim) {
-                return 0;
-            }
-
-            $inicio = substr((string) $inicio, 0, 8);
-            $fim = substr((string) $fim, 0, 8);
-
-            [$hi, $mi, $si] = array_map('intval', explode(':', $inicio));
-            [$hf, $mf, $sf] = array_map('intval', explode(':', $fim));
-
-            $segInicio = ($hi * 3600) + ($mi * 60) + $si;
-            $segFim = ($hf * 3600) + ($mf * 60) + $sf;
-
-            if ($segFim < $segInicio) {
-                return 0;
-            }
-
-            return intdiv($segFim - $segInicio, 60);
-        };
-
-        $atividadeMinutos = 0;
-        $deslocamentoMinutos = 0;
-        $participantesTotal = 0;
-
-        foreach ($atividades as $atividade) {
-            $atividadeMinutos += $minutosEntre(
-                $atividade->hora_inicio,
-                $atividade->hora_fim
-            );
-
-            if ($atividade->contabiliza_deslocamento) {
-                $deslocamentoMinutos +=
-                    $minutosEntre(
-                        $atividade->hora_saida_unidade,
-                        $atividade->hora_chegada_local
-                    )
-                    +
-                    $minutosEntre(
-                        $atividade->hora_saida_local,
-                        $atividade->hora_retorno_unidade
+        $atividades = AtividadeExterna::query()
+            ->with([
+                'unidade',
+                'usuario',
+            ])
+            ->where(
+                'atividades_externas.unidade_id',
+                $usuario->idunidade
+            )
+            ->whereBetween(
+                'atividades_externas.data',
+                [$dataInicial, $dataFinal]
+            )
+            ->when(
+                $tipoAtividade,
+                function ($query) use ($tipoAtividade) {
+                    $query->where(
+                        'atividades_externas.tipo_atividade',
+                        $tipoAtividade
                     );
-            }
-
-            $participantesTotal += $atividade->participantes->count();
-        }
-
-        $totalMinutos = $atividadeMinutos + $deslocamentoMinutos;
-
-        $formatarHoras = static function (int $minutos): string {
-            $horas = intdiv($minutos, 60);
-            $restantes = $minutos % 60;
-
-            return sprintf('%02d:%02d', $horas, $restantes);
-        };
+                }
+            )
+            ->when(
+                $instituicaoResponsavel,
+                function ($query) use ($instituicaoResponsavel) {
+                    $query->where(
+                        'atividades_externas.instituicao_responsavel',
+                        $instituicaoResponsavel
+                    );
+                }
+            )
+            ->when(
+                $colaboradorId,
+                function ($query) use ($colaboradorId) {
+                    $query->whereHas(
+                        'participantes',
+                        function ($subQuery) use ($colaboradorId) {
+                            $subQuery->where(
+                                'colaborador_id',
+                                $colaboradorId
+                            );
+                        }
+                    );
+                }
+            )
+            ->when(
+                $cboCodigo,
+                function ($query) use ($cboCodigo) {
+                    $query->whereHas(
+                        'participantes.colaborador',
+                        function ($subQuery) use ($cboCodigo) {
+                            $subQuery->where(
+                                'codigo',
+                                $cboCodigo
+                            );
+                        }
+                    );
+                }
+            )
+            ->when(
+                $funcaoId,
+                function ($query) use ($funcaoId) {
+                    $query->whereHas(
+                        'participantes.colaborador',
+                        function ($subQuery) use ($funcaoId) {
+                            $subQuery->where(
+                                'id_funcao',
+                                $funcaoId
+                            );
+                        }
+                    );
+                }
+            )
+            ->orderByDesc('atividades_externas.data')
+            ->orderBy('atividades_externas.hora_inicio')
+            ->get();
 
         /*
-         * Indicadores.
+         * Participantes.
+         *
+         * O CBO é obtido através de:
+         *
+         * colaboradores.codigo = cbo.codigo
+         */
+        $participantes = DB::table(
+            'atividade_externa_colaboradores'
+        )
+            ->join(
+                'atividades_externas',
+                'atividades_externas.id',
+                '=',
+                'atividade_externa_colaboradores.atividade_externa_id'
+            )
+            ->join(
+                'colaboradores',
+                'colaboradores.id_colab',
+                '=',
+                'atividade_externa_colaboradores.colaborador_id'
+            )
+            ->leftJoin(
+                'cbo',
+                'colaboradores.codigo',
+                '=',
+                'cbo.codigo'
+            )
+            ->leftJoin(
+                'funcoes_colaboradores',
+                'colaboradores.id_funcao',
+                '=',
+                'funcoes_colaboradores.id_funcao'
+            )
+            ->where(
+                'atividades_externas.unidade_id',
+                $usuario->idunidade
+            )
+            ->whereBetween(
+                'atividades_externas.data',
+                [$dataInicial, $dataFinal]
+            )
+            ->when(
+                $tipoAtividade,
+                function ($query) use ($tipoAtividade) {
+                    $query->where(
+                        'atividades_externas.tipo_atividade',
+                        $tipoAtividade
+                    );
+                }
+            )
+            ->when(
+                $instituicaoResponsavel,
+                function ($query) use ($instituicaoResponsavel) {
+                    $query->where(
+                        'atividades_externas.instituicao_responsavel',
+                        $instituicaoResponsavel
+                    );
+                }
+            )
+            ->when(
+                $colaboradorId,
+                function ($query) use ($colaboradorId) {
+                    $query->where(
+                        'atividade_externa_colaboradores.colaborador_id',
+                        $colaboradorId
+                    );
+                }
+            )
+            ->when(
+                $cboCodigo,
+                function ($query) use ($cboCodigo) {
+                    $query->where(
+                        'colaboradores.codigo',
+                        $cboCodigo
+                    );
+                }
+            )
+            ->when(
+                $funcaoId,
+                function ($query) use ($funcaoId) {
+                    $query->where(
+                        'colaboradores.id_funcao',
+                        $funcaoId
+                    );
+                }
+            )
+            ->select(
+                'atividade_externa_colaboradores.atividade_externa_id',
+                'colaboradores.id_colab',
+                'colaboradores.nome',
+                'colaboradores.codigo',
+                'cbo.descricao as cbo_descricao',
+                'funcoes_colaboradores.descricao as funcao_descricao'
+            )
+            ->orderBy('colaboradores.nome')
+            ->get()
+            ->groupBy('atividade_externa_id');
+
+        /*
+         * Totais.
          */
         $totalAtividades = $atividades->count();
 
-        $unidadesComAtividade = $atividades
-            ->pluck('unidade_id')
-            ->unique()
-            ->count();
+        $totalParticipantes = $atividades
+            ->sum(function ($atividade) use ($participantes) {
+                return $participantes
+                    ->get($atividade->id, collect())
+                    ->count();
+            });
 
         /*
-         * Dados para gráficos.
+         * Cálculo das horas.
          */
-        $porUnidade = $atividades
-            ->groupBy('unidade_nome')
-            ->map(fn ($itens) => $itens->count())
-            ->sortDesc();
+        $totalMinutosAtividade = 0;
+        $totalMinutosDeslocamento = 0;
 
-        $porTipo = $atividades
-            ->groupBy('tipo_atividade')
-            ->map(fn ($itens) => $itens->count())
-            ->sortDesc();
-
-        $porInstituicao = $atividades
-            ->groupBy('instituicao_responsavel')
-            ->map(fn ($itens) => $itens->count())
-            ->sortDesc();
-
-        /*
-         * Participantes por CBO.
-         */
-        $porCbo = DB::table('atividade_externa_colaboradores as aec')
-            ->join(
-                'atividades_externas as ae',
-                'ae.id',
-                '=',
-                'aec.atividade_externa_id'
-            )
-            ->join(
-                'unidades as u',
-                'u.idunidade',
-                '=',
-                'ae.unidade_id'
-            )
-            ->join(
-                'colaboradores as c',
-                'c.id_colab',
-                '=',
-                'aec.colaborador_id'
-            )
-            ->join(
-                'cbo',
-                'cbo.codigo',
-                '=',
-                'c.codigo'
-            )
-            ->where('u.os', 'cejam')
-            ->whereNull('ae.deleted_at')
-            ->when($dataInicial, function ($query) use ($dataInicial) {
-                $query->whereDate('ae.data', '>=', $dataInicial);
-            })
-            ->when($dataFinal, function ($query) use ($dataFinal) {
-                $query->whereDate('ae.data', '<=', $dataFinal);
-            })
-            ->when($unidadeId, function ($query) use ($unidadeId) {
-                $query->where('ae.unidade_id', $unidadeId);
-            })
-            ->when($tipoAtividade, function ($query) use ($tipoAtividade) {
-                $query->where('ae.tipo_atividade', $tipoAtividade);
-            })
-            ->when($instituicao, function ($query) use ($instituicao) {
-                $query->where(
-                    'ae.instituicao_responsavel',
-                    $instituicao
-                );
-            })
-            ->when($cboCodigo, function ($query) use ($cboCodigo) {
-                $query->where('cbo.codigo', $cboCodigo);
-            })
-            ->select(
-                'cbo.descricao',
-                DB::raw('COUNT(*) as total')
-            )
-            ->groupBy('cbo.descricao')
-            ->orderByDesc('total')
-            ->get();
-
-        /*
-         * Para cada atividade, monta os nomes dos participantes e
-         * seus CBOs sem depender de idcbo, que não existe na tabela
-         * colaboradores.
-         */
         foreach ($atividades as $atividade) {
-            $atividade->participantes_formatados = $atividade
-                ->participantes
-                ->map(function ($participante) {
-                    $colaborador = $participante->colaborador;
 
-                    if (!$colaborador) {
-                        return null;
-                    }
-
-                    $cboDescricao = DB::table('cbo')
-                        ->where('codigo', $colaborador->codigo)
-                        ->value('descricao');
-
-                    return [
-                        'nome' => $colaborador->nome,
-                        'cbo' => $cboDescricao ?: 'CBO não informado',
-                    ];
-                })
-                ->filter()
-                ->values();
-
-            $atividade->atividade_minutos = $minutosEntre(
-                $atividade->hora_inicio,
+            if (
+                $atividade->hora_inicio &&
                 $atividade->hora_fim
-            );
+            ) {
+                $inicio = strtotime(
+                    $atividade->hora_inicio
+                );
 
-            $atividade->deslocamento_minutos = $atividade
-                ->contabiliza_deslocamento
-                ? (
-                    $minutosEntre(
+                $fim = strtotime(
+                    $atividade->hora_fim
+                );
+
+                if ($fim >= $inicio) {
+                    $totalMinutosAtividade +=
+                        (int) (($fim - $inicio) / 60);
+                }
+            }
+
+            if ($atividade->contabiliza_deslocamento) {
+
+                $horariosDeslocamento = [
+                    [
                         $atividade->hora_saida_unidade,
-                        $atividade->hora_chegada_local
-                    )
-                    +
-                    $minutosEntre(
+                        $atividade->hora_chegada_local,
+                    ],
+                    [
                         $atividade->hora_saida_local,
-                        $atividade->hora_retorno_unidade
-                    )
-                )
-                : 0;
+                        $atividade->hora_retorno_unidade,
+                    ],
+                ];
 
-            $atividade->total_minutos =
-                $atividade->atividade_minutos
-                + $atividade->deslocamento_minutos;
+                foreach ($horariosDeslocamento as $horario) {
 
-            $atividade->atividade_horas = $formatarHoras(
-                $atividade->atividade_minutos
-            );
+                    if (
+                        !empty($horario[0]) &&
+                        !empty($horario[1])
+                    ) {
+                        $inicio = strtotime($horario[0]);
+                        $fim = strtotime($horario[1]);
 
-            $atividade->deslocamento_horas = $formatarHoras(
-                $atividade->deslocamento_minutos
-            );
-
-            $atividade->total_horas = $formatarHoras(
-                $atividade->total_minutos
-            );
+                        if ($fim >= $inicio) {
+                            $totalMinutosDeslocamento +=
+                                (int) (($fim - $inicio) / 60);
+                        }
+                    }
+                }
+            }
         }
 
+        $totalMinutos =
+            $totalMinutosAtividade +
+            $totalMinutosDeslocamento;
+
         return view(
-            'atividades_externas.central',
+            'atividades_externas.relatorios.unidade',
             compact(
-                'unidadesCejam',
-                'tiposAtividade',
-                'instituicoes',
-                'cbos',
                 'atividades',
+                'participantes',
+                'colaboradores',
+                'cbos',
+                'dataInicial',
+                'dataFinal',
+                'tipoAtividade',
+                'instituicaoResponsavel',
+                'colaboradorId',
+                'cboCodigo',
+                'funcoes',
+                'funcaoId',
                 'totalAtividades',
-                'participantesTotal',
-                'atividadeMinutos',
-                'deslocamentoMinutos',
-                'totalMinutos',
-                'unidadesComAtividade',
-                'porUnidade',
-                'porTipo',
-                'porInstituicao',
-                'porCbo',
-                'formatarHoras'
+                'totalParticipantes',
+                'totalMinutosAtividade',
+                'totalMinutosDeslocamento',
+                'totalMinutos'
             )
         );
     }

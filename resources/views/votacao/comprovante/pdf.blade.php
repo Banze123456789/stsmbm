@@ -94,9 +94,21 @@
 
     @php
 
-        $unidade = $voto->candidato->unidade
-            ?? $voto->usuario->unidade->unidade
-            ?? null;
+        $quantidadeUnidadesPermitidas = $voto->evento
+            ? $voto->evento->unidadesPermitidas()->count()
+            : 0;
+
+        // Sem restrição de unidade ou com várias unidades permitidas,
+        // o comprovante deve identificar a unidade do eleitor.
+        $votacaoMultiunidade = $quantidadeUnidadesPermitidas !== 1;
+
+        if ($votacaoMultiunidade) {
+            $unidade = $voto->usuario->unidade->unidade ?? null;
+        } else {
+            $unidade = $voto->candidato->unidade
+                ?? $voto->usuario->unidade->unidade
+                ?? null;
+        }
 
     @endphp
 

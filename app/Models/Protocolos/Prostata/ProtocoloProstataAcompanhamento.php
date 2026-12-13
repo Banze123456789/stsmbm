@@ -39,6 +39,7 @@ class ProtocoloProstataAcompanhamento extends Model
         'status_paciente',
         'justificativa',
         'data_imuno_histoquimico',
+        'data_resultado_imuno_histoquimico',
         'origem_regulacao',
     ];
 
@@ -54,6 +55,7 @@ class ProtocoloProstataAcompanhamento extends Model
         'agendado_oncologia' => 'date',
         'imuno_histoquimico' => 'boolean',
         'data_imuno_histoquimico' => 'date',
+        'data_resultado_imuno_histoquimico' => 'date',
     ];
 
     /**

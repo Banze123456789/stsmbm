@@ -13,6 +13,92 @@ use Illuminate\Support\Facades\DB;
 
 class ProtocoloProstataController extends Controller
 {
+
+    /**
+     * Pesquisa pacientes que já possuem registro no Protocolo de Próstata.
+     *
+     * Por padrão, exibe registros da unidade do usuário. A consulta de outras
+     * unidades é apenas informativa e não concede acesso para editar registros.
+     */
+    public function pesquisa(Request $request)
+    {
+        $termo = trim((string) $request->query('busca', ''));
+        $consultarOutrasUnidades = $request->boolean('outras_unidades');
+        $idUnidade = Auth::user()?->idunidade;
+
+        $pacientes = collect();
+
+        if (mb_strlen($termo) >= 2) {
+            $consulta = ProtocoloProstataAcompanhamento::query()
+                ->with(['paciente', 'biopsias'])
+                ->whereHas('paciente', function ($query) use ($termo) {
+                    $query->where(function ($filtro) use ($termo) {
+                        $filtro->where('paciente', 'ilike', '%' . $termo . '%')
+                            ->orWhere('cartaosus', 'like', '%' . preg_replace('/\\D+/', '', $termo) . '%')
+                            ->orWhere('cpf', 'like', '%' . preg_replace('/\\D+/', '', $termo) . '%');
+                    });
+                });
+
+            if (!$consultarOutrasUnidades) {
+                $consulta->where('unidades_id', $idUnidade);
+            }
+
+            $registros = $consulta
+                ->orderByDesc('data_inicio')
+                ->limit(100)
+                ->get();
+
+            $idsUnidades = $registros->pluck('unidades_id')->filter()->unique()->values();
+            $unidades = $idsUnidades->isEmpty()
+                ? collect()
+                : DB::table('unidades')
+                    ->whereIn('idunidade', $idsUnidades)
+                    ->get()
+                    ->keyBy('idunidade');
+
+            $pacientes = $registros->map(function ($registro) use ($unidades, $idUnidade) {
+                $paciente = $registro->paciente;
+                $unidade = $unidades->get($registro->unidades_id);
+                $nomeUnidade = $unidade->unidade ?? $unidade->nome ?? (string) $registro->unidades_id;
+
+                $nomePaciente = $paciente?->paciente
+                    ?? $paciente?->nome
+                    ?? $paciente?->nome_paciente
+                    ?? 'Paciente não informado';
+
+                $cns = $paciente?->cartaosus
+                    ?? $paciente?->cartao_sus
+                    ?? $paciente?->cns
+                    ?? '';
+
+                $cpf = $paciente?->cpf ?? $paciente?->CPF ?? '';
+
+                $registro->setAttribute('nome_paciente', $nomePaciente);
+                $registro->setAttribute('cartaosus', $cns);
+                $registro->setAttribute('cpf', $cpf);
+                $registro->setAttribute('unidade_nome', $nomeUnidade);
+                $registro->setAttribute('situacao', $registro->ativo
+                    ? $this->calcularStatusAcompanhamento($registro)
+                    : ($registro->status_paciente ?: 'Inativo'));
+                $registro->setAttribute('outra_unidade', (int) $registro->unidades_id !== (int) $idUnidade);
+                $registro->setAttribute(
+                    'url_acompanhamento',
+                    (int) $registro->unidades_id === (int) $idUnidade && $registro->ativo
+                        ? route('protocolos.prostata.acompanhar', $registro->id)
+                        : null
+                );
+
+                return $registro;
+            });
+        }
+
+        return view('protocolos.prostata.pesquisa.index', compact(
+            'pacientes',
+            'termo',
+            'consultarOutrasUnidades'
+        ));
+    }
+
     /**
      * Lista os pacientes em acompanhamento do protocolo de próstata.
      */
@@ -21,6 +107,7 @@ class ProtocoloProstataController extends Controller
         $acompanhamentos = ProtocoloProstataAcompanhamento::with([
                 'paciente',
                 'biopsias',
+                'contatosRegulacao',
                 'evolucoes.profissional',
             ])
             ->where('ativo', true)
@@ -47,6 +134,61 @@ class ProtocoloProstataController extends Controller
                 );
             })
             ->values();
+
+        /*
+         * CONTADORES DE FALTAS
+         *
+         * Mantém o fluxo existente intacto e calcula os números apenas
+         * para exibição no Index:
+         * - falta na biópsia: tentativas cujo motivo foi nao_compareceu;
+         * - falta no retorno: etapas do histórico em que presenca = nao.
+         */
+        $idsAcompanhamentosIndex = $acompanhamentos
+            ->pluck('id')
+            ->filter()
+            ->values();
+
+        $historicosFaltasRetorno = $idsAcompanhamentosIndex->isEmpty()
+            ? collect()
+            : ProtocoloProstataHistorico::whereIn(
+                'id_protocolo_prostata_acompanhamento',
+                $idsAcompanhamentosIndex
+            )
+                ->where('unidades_id', Auth::user()?->idunidade)
+                ->get()
+                ->groupBy('id_protocolo_prostata_acompanhamento');
+
+        $acompanhamentos->each(function ($acompanhamento) use ($historicosFaltasRetorno) {
+            $faltasBiopsia = $acompanhamento->biopsias
+                ->filter(function ($biopsia) {
+                    return strtolower(trim((string) $biopsia->motivo_nao_realizacao))
+                        === 'nao_compareceu';
+                })
+                ->count();
+
+            $historicosPaciente = $historicosFaltasRetorno->get(
+                $acompanhamento->id,
+                collect()
+            );
+
+            $faltasRetorno = $historicosPaciente
+                ->filter(function ($historico) {
+                    $dados = $historico->dados;
+
+                    if (is_string($dados)) {
+                        $dados = json_decode($dados, true);
+                    } elseif (is_object($dados)) {
+                        $dados = (array) $dados;
+                    }
+
+                    return is_array($dados)
+                        && strtolower(trim((string) ($dados['presenca'] ?? ''))) === 'nao';
+                })
+                ->count();
+
+            $acompanhamento->setAttribute('faltas', $faltasBiopsia);
+            $acompanhamento->setAttribute('faltas_retorno', $faltasRetorno);
+        });
 
         /*
          * Indicadores da tela
@@ -89,6 +231,26 @@ class ProtocoloProstataController extends Controller
 
         $aguardandoResultado = 0;
 
+        $aguardandoRetornoEspecialista = $acompanhamentos
+            ->filter(function ($acompanhamento) {
+                return $acompanhamento->status === 'Aguardando retorno com a especialidade';
+            })
+            ->count();
+
+        $aguardandoOncologia = $acompanhamentos
+            ->filter(function ($acompanhamento) {
+                return in_array(
+                    $acompanhamento->status,
+                    [
+                        'Aguardando definição da Oncologia',
+                        'Aguardando solicitação da Oncologia',
+                        'Aguardando agendamento da Oncologia',
+                    ],
+                    true
+                );
+            })
+            ->count();
+
         return view(
             'protocolos.prostata.acompanhamento.index',
             compact(
@@ -96,7 +258,9 @@ class ProtocoloProstataController extends Controller
                 'totalPacientes',
                 'aguardandoBiopsia',
                 'biopsiasAgendadas',
-                'aguardandoResultado'
+                'aguardandoResultado',
+                'aguardandoRetornoEspecialista',
+                'aguardandoOncologia'
             )
         );
     }
@@ -376,7 +540,8 @@ class ProtocoloProstataController extends Controller
             'Motivo da Ausência',
             'Resultado da Biópsia',
             'Imuno-histoquímico',
-            'Data Imuno-histoquímico',
+            'Data de Envio ao Laboratório',
+            'Data do Resultado Imuno-histoquímico',
             'Observação do Resultado da Biópsia',
             'Observação do Acompanhamento',
 
@@ -648,6 +813,7 @@ class ProtocoloProstataController extends Controller
                 . '<td>' . $esc($acompanhamento->resultado_biopsia ?: '-') . '</td>'
                 . '<td>' . $esc($simNao($acompanhamento->imuno_histoquimico)) . '</td>'
                 . '<td>' . $esc($fmtData($acompanhamento->data_imuno_histoquimico)) . '</td>'
+                . '<td>' . $esc($fmtData($acompanhamento->data_resultado_imuno_histoquimico)) . '</td>'
                 . '<td>' . $esc($acompanhamento->observacao_resultado_biopsia ?: '-') . '</td>'
                 . '<td>' . $esc($acompanhamento->observacao_acompanhamento ?: '-') . '</td>'
                 . '<td>' . $esc($acompanhamento->oncologia ?: '-') . '</td>'
@@ -1164,6 +1330,11 @@ class ProtocoloProstataController extends Controller
                 'date',
                 'required_if:imuno_histoquimico,1',
             ],
+            'data_resultado_imuno_histoquimico' => [
+                'nullable',
+                'date',
+                'after_or_equal:data_imuno_histoquimico',
+            ],
             'observacao_resultado_biopsia' => [
                 'nullable',
                 'string',
@@ -1176,7 +1347,7 @@ class ProtocoloProstataController extends Controller
             ],
             'status_paciente' => [
                 'nullable',
-                'in:obito,desistencia,inativo,inativo_reavaliacao',
+                'in:obito,desistencia,inativo,inativo_reavaliacao,inativo_reavaliacao_imuno',
             ],
             'justificativa' => [
                 'nullable',
@@ -1188,7 +1359,9 @@ class ProtocoloProstataController extends Controller
             'data_resultado_biopsia.date' => 'A data do resultado da biópsia é inválida.',
             'retorno_especialidade.date' => 'A data do retorno com a especialidade é inválida.',
             'data_imuno_histoquimico.date' => 'A data do imuno-histoquímico é inválida.',
-            'data_imuno_histoquimico.required_if' => 'Informe a data do imuno-histoquímico quando a opção estiver selecionada.',
+            'data_imuno_histoquimico.required_if' => 'Informe a data do envio ao laboratório quando a opção estiver selecionada.',
+            'data_resultado_imuno_histoquimico.date' => 'A data do resultado do imuno-histoquímico é inválida.',
+            'data_resultado_imuno_histoquimico.after_or_equal' => 'A data do resultado do imuno-histoquímico não pode ser anterior à data de envio ao laboratório.',
             'presenca.in' => 'A informação sobre a presença é inválida.',
             'resultado_biopsia.in' => 'O resultado da biópsia é inválido.',
             'oncologia.in' => 'A informação sobre o encaminhamento para Oncologia é inválida.',
@@ -1196,14 +1369,226 @@ class ProtocoloProstataController extends Controller
         ]);
 
         /*
+         * Se as duas datas do Imuno-histoquímico forem informadas na mesma
+         * gravação, a etapa já está concluída: não exigir status de reavaliação
+         * nem enviar o paciente para a fila. O fluxo seguirá para o histórico
+         * e para a próxima etapa do acompanhamento.
+         */
+        $imunoConcluidoNaGravacao = !empty($dados['data_imuno_histoquimico'] ?? null)
+            && !empty($dados['data_resultado_imuno_histoquimico'] ?? null);
+
+        if ($imunoConcluidoNaGravacao) {
+            $dados['status_paciente'] = null;
+            $request->merge(['status_paciente' => null]);
+        }
+
+        /*
+         * Quando existe apenas a data de envio, o paciente precisa entrar
+         * na fila de reavaliação pelo motivo específico do Imuno-histoquímico.
+         */
+        if (!empty($dados['data_imuno_histoquimico'] ?? null)
+            && empty($dados['data_resultado_imuno_histoquimico'] ?? null)
+            && ($dados['status_paciente'] ?? null) !== 'inativo_reavaliacao_imuno'
+        ) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with(
+                    'error',
+                    'Ao informar a Data de envio ao Laboratório, selecione o status "Inativo por reavaliação - Imuno-histoquímico".'
+                );
+        }
+
+        if (($dados['status_paciente'] ?? null) === 'inativo_reavaliacao_imuno'
+            && empty($dados['data_imuno_histoquimico'] ?? null)
+        ) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with(
+                    'error',
+                    'Informe a Data de envio ao Laboratório para colocar o paciente em reavaliação por Imuno-histoquímico.'
+                );
+        }
+
+        /*
          * STATUS DO PACIENTE É INDEPENDENTE DO FLUXO DA BIÓPSIA.
          *
-         * Ao selecionar Óbito, Desistencia ou INATIVO, a única
-         * informação obrigatória é a justificativa. Não devemos
-         * bloquear a inativação por causa de etapas da biópsia.
+         * Para o status específico do Imuno-histoquímico, a justificativa
+         * é registrada automaticamente porque o próprio status identifica
+         * o motivo da reavaliação.
          */
         if ($request->filled('status_paciente')) {
-            if (empty($dados['justificativa'] ?? null)) {
+            if (($dados['status_paciente'] ?? null) === 'inativo_reavaliacao_imuno') {
+                $justificativa = $dados['justificativa'] ?? null;
+
+                if (empty($justificativa)) {
+                    $justificativa = 'Aguardando resultado do Imuno-histoquímico.';
+                }
+
+                /*
+                 * Recupera a tentativa atual da biópsia antes de encerrar
+                 * o fluxo, pois a realização da biópsia é gravada nessa tabela.
+                 */
+                $biopsiaAtual = $acompanhamento->biopsias()
+                    ->orderByDesc('id')
+                    ->first();
+
+                /*
+                 * Monta uma fotografia completa da etapa usando os valores
+                 * enviados agora e, quando algum campo não vier no POST,
+                 * preserva o valor que já estava gravado no acompanhamento.
+                 */
+                $dadosHistorico = [
+                    'realizou_biopsia' => $biopsiaAtual?->realizou_biopsia === null
+                        ? null
+                        : ($biopsiaAtual->realizou_biopsia ? '1' : '0'),
+                    'motivo_nao_realizacao' => $biopsiaAtual?->motivo_nao_realizacao,
+                    'data_resultado_biopsia' => $acompanhamento->data_resultado_biopsia?->format('Y-m-d'),
+                    'retorno_especialidade' => $acompanhamento->retorno_especialidade?->format('Y-m-d'),
+                    'presenca' => $acompanhamento->presenca,
+                    'motivo_presenca' => $acompanhamento->motivo_presenca,
+                    'resultado_biopsia' => $acompanhamento->resultado_biopsia,
+                    'oncologia' => $acompanhamento->oncologia,
+                    'solicitado_em' => $acompanhamento->solicitado_em?->format('Y-m-d'),
+                    'agendado_oncologia' => $acompanhamento->agendado_oncologia?->format('Y-m-d'),
+                    'imuno_histoquimico' => true,
+                    'data_imuno_histoquimico' => $acompanhamento->data_imuno_histoquimico?->format('Y-m-d'),
+                    'data_resultado_imuno_histoquimico' => $acompanhamento->data_resultado_imuno_histoquimico?->format('Y-m-d'),
+                    'observacao_resultado_biopsia' => $acompanhamento->observacao_resultado_biopsia,
+                    'observacao_acompanhamento' => $acompanhamento->observacao_acompanhamento,
+                    'status_paciente' => 'inativo_reavaliacao_imuno',
+                    'justificativa' => $justificativa,
+                ];
+
+                foreach ($dados as $campo => $valor) {
+                    if ($valor !== null && $valor !== '') {
+                        $dadosHistorico[$campo] = $valor;
+                    }
+                }
+
+                $dadosHistorico['imuno_histoquimico'] = true;
+                $dadosHistorico['status_paciente'] = 'inativo_reavaliacao_imuno';
+                $dadosHistorico['justificativa'] = $justificativa;
+
+                if ($biopsiaAtual && array_key_exists('realizou_biopsia', $dadosHistorico)
+                    && $dadosHistorico['realizou_biopsia'] !== null
+                ) {
+                    $realizouBiopsia = (string) $dadosHistorico['realizou_biopsia'] === '1';
+
+                    $biopsiaAtual->update([
+                        'realizou_biopsia' => $realizouBiopsia,
+                        'motivo_nao_realizacao' => $realizouBiopsia
+                            ? null
+                            : ($dadosHistorico['motivo_nao_realizacao'] ?? null),
+                        'observacao' => $dadosHistorico['observacao_acompanhamento']
+                            ?? $biopsiaAtual->observacao,
+                        'usuarios_id' => Auth::id(),
+                        'unidades_id' => Auth::user()?->idunidade,
+                    ]);
+                }
+
+                // Registra a etapa antes de retirar o paciente do acompanhamento.
+                $this->registrarHistoricoAcompanhamento(
+                    $acompanhamento,
+                    $dadosHistorico,
+                    $biopsiaAtual
+                );
+
+                $camposImuno = [
+                    'data_resultado_biopsia',
+                    'retorno_especialidade',
+                    'presenca',
+                    'motivo_presenca',
+                    'resultado_biopsia',
+                    'oncologia',
+                    'solicitado_em',
+                    'agendado_oncologia',
+                    'observacao_resultado_biopsia',
+                    'observacao_acompanhamento',
+                ];
+
+                $atualizacaoImuno = [];
+
+                foreach ($camposImuno as $campo) {
+                    if (array_key_exists($campo, $dadosHistorico)) {
+                        $atualizacaoImuno[$campo] = $dadosHistorico[$campo];
+                    }
+                }
+
+                /*
+                 * Se a data do resultado já foi informada nesta mesma gravação,
+                 * o Imuno-histoquímico está concluído. Registra a etapa no histórico,
+                 * preserva a Data Resultado Biópsia e prepara o próximo Retorno com
+                 * a Especialidade, sem enviar o paciente para a Reavaliação.
+                 */
+                if (!empty($dadosHistorico['data_resultado_imuno_histoquimico'] ?? null)) {
+                    $acompanhamento->update(array_merge($atualizacaoImuno, [
+                        'status_paciente' => null,
+                        'justificativa' => null,
+                        'ativo' => true,
+                        'data_encerramento' => null,
+                        'imuno_histoquimico' => false,
+                        'data_imuno_histoquimico' => null,
+                        'data_resultado_imuno_histoquimico' => null,
+                        'retorno_especialidade' => null,
+                        'presenca' => null,
+                        'motivo_presenca' => null,
+                        'resultado_biopsia' => null,
+                        'oncologia' => null,
+                        'solicitado_em' => null,
+                        'agendado_oncologia' => null,
+                        'observacao_resultado_biopsia' => null,
+                        'observacao_acompanhamento' => null,
+                        'usuarios_id' => Auth::id(),
+                        'unidades_id' => Auth::user()?->idunidade,
+                    ]));
+
+                    return redirect()
+                        ->route('protocolos.prostata.index')
+                        ->with('limpar_form_acompanhamento', true)
+                        ->with('continuar_data_resultado_biopsia', true)
+                        ->with(
+                            'success',
+                            'Imuno-histoquímico concluído e registrado no histórico. O paciente está pronto para um novo Retorno com a Especialidade.'
+                        );
+                }
+
+                $atualizacaoImuno = array_merge($atualizacaoImuno, [
+                    'status_paciente' => 'inativo_reavaliacao_imuno',
+                    'justificativa' => $justificativa,
+                    'ativo' => false,
+                    'data_encerramento' => null,
+                    'imuno_histoquimico' => true,
+                    'data_imuno_histoquimico' => $dadosHistorico['data_imuno_histoquimico'],
+                    'data_resultado_imuno_histoquimico' => $dadosHistorico['data_resultado_imuno_histoquimico'],
+                    'usuarios_id' => Auth::id(),
+                    'unidades_id' => Auth::user()?->idunidade,
+                ]);
+
+                $acompanhamento->update($atualizacaoImuno);
+
+                return redirect()
+                    ->route('protocolos.prostata.index')
+                    ->with(
+                        'success',
+                        'Paciente enviado para a Fila de Reavaliação por Imuno-histoquímico.'
+                    );
+            }
+
+            $justificativa = $dados['justificativa'] ?? null;
+
+            if (
+                $dados['status_paciente'] === 'inativo_reavaliacao'
+                && empty($justificativa)
+            ) {
+                $justificativa = 'Paciente enviado para reavaliação.';
+            }
+
+            if (
+                $dados['status_paciente'] !== 'inativo_reavaliacao'
+                && empty($justificativa)
+            ) {
                 return redirect()
                     ->back()
                     ->withInput()
@@ -1215,7 +1600,7 @@ class ProtocoloProstataController extends Controller
 
             $acompanhamento->update([
                 'status_paciente' => $dados['status_paciente'],
-                'justificativa' => $dados['justificativa'],
+                'justificativa' => $justificativa,
                 'ativo' => false,
                 'data_encerramento' => $dados['status_paciente'] === 'inativo_reavaliacao'
                     ? null
@@ -1223,6 +1608,17 @@ class ProtocoloProstataController extends Controller
                 'usuarios_id' => Auth::id(),
                 'unidades_id' => Auth::user()?->idunidade,
             ]);
+
+            $dadosHistoricoStatus = array_merge($dados, [
+                'status_paciente' => $dados['status_paciente'],
+                'justificativa' => $justificativa,
+            ]);
+
+            $this->registrarHistoricoAcompanhamento(
+                $acompanhamento,
+                $dadosHistoricoStatus,
+                $biopsiaAtual ?? $acompanhamento->biopsias()->orderByDesc('id')->first()
+            );
 
             return redirect()
                 ->route('protocolos.prostata.index')
@@ -1348,6 +1744,28 @@ class ProtocoloProstataController extends Controller
                     ->with(
                         'error',
                         'A data do retorno com a especialidade não pode ser anterior à data do resultado da biópsia.'
+                    );
+            }
+        }
+
+        if (!empty($dados['data_imuno_histoquimico'] ?? null)
+            && !empty($dados['retorno_especialidade'] ?? null)
+        ) {
+            $dataRetorno = \Carbon\Carbon::parse(
+                $dados['retorno_especialidade']
+            )->startOfDay();
+
+            $dataEnvioImuno = \Carbon\Carbon::parse(
+                $dados['data_imuno_histoquimico']
+            )->startOfDay();
+
+            if ($dataEnvioImuno->lt($dataRetorno)) {
+                return redirect()
+                    ->back()
+                    ->withInput()
+                    ->with(
+                        'error',
+                        'A data de envio ao laboratório não pode ser anterior à data do retorno com a especialidade.'
                     );
             }
         }
@@ -1509,9 +1927,15 @@ class ProtocoloProstataController extends Controller
             )
                 ? ($dados['data_imuno_histoquimico'] ?? null)
                 : null;
+            $atualizacao['data_resultado_imuno_histoquimico'] = $request->boolean(
+                'imuno_histoquimico'
+            )
+                ? ($dados['data_resultado_imuno_histoquimico'] ?? null)
+                : null;
         } else {
             $atualizacao['imuno_histoquimico'] = false;
             $atualizacao['data_imuno_histoquimico'] = null;
+            $atualizacao['data_resultado_imuno_histoquimico'] = null;
         }
 
         if (($dados['status_paciente'] ?? null) !== null) {
@@ -1555,7 +1979,7 @@ class ProtocoloProstataController extends Controller
         if (
             ($dados['resultado_biopsia'] ?? null) === 'inconclusivo'
             && $request->boolean('imuno_histoquimico')
-            && !empty($dados['data_imuno_histoquimico'] ?? null)
+            && !empty($dados['data_resultado_imuno_histoquimico'] ?? null)
         ) {
             $this->registrarHistoricoAcompanhamento(
                 $acompanhamento,
@@ -1573,6 +1997,7 @@ class ProtocoloProstataController extends Controller
                 'agendado_oncologia' => null,
                 'imuno_histoquimico' => false,
                 'data_imuno_histoquimico' => null,
+                'data_resultado_imuno_histoquimico' => null,
                 'observacao_resultado_biopsia' => null,
                 'observacao_acompanhamento' => null,
                 'usuarios_id' => Auth::id(),
@@ -1614,6 +2039,7 @@ class ProtocoloProstataController extends Controller
                 'agendado_oncologia' => null,
                 'imuno_histoquimico' => false,
                 'data_imuno_histoquimico' => null,
+                'data_resultado_imuno_histoquimico' => null,
                 'observacao_resultado_biopsia' => null,
                 'observacao_acompanhamento' => null,
                 'usuarios_id' => Auth::id(),
@@ -1689,6 +2115,12 @@ class ProtocoloProstataController extends Controller
                 );
         }
 
+        $this->registrarHistoricoAcompanhamento(
+            $acompanhamento,
+            $dados,
+            $biopsiaAtual
+        );
+
         return redirect()
             ->route('protocolos.prostata.index')
             ->with(
@@ -1710,8 +2142,6 @@ class ProtocoloProstataController extends Controller
         $biopsiaAtual = null
     ): void {
         $campos = [
-            'realizou_biopsia',
-            'motivo_nao_realizacao',
             'data_resultado_biopsia',
             'retorno_especialidade',
             'presenca',
@@ -1722,55 +2152,155 @@ class ProtocoloProstataController extends Controller
             'agendado_oncologia',
             'imuno_histoquimico',
             'data_imuno_histoquimico',
+            'data_resultado_imuno_histoquimico',
             'observacao_resultado_biopsia',
+            'observacao_acompanhamento',
             'status_paciente',
             'justificativa',
         ];
 
+        $normalizarValor = static function ($valor) {
+            if ($valor instanceof \DateTimeInterface) {
+                return $valor->format('Y-m-d H:i:s');
+            }
+
+            return $valor;
+        };
+
+        /*
+         * Fotografia completa do que ficou gravado no momento do salvamento.
+         * Campos que vieram no POST usam o valor enviado, inclusive quando
+         * foram limpos intencionalmente; os demais preservam o valor atual.
+         */
         $historico = [];
 
         foreach ($campos as $campo) {
             if (array_key_exists($campo, $dados)) {
-                $historico[$campo] = $dados[$campo];
+                $historico[$campo] = $normalizarValor($dados[$campo]);
+            } else {
+                $historico[$campo] = $normalizarValor(
+                    $acompanhamento->getAttribute($campo)
+                );
             }
         }
 
         if ($biopsiaAtual) {
-            $historico['data_biopsia'] = $biopsiaAtual->data_agendamento;
-            $historico['data_retirada_guia'] = $biopsiaAtual->data_retirada_guia;
+            $historico['data_biopsia'] = $normalizarValor(
+                $biopsiaAtual->data_agendamento
+            );
+            $historico['data_retirada_guia'] = $normalizarValor(
+                $biopsiaAtual->data_retirada_guia
+            );
+
+            if (array_key_exists('realizou_biopsia', $dados)) {
+                $historico['realizou_biopsia'] = (string) $dados['realizou_biopsia'];
+            } else {
+                $historico['realizou_biopsia'] = $biopsiaAtual->realizou_biopsia === null
+                    ? null
+                    : ($biopsiaAtual->realizou_biopsia ? '1' : '0');
+            }
+
+            $historico['motivo_nao_realizacao'] = array_key_exists(
+                'motivo_nao_realizacao',
+                $dados
+            )
+                ? $dados['motivo_nao_realizacao']
+                : $biopsiaAtual->motivo_nao_realizacao;
         } else {
             $historico['data_biopsia'] = null;
             $historico['data_retirada_guia'] = null;
+            $historico['realizou_biopsia'] = $dados['realizou_biopsia'] ?? null;
+            $historico['motivo_nao_realizacao'] = $dados['motivo_nao_realizacao'] ?? null;
         }
 
-        $temDados = false;
+        $statusPaciente = $historico['status_paciente'] ?? null;
+        $presenca = strtolower(trim((string) ($historico['presenca'] ?? '')));
+        $resultado = strtolower(trim((string) ($historico['resultado_biopsia'] ?? '')));
+        $oncologia = strtolower(trim((string) ($historico['oncologia'] ?? '')));
+        $realizouBiopsia = $historico['realizou_biopsia'] ?? null;
+        $imunoSolicitado = !empty($historico['imuno_histoquimico']);
+        $dataResultadoImuno = $historico['data_resultado_imuno_histoquimico'] ?? null;
 
-        foreach ($historico as $valor) {
-            if ($valor !== null && $valor !== '') {
-                $temDados = true;
-                break;
-            }
-        }
-
-        if (!$temDados) {
-            return;
-        }
-
-        if (!empty($dados['imuno_histoquimico'] ?? null)) {
-            $etapa = 'Imuno-histoquímico';
-        } elseif (($dados['presenca'] ?? null) === 'nao') {
-            $etapa = 'Retorno com o especialista';
-        } elseif (!empty($dados['motivo_nao_realizacao'] ?? null)) {
-            $etapa = 'Biópsia não realizada';
-        } elseif (!empty($dados['status_paciente'] ?? null)) {
+        if ($statusPaciente === 'inativo_reavaliacao_imuno') {
+            $etapa = 'Envio para reavaliação do Imuno-histoquímico';
+            $proximaEtapa = 'Aguardar resultado do Imuno-histoquímico';
+            $situacaoFluxo = 'Pausado aguardando resultado do Imuno-histoquímico';
+        } elseif ($statusPaciente === 'inativo_reavaliacao') {
+            $etapa = 'Envio para reavaliação';
+            $proximaEtapa = 'Aguardar reavaliação e retorno ao fluxo';
+            $situacaoFluxo = 'Pausado para reavaliação';
+        } elseif (!empty($statusPaciente)) {
             $etapa = 'Status do paciente';
-        } elseif (!empty($dados['oncologia'] ?? null)) {
-            $etapa = 'Encaminhamento para Oncologia';
-        } elseif (!empty($dados['data_resultado_biopsia'] ?? null)) {
-            $etapa = 'Resultado da biópsia';
+            $proximaEtapa = 'Acompanhamento encerrado ou inativado';
+            $situacaoFluxo = 'Encerrado/inativado: ' . $statusPaciente;
+        } elseif (!empty($historico['agendado_oncologia'])) {
+            $etapa = 'Agendamento da Oncologia';
+            $proximaEtapa = 'Fluxo concluído';
+            $situacaoFluxo = 'Concluído';
+        } elseif ($oncologia === 'sim' && empty($historico['solicitado_em'])) {
+            $etapa = 'Definição de encaminhamento para Oncologia';
+            $proximaEtapa = 'Registrar solicitação da Oncologia';
+            $situacaoFluxo = 'Aguardando solicitação da Oncologia';
+        } elseif ($oncologia === 'sim' && empty($historico['agendado_oncologia'])) {
+            $etapa = 'Solicitação da Oncologia';
+            $proximaEtapa = 'Aguardar agendamento da Oncologia';
+            $situacaoFluxo = 'Aguardando agendamento da Oncologia';
+        } elseif ($oncologia === 'nao') {
+            $etapa = 'Definição de não encaminhamento para Oncologia';
+            $proximaEtapa = 'Fluxo encerrado';
+            $situacaoFluxo = 'Concluído sem encaminhamento para Oncologia';
+        } elseif ($resultado === 'inconclusivo' && $imunoSolicitado && empty($dataResultadoImuno)) {
+            $etapa = 'Envio do Imuno-histoquímico';
+            $proximaEtapa = 'Aguardar resultado do Imuno-histoquímico';
+            $situacaoFluxo = 'Aguardando resultado do Imuno-histoquímico';
+        } elseif ($resultado === 'inconclusivo' && !$imunoSolicitado) {
+            $etapa = 'Resultado inconclusivo da biópsia';
+            $proximaEtapa = 'Solicitar Imuno-histoquímico';
+            $situacaoFluxo = 'Aguardando Imuno-histoquímico';
+        } elseif ($presenca === 'nao') {
+            $etapa = 'Registro de ausência no retorno';
+            $proximaEtapa = 'Aguardar nova avaliação/retorno';
+            $situacaoFluxo = 'Interrompido nesta tentativa por ausência do paciente';
+        } elseif ($presenca === 'sim' && empty($historico['resultado_biopsia'])) {
+            $etapa = 'Retorno com o especialista';
+            $proximaEtapa = 'Registrar resultado da biópsia';
+            $situacaoFluxo = 'Aguardando resultado da biópsia';
+        } elseif (!empty($historico['retorno_especialidade']) && empty($historico['presenca'])) {
+            $etapa = 'Agendamento/registro do retorno com especialista';
+            $proximaEtapa = 'Informar presença do paciente';
+            $situacaoFluxo = 'Aguardando informação de presença';
+        } elseif (!empty($historico['data_resultado_biopsia']) && empty($historico['retorno_especialidade'])) {
+            $etapa = 'Registro da data do resultado da biópsia';
+            $proximaEtapa = 'Registrar retorno com a especialidade';
+            $situacaoFluxo = 'Aguardando retorno com a especialidade';
+        } elseif ($realizouBiopsia === '0' || $realizouBiopsia === false) {
+            $etapa = 'Registro de biópsia não realizada';
+            $proximaEtapa = 'Regulação deve realizar novo agendamento';
+            $situacaoFluxo = 'Interrompido nesta tentativa: biópsia não realizada';
+        } elseif ($realizouBiopsia === '1' || $realizouBiopsia === true) {
+            $etapa = 'Registro da realização da biópsia';
+            $proximaEtapa = empty($historico['data_resultado_biopsia'])
+                ? 'Aguardar/registrar data do resultado da biópsia'
+                : 'Continuar acompanhamento';
+            $situacaoFluxo = empty($historico['data_resultado_biopsia'])
+                ? 'Aguardando data do resultado da biópsia'
+                : 'Biópsia realizada';
+        } elseif (!empty($historico['data_biopsia'])) {
+            $etapa = 'Acompanhamento da biópsia agendada';
+            $proximaEtapa = 'Informar se a biópsia foi realizada';
+            $situacaoFluxo = 'Aguardando realização da biópsia';
         } else {
             $etapa = 'Acompanhamento';
+            $proximaEtapa = 'Aguardar agendamento da biópsia pela Regulação';
+            $situacaoFluxo = 'Aguardando agendamento da biópsia';
         }
+
+        $historico['_controle_fluxo'] = [
+            'etapa_registrada' => $etapa,
+            'proxima_etapa' => $proximaEtapa,
+            'situacao_fluxo' => $situacaoFluxo,
+            'gravado_em' => now()->format('Y-m-d H:i:s'),
+        ];
 
         ProtocoloProstataHistorico::create([
             'id_protocolo_prostata_acompanhamento' => $acompanhamento->id,
@@ -1795,7 +2325,7 @@ class ProtocoloProstataController extends Controller
             ])
             ->where('unidades_id', Auth::user()?->idunidade)
             ->where('ativo', false)
-            ->where('status_paciente', 'inativo_reavaliacao')
+            ->whereIn('status_paciente', ['inativo_reavaliacao', 'inativo_reavaliacao_imuno'])
             ->orderByDesc('updated_at')
             ->get();
 
@@ -1825,9 +2355,38 @@ class ProtocoloProstataController extends Controller
 
         if (
             $acompanhamento->ativo
-            || $acompanhamento->status_paciente !== 'inativo_reavaliacao'
+            || !in_array($acompanhamento->status_paciente, ['inativo_reavaliacao', 'inativo_reavaliacao_imuno'], true)
         ) {
             abort(404);
+        }
+
+        $ehReavaliacaoImuno =
+            $acompanhamento->status_paciente === 'inativo_reavaliacao_imuno';
+
+        if ($ehReavaliacaoImuno) {
+            /*
+             * O paciente em reavaliação por Imuno-histoquímico não volta
+             * para a Regulação. Após a reavaliação, ele retorna diretamente
+             * para o Acompanhamento.
+             *
+             * A biópsia existente permanece preservada e NÃO criamos uma
+             * nova tentativa de biópsia.
+             */
+            $acompanhamento->update([
+                'status_paciente' => null,
+                'justificativa' => null,
+                'origem_regulacao' => null,
+                'ativo' => true,
+                'usuarios_id' => Auth::id(),
+                'unidades_id' => Auth::user()?->idunidade,
+            ]);
+
+            return redirect()
+                ->route('protocolos.prostata.reavaliacao.index')
+                ->with(
+                    'success',
+                    'Paciente retornado para o Acompanhamento com sucesso.'
+                );
         }
 
         $acompanhamento->update([
@@ -1915,7 +2474,7 @@ class ProtocoloProstataController extends Controller
             ->where(function ($query) {
                 $query
                     ->whereNull('status_paciente')
-                    ->orWhere('status_paciente', '!=', 'inativo_reavaliacao');
+                    ->orWhereNotIn('status_paciente', ['inativo_reavaliacao', 'inativo_reavaliacao_imuno']);
             })
             ->whereNotNull('data_inicio');
 
@@ -1929,7 +2488,31 @@ class ProtocoloProstataController extends Controller
 
         $acompanhamentos = $query
             ->orderBy('data_inicio')
-            ->get();
+            ->get()
+            ->reject(function ($acompanhamento) {
+                $statusReavaliacao = [
+                    'inativo_reavaliacao',
+                    'inativo_reavaliacao_imuno',
+                ];
+
+                if (
+                    in_array($acompanhamento->status_paciente, $statusReavaliacao, true)
+                    || $acompanhamento->origem_regulacao === 'reavaliacao'
+                ) {
+                    return true;
+                }
+
+                return $acompanhamento->historicos->contains(function ($historico) use ($statusReavaliacao) {
+                    $dados = is_array($historico->dados) ? $historico->dados : (array) $historico->dados;
+                    $etapa = mb_strtolower((string) $historico->etapa);
+
+                    return in_array($dados['status_paciente'] ?? null, $statusReavaliacao, true)
+                        || ($dados['origem_regulacao'] ?? null) === 'reavaliacao'
+                        || str_contains($etapa, 'reavaliação')
+                        || str_contains($etapa, 'reavaliacao');
+                });
+            })
+            ->values();
 
         $diasEntre = function ($inicio, $fim) {
             if (empty($inicio) || empty($fim)) {
@@ -2029,6 +2612,12 @@ class ProtocoloProstataController extends Controller
                     ->all()
             );
 
+            $dataResultadoImuno = $primeiraData(
+                collect([$acompanhamento->data_resultado_imuno_histoquimico])
+                    ->merge($datasDoHistorico($acompanhamento, 'data_resultado_imuno_histoquimico'))
+                    ->all()
+            );
+
             $dataRetiradaGuia = $primeiraData(
                 $acompanhamento->biopsias
                     ->map(fn ($biopsia) => $biopsia->data_retirada_guia)
@@ -2044,6 +2633,7 @@ class ProtocoloProstataController extends Controller
                 'solicitado_oncologia' => $dataSolicitado,
                 'agendado_oncologia' => $dataAgendadoOncologia,
                 'imuno_histoquimico' => $dataImuno,
+                'resultado_imuno_histoquimico' => $dataResultadoImuno,
                 'retirada_guia' => $dataRetiradaGuia,
             ];
         };
@@ -2056,12 +2646,14 @@ class ProtocoloProstataController extends Controller
             'inicio_solicitado' => ['label' => 'Início → Solicitação da Oncologia', 'inicio' => 'data_inicio', 'fim' => 'solicitado_oncologia'],
             'inicio_agendado_oncologia' => ['label' => 'Início → Agendamento da Oncologia', 'inicio' => 'data_inicio', 'fim' => 'agendado_oncologia'],
             'inicio_imuno' => ['label' => 'Início → Imuno-histoquímico', 'inicio' => 'data_inicio', 'fim' => 'imuno_histoquimico'],
+            'inicio_resultado_imuno' => ['label' => 'Início → Resultado do Imuno-histoquímico', 'inicio' => 'data_inicio', 'fim' => 'resultado_imuno_histoquimico'],
             'inicio_retirada_guia' => ['label' => 'Início → Retirada da guia', 'inicio' => 'data_inicio', 'fim' => 'retirada_guia'],
             'biopsia_resultado' => ['label' => 'Agendamento da biópsia → Resultado', 'inicio' => 'biopsia_agendada', 'fim' => 'resultado_biopsia'],
             'resultado_retorno' => ['label' => 'Resultado → Retorno com especialista', 'inicio' => 'resultado_biopsia', 'fim' => 'retorno_especialidade'],
             'retorno_solicitado' => ['label' => 'Retorno → Solicitação da Oncologia', 'inicio' => 'retorno_especialidade', 'fim' => 'solicitado_oncologia'],
             'solicitado_agendado_oncologia' => ['label' => 'Solicitação → Agendamento da Oncologia', 'inicio' => 'solicitado_oncologia', 'fim' => 'agendado_oncologia'],
             'resultado_imuno' => ['label' => 'Resultado → Imuno-histoquímico', 'inicio' => 'resultado_biopsia', 'fim' => 'imuno_histoquimico'],
+            'imuno_envio_resultado' => ['label' => 'Envio → Resultado do Imuno-histoquímico', 'inicio' => 'imuno_histoquimico', 'fim' => 'resultado_imuno_histoquimico'],
         ];
 
         $calculos = [];
@@ -2119,7 +2711,7 @@ class ProtocoloProstataController extends Controller
 
         $reavaliacaoQuery = ProtocoloProstataAcompanhamento::with('paciente')
             ->where('unidades_id', Auth::user()?->idunidade)
-            ->where('status_paciente', 'inativo_reavaliacao')
+            ->whereIn('status_paciente', ['inativo_reavaliacao', 'inativo_reavaliacao_imuno'])
             ->where('ativo', false)
             ->whereNotNull('data_inicio');
 
@@ -2177,7 +2769,7 @@ class ProtocoloProstataController extends Controller
             ->where(function ($query) {
                 $query
                     ->whereNull('status_paciente')
-                    ->orWhere('status_paciente', '!=', 'inativo_reavaliacao');
+                    ->orWhereNotIn('status_paciente', ['inativo_reavaliacao', 'inativo_reavaliacao_imuno']);
             })
             ->where(function ($query) {
                 $query
@@ -2227,7 +2819,7 @@ class ProtocoloProstataController extends Controller
 
         $ehAlta =
             !$acompanhamento->ativo
-            && $acompanhamento->status_paciente !== 'inativo_reavaliacao'
+            && !in_array($acompanhamento->status_paciente, ['inativo_reavaliacao', 'inativo_reavaliacao_imuno'], true)
             && (
                 $acompanhamento->oncologia === 'nao'
                 || (
@@ -2281,7 +2873,7 @@ class ProtocoloProstataController extends Controller
             ->where(function ($query) {
                 $query
                     ->whereNull('status_paciente')
-                    ->orWhere('status_paciente', '!=', 'inativo_reavaliacao');
+                    ->orWhereNotIn('status_paciente', ['inativo_reavaliacao', 'inativo_reavaliacao_imuno']);
             })
             ->where(function ($query) {
                 $query
@@ -2506,6 +3098,50 @@ class ProtocoloProstataController extends Controller
         };
 
         /*
+         * Calcula a quantidade de dias corridos entre duas etapas.
+         * Quando uma das datas não existe ou a sequência é inválida,
+         * retorna null para que o Excel apresente '-'.
+         */
+        $diasEntre = function ($inicio, $fim) {
+            if (empty($inicio) || empty($fim)) {
+                return null;
+            }
+
+            try {
+                $inicio = \Carbon\Carbon::parse($inicio)->startOfDay();
+                $fim = \Carbon\Carbon::parse($fim)->startOfDay();
+
+                if ($fim->lt($inicio)) {
+                    return null;
+                }
+
+                return $inicio->diffInDays($fim);
+            } catch (\Throwable $e) {
+                return null;
+            }
+        };
+
+        /*
+         * Usa a primeira data cronológica disponível para cada etapa,
+         * considerando também os dados preservados no histórico.
+         * A mesma lógica é utilizada no Relatório de Tempo Médio.
+         */
+        $primeiraData = function ($valores) {
+            return collect($valores)
+                ->filter(fn ($valor) => !empty($valor))
+                ->map(function ($valor) {
+                    try {
+                        return \Carbon\Carbon::parse($valor);
+                    } catch (\Throwable $e) {
+                        return null;
+                    }
+                })
+                ->filter()
+                ->sort()
+                ->first();
+        };
+
+        /*
          * Cabeçalhos do relatório.
          *
          * Os campos já existentes no relatório anterior são mantidos
@@ -2538,7 +3174,8 @@ class ProtocoloProstataController extends Controller
             'Motivo da Ausência',
             'Resultado da Biópsia',
             'Imuno-histoquímico',
-            'Data Imuno-histoquímico',
+            'Data de Envio ao Laboratório',
+            'Data do Resultado Imuno-histoquímico',
             'Observação do Resultado da Biópsia',
             'Observação do Acompanhamento',
 
@@ -2551,6 +3188,14 @@ class ProtocoloProstataController extends Controller
             'Origem da Regulação',
             'Ativo',
             'Data de Encerramento',
+
+            'Dias: Inserção → Agendamento da Biópsia',
+            'Dias: Agendamento da Biópsia → Resultado',
+            'Dias: Resultado → Retorno com Especialidade',
+            'Dias: Retorno com Especialidade → Solicitação Oncologia',
+            'Dias: Solicitação Oncologia → Agendamento Oncologia',
+            'Dias: Inserção → Alta',
+
             'Status Atual do Acompanhamento',
 
             'Quantidade de Contatos da Regulação',
@@ -2743,6 +3388,92 @@ class ProtocoloProstataController extends Controller
                 collect()
             );
 
+            /*
+             * Datas das etapas utilizadas no cálculo dos intervalos.
+             * Os valores atuais são combinados com o histórico para não
+             * perder etapas que foram limpas do cadastro durante o fluxo.
+             */
+            $dataBiopsiaAgendada = $primeiraData(
+                $biopsias
+                    ->map(fn ($biopsia) => $biopsia->data_agendamento)
+                    ->merge(
+                        $historicosDoPaciente->map(
+                            fn ($historico) => data_get($historico->dados, 'data_biopsia')
+                        )
+                    )
+                    ->all()
+            );
+
+            $dataResultado = $primeiraData(
+                collect([$acompanhamento->data_resultado_biopsia])
+                    ->merge(
+                        $historicosDoPaciente->map(
+                            fn ($historico) => data_get($historico->dados, 'data_resultado_biopsia')
+                        )
+                    )
+                    ->all()
+            );
+
+            $dataRetorno = $primeiraData(
+                collect([$acompanhamento->retorno_especialidade])
+                    ->merge(
+                        $historicosDoPaciente->map(
+                            fn ($historico) => data_get($historico->dados, 'retorno_especialidade')
+                        )
+                    )
+                    ->all()
+            );
+
+            $dataSolicitado = $primeiraData(
+                collect([$acompanhamento->solicitado_em])
+                    ->merge(
+                        $historicosDoPaciente->map(
+                            fn ($historico) => data_get($historico->dados, 'solicitado_em')
+                        )
+                    )
+                    ->all()
+            );
+
+            $dataAgendadoOncologia = $primeiraData(
+                collect([$acompanhamento->agendado_oncologia])
+                    ->merge(
+                        $historicosDoPaciente->map(
+                            fn ($historico) => data_get($historico->dados, 'agendado_oncologia')
+                        )
+                    )
+                    ->all()
+            );
+
+            $diasInsercaoAgendamento = $diasEntre(
+                $acompanhamento->data_inicio,
+                $dataBiopsiaAgendada
+            );
+
+            $diasAgendamentoResultado = $diasEntre(
+                $dataBiopsiaAgendada,
+                $dataResultado
+            );
+
+            $diasResultadoRetorno = $diasEntre(
+                $dataResultado,
+                $dataRetorno
+            );
+
+            $diasRetornoSolicitacao = $diasEntre(
+                $dataRetorno,
+                $dataSolicitado
+            );
+
+            $diasSolicitacaoAgendamentoOncologia = $diasEntre(
+                $dataSolicitado,
+                $dataAgendadoOncologia
+            );
+
+            $diasInsercaoAlta = $diasEntre(
+                $acompanhamento->data_inicio,
+                $acompanhamento->data_encerramento
+            );
+
             $historicoCompleto = $textoHistorico(
                 $historicosDoPaciente,
                 function ($historico) use (
@@ -2815,6 +3546,7 @@ class ProtocoloProstataController extends Controller
                 . '<td>' . $esc($acompanhamento->resultado_biopsia ?: '-') . '</td>'
                 . '<td>' . $esc($simNao($acompanhamento->imuno_histoquimico)) . '</td>'
                 . '<td>' . $esc($fmtData($acompanhamento->data_imuno_histoquimico)) . '</td>'
+                . '<td>' . $esc($fmtData($acompanhamento->data_resultado_imuno_histoquimico)) . '</td>'
                 . '<td>' . $esc($acompanhamento->observacao_resultado_biopsia ?: '-') . '</td>'
                 . '<td>' . $esc($acompanhamento->observacao_acompanhamento ?: '-') . '</td>'
                 . '<td>' . $esc($acompanhamento->oncologia ?: '-') . '</td>'
@@ -2825,6 +3557,12 @@ class ProtocoloProstataController extends Controller
                 . '<td>' . $esc($acompanhamento->origem_regulacao ?: '-') . '</td>'
                 . '<td>' . $esc($simNao($acompanhamento->ativo)) . '</td>'
                 . '<td>' . $esc($fmtData($acompanhamento->data_encerramento)) . '</td>'
+                . '<td>' . $esc($diasInsercaoAgendamento ?? '-') . '</td>'
+                . '<td>' . $esc($diasAgendamentoResultado ?? '-') . '</td>'
+                . '<td>' . $esc($diasResultadoRetorno ?? '-') . '</td>'
+                . '<td>' . $esc($diasRetornoSolicitacao ?? '-') . '</td>'
+                . '<td>' . $esc($diasSolicitacaoAgendamentoOncologia ?? '-') . '</td>'
+                . '<td>' . $esc($diasInsercaoAlta ?? '-') . '</td>'
                 . '<td>' . $esc($statusAtual) . '</td>'
                 . '<td>' . $esc($contatos->count()) . '</td>'
                 . '<td>' . $esc($contatosHistorico) . '</td>'
@@ -3143,19 +3881,9 @@ class ProtocoloProstataController extends Controller
             'evolucao' => $dados['evolucao'],
         ]);
 
-        if ($acompanhamento->status_paciente === 'inativo_reavaliacao') {
-            return redirect()
-                ->route('protocolos.prostata.reavaliacao.index')
-                ->with(
-                    'success',
-                    'Evolução registrada com sucesso.'
-                );
-        }
-
         return redirect()
             ->route(
-                'protocolos.prostata.acompanhar',
-                $acompanhamento
+                'protocolos.prostata.index'
             )
             ->with(
                 'success',

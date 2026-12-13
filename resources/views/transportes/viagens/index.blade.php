@@ -2005,6 +2005,157 @@
         }
     }
 
+
+
+/* =========================================================
+   PADRÃO NOVO SIS20 — VIAGENS DE TRANSPORTE
+   Somente apresentação visual.
+   Rotas, variáveis, campos, IDs e JavaScript preservados.
+   ========================================================= */
+
+/* Cabeçalho */
+.viagens-title-area h1 {
+    font-size: 24px !important;
+}
+
+.viagens-title-area h1 i {
+    font-size: 18px !important;
+}
+
+.viagens-title-area small {
+    font-size: 12px !important;
+}
+
+.viagens-header-actions .btn {
+    font-size: 12px !important;
+}
+
+/* Cards de resumo */
+.resumo-conteudo span {
+    font-size: 12px !important;
+}
+
+.resumo-conteudo strong {
+    font-size: 24px !important;
+}
+
+.resumo-conteudo small {
+    font-size: 11px !important;
+}
+
+.resumo-icone {
+    font-size: 14px !important;
+}
+
+/* Cards */
+.card-header .card-title {
+    font-size: 15px !important;
+}
+
+.card-header .card-title i {
+    font-size: 13px !important;
+}
+
+/* Filtros */
+.card:first-of-type .card-body label {
+    font-size: 12px !important;
+}
+
+.form-control,
+.custom-select,
+select,
+input {
+    font-size: 12px !important;
+}
+
+.card:first-of-type .text-info,
+.card:first-of-type .text-muted {
+    font-size: 11px !important;
+}
+
+/* Botões */
+.btn {
+    font-size: 12px !important;
+}
+
+/* Tabela */
+#tabelaViagens {
+    font-size: 12.5px !important;
+}
+
+#tabelaViagens thead th {
+    font-size: 11.5px !important;
+}
+
+#tabelaViagens tbody td {
+    font-size: 12.5px !important;
+}
+
+#tabelaViagens tbody td small {
+    font-size: 11px !important;
+}
+
+#tabelaViagens .badge {
+    font-size: 11px !important;
+}
+
+#tabelaViagens .btn {
+    font-size: 12px !important;
+}
+
+/* DataTables */
+.dataTables_wrapper {
+    font-size: 12px !important;
+}
+
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter {
+    font-size: 11px !important;
+}
+
+.dataTables_wrapper .dataTables_length select,
+.dataTables_wrapper .dataTables_filter input {
+    font-size: 12px !important;
+}
+
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_paginate,
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+    font-size: 11px !important;
+}
+
+/* Texto secundário geral */
+.text-muted,
+small {
+    font-size: 11px !important;
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+    .viagens-title-area h1 {
+        font-size: 20px !important;
+    }
+
+    .viagens-title-area small {
+        font-size: 12px !important;
+    }
+
+    .card-header .card-title {
+        font-size: 15px !important;
+    }
+
+    #tabelaViagens thead th {
+        font-size: 11.5px !important;
+    }
+
+    #tabelaViagens tbody td {
+        font-size: 12.5px !important;
+    }
+
+    .btn {
+        font-size: 12px !important;
+    }
+}
 </style>
 @stop
 

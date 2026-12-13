@@ -12,7 +12,7 @@ class AtividadeExternaPermissao extends Model
     protected $fillable = [
         'idusuario',
         'ativo',
-    ];
+    ]; 
 
     protected $casts = [
         'ativo' => 'boolean',
@@ -24,6 +24,6 @@ class AtividadeExternaPermissao extends Model
             User::class,
             'idusuario',
             'id'
-        );
+        ); 
     }
 }

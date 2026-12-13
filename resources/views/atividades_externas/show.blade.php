@@ -661,7 +661,7 @@
 .page-title-wrapper h1 {
     margin: 0;
     color: #172b4d;
-    font-size: 27px;
+    font-size: 24px;
     font-weight: 600;
     line-height: 1.15;
 }
@@ -784,7 +784,7 @@
 
 .show-section-card .form-group label {
     color: #243b53;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     margin-bottom: 5px;
 }
@@ -838,7 +838,7 @@
 
 .show-section-card table {
     margin-bottom: 0;
-    font-size: 11px;
+    font-size: 12.5px;
 }
 
 .show-section-card table thead th {
@@ -846,7 +846,7 @@
     color: #52606d;
     border-color: #dce2e8;
     padding: 9px 10px;
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 700;
     vertical-align: middle;
 }

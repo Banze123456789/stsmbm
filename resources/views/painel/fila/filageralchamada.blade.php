@@ -32,35 +32,100 @@
 
 <div class="container-fluid fila-page">
 
+    @php
+        $dadosAgrupados = is_iterable($dados ?? null) ? $dados : [];
 
-    {{-- TOTAL DE PACIENTES --}}
+        $totalPacientes = 0;
+        $totalHistoricos = 0;
+        $pacientesChamados = 0;
+        $pacientesFinalizados = 0;
 
-    <div class="fila-total">
+        foreach ($dadosAgrupados as $historicoPaciente) {
+            $totalPacientes++;
+            $temChamado = false;
+            $temFinalizado = false;
 
-        <div class="fila-total-icon">
-            <i class="fas fa-users"></i>
+            if (is_iterable($historicoPaciente)) {
+                foreach ($historicoPaciente as $registroHistorico) {
+                    $totalHistoricos++;
+
+                    if (($registroHistorico->status ?? null) === 'CHAMADO') {
+                        $temChamado = true;
+                    }
+
+                    if (($registroHistorico->status ?? null) === 'FINALIZADO') {
+                        $temFinalizado = true;
+                    }
+                }
+            }
+
+            if ($temChamado) {
+                $pacientesChamados++;
+            }
+
+            if ($temFinalizado) {
+                $pacientesFinalizados++;
+            }
+        }
+
+        $mediaHistoricoPaciente = $totalPacientes > 0
+            ? number_format($totalHistoricos / $totalPacientes, 1, ',', '.')
+            : '0,0';
+    @endphp
+
+    <div class="fila-total fila-summary">
+
+        <div class="fila-summary-item summary-primary">
+            <div class="fila-summary-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div>
+                <span>Pacientes</span>
+                <strong>{{ $totalPacientes }}</strong>
+                <small>na fila agrupada</small>
+            </div>
         </div>
 
-        <div class="fila-total-number">
+        <div class="fila-summary-item">
+            <div class="fila-summary-icon summary-blue">
+                <i class="fas fa-history"></i>
+            </div>
+            <div>
+                <span>Movimentações</span>
+                <strong>{{ $totalHistoricos }}</strong>
+                <small>registros do histórico</small>
+            </div>
+        </div>
 
-            <span class="fila-total-label">
-                Total de Pacientes
+        <div class="fila-summary-item">
+            <div class="fila-summary-icon summary-orange">
+                <i class="fas fa-bullhorn"></i>
+            </div>
+            <div>
+                <span>Com chamado</span>
+                <strong>{{ $pacientesChamados }}</strong>
+                <small>pacientes com chamada</small>
+            </div>
+        </div>
+
+        <div class="fila-summary-item">
+            <div class="fila-summary-icon summary-green">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div>
+                <span>Finalizados</span>
+                <strong>{{ $pacientesFinalizados }}</strong>
+                <small>pacientes com finalização</small>
+            </div>
+        </div>
+
+        <div class="fila-summary-extra">
+            <i class="far fa-chart-bar"></i>
+            <span>
+                <small>Média</small>
+                <strong>{{ $mediaHistoricoPaciente }}</strong>
+                <small>movimentações/paciente</small>
             </span>
-
-            <strong>
-                {{ count($dados) }}
-            </strong>
-
-        </div>
-
-        <div class="fila-total-divider"></div>
-
-        <div class="fila-total-description">
-            Visualizando o histórico de movimentações de todos os pacientes do dia.
-        </div>
-
-        <div class="fila-total-calendar">
-            <i class="far fa-calendar-check"></i>
         </div>
 
     </div>
@@ -1008,6 +1073,308 @@
 
 }
 
+
+/* =========================================================
+   MELHORIA VISUAL — FILA AGRUPADA
+========================================================= */
+
+.fila-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    align-items: stretch;
+    gap: 0;
+    min-height: 0;
+    margin: 10px 0 12px;
+    padding: 0;
+    border: 1px solid #e2eaf2;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(34, 92, 140, .06);
+    overflow: hidden;
+}
+
+.fila-summary-item {
+    min-height: 84px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-right: 1px solid #edf1f5;
+    background: #fff;
+}
+
+.fila-summary-item > div:last-child {
+    min-width: 0;
+}
+
+.fila-summary-item span {
+    display: block;
+    color: #708196;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.fila-summary-item strong {
+    display: block;
+    margin-top: 1px;
+    color: #26384d;
+    font-size: 23px;
+    line-height: 1.1;
+}
+
+.fila-summary-item small {
+    display: block;
+    margin-top: 2px;
+    color: #98a5b3;
+    font-size: 9px;
+}
+
+.fila-summary-icon {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf5ff;
+    color: #087fe5;
+    font-size: 15px;
+}
+
+.summary-blue {
+    background: #eef4ff;
+    color: #376fd1;
+}
+
+.summary-orange {
+    background: #fff5df;
+    color: #dc9800;
+}
+
+.summary-green {
+    background: #eaf8ef;
+    color: #23894a;
+}
+
+.fila-summary-extra {
+    min-width: 132px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #f8fbfe;
+    color: #6f8297;
+}
+
+.fila-summary-extra > i {
+    color: #5d82a7;
+    font-size: 14px;
+}
+
+.fila-summary-extra span {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+}
+
+.fila-summary-extra small {
+    color: #8998a8;
+    font-size: 8.5px;
+}
+
+.fila-summary-extra strong {
+    margin: 2px 0;
+    color: #294766;
+    font-size: 18px;
+}
+
+.fila-header {
+    gap: 12px;
+}
+
+.fila-title {
+    gap: 10px;
+}
+
+.fila-title > i {
+    font-size: 29px;
+}
+
+.fila-title h1 {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.fila-title span {
+    margin-top: 2px;
+    font-size: 12px;
+}
+
+.fila-btn-voltar {
+    min-height: 36px;
+    padding: 0 12px;
+    gap: 6px;
+    border-radius: 7px;
+    font-size: 11px;
+}
+
+.fila-filtros {
+    margin-bottom: 9px;
+    padding: 9px 11px;
+    border-radius: 8px;
+}
+
+.fila-filtro-pesquisa {
+    max-width: 390px;
+}
+
+.fila-filtro-pesquisa label,
+.fila-filtro-info,
+.fila-paginacao-registros,
+.fila-paginacao-info {
+    font-size: 11px;
+}
+
+.fila-search-box input {
+    height: 33px;
+    font-size: 11px;
+}
+
+.paciente-card {
+    margin-bottom: 11px;
+    border-radius: 9px;
+    box-shadow: 0 3px 13px rgba(34, 92, 140, .055);
+}
+
+.paciente-header {
+    min-height: 51px;
+    padding: 0 13px;
+}
+
+.paciente-header-left {
+    gap: 9px;
+}
+
+.paciente-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+}
+
+.paciente-label {
+    font-size: 10px;
+}
+
+.paciente-nome {
+    font-size: 14px;
+}
+
+.registros-badge {
+    padding: 4px 8px;
+    font-size: 10px;
+}
+
+.paciente-body {
+    padding: 7px 9px 9px;
+}
+
+.paciente-table {
+    font-size: 12px;
+}
+
+.paciente-table thead th {
+    padding: 8px 9px !important;
+    font-size: 10px;
+}
+
+.paciente-table tbody td {
+    padding: 8px 9px !important;
+}
+
+.status-badge {
+    padding: 4px 7px;
+    border-radius: 6px;
+    font-size: 10px;
+}
+
+.fila-paginacao-bottom {
+    margin: 1px 0 14px;
+    padding: 6px 0;
+}
+
+.fila-pagina-btn {
+    min-width: 29px;
+    height: 29px;
+    border-radius: 6px;
+    font-size: 10px;
+}
+
+@media (max-width: 1100px) {
+    .fila-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fila-summary-item:nth-child(2) {
+        border-right: 0;
+    }
+
+    .fila-summary-extra {
+        grid-column: 1 / -1;
+        min-height: 52px;
+        justify-content: flex-start;
+        padding-left: 14px;
+        border-top: 1px solid #edf1f5;
+    }
+}
+
+@media (max-width: 768px) {
+    .fila-summary {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .fila-summary-item {
+        min-height: 74px;
+        padding: 10px;
+    }
+
+    .fila-summary-item:nth-child(odd) {
+        border-right: 1px solid #edf1f5;
+    }
+
+    .fila-summary-item:nth-child(even) {
+        border-right: 0;
+    }
+
+    .fila-summary-extra {
+        grid-column: 1 / -1;
+        min-height: 48px;
+        border-top: 1px solid #edf1f5;
+    }
+}
+
+@media (max-width: 480px) {
+    .fila-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .fila-summary-item,
+    .fila-summary-item:nth-child(odd),
+    .fila-summary-item:nth-child(even) {
+        border-right: 0;
+        border-bottom: 1px solid #edf1f5;
+    }
+
+    .fila-summary-item:last-of-type {
+        border-bottom: 0;
+    }
+
+    .fila-summary-extra {
+        grid-column: auto;
+        border-top: 0;
+    }
+}
 
 /* =========================================================
    PADRÃO SIS20 — COMPACTO

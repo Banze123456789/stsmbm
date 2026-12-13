@@ -36,41 +36,86 @@
         {{-- Left sidebar toggler link --}}
         @include('adminlte::partials.navbar.menu-item-left-sidebar-toggler')
 
-        {{-- UNIDADE LOGADA --}}
-        @php($user = Auth::user())
+        {{-- UNIDADE ATIVA: seletor visual com pesquisa, mantendo a rota de troca existente --}}
+        @php
+            $usuarioNavbar = Auth::user();
+            $unidadesNavbar = $usuarioNavbar
+                ? $usuarioNavbar->unidadesPermitidas()->where('unidades.apagado', 0)->orderBy('unidades.unidade')->get()
+                : collect();
+            $unidadeAtivaNavbar = (int) session('idunidade', $usuarioNavbar->idunidade ?? 0);
+            $unidadeAtivaRegistroNavbar = $unidadesNavbar->firstWhere('idunidade', $unidadeAtivaNavbar);
+        @endphp
 
-        @if($user)
+        @if($usuarioNavbar && $unidadesNavbar->isNotEmpty())
+            <li class="nav-item dropdown sis20-unidade-menu d-flex align-items-center pl-2">
+                @if($unidadesNavbar->count() > 1)
+                    <a href="#"
+                       class="nav-link dropdown-toggle sis20-unidade-trigger"
+                       id="sis20-unidade-dropdown"
+                       data-toggle="dropdown"
+                       aria-haspopup="true"
+                       aria-expanded="false"
+                       title="Selecionar unidade"
+                       style="display:flex;align-items:center;gap:8px;">
+                        <i class="fas fa-hospital-alt" aria-hidden="true"></i>
+                        <span class="sis20-unidade-nome-atual">{{ $unidadeAtivaRegistroNavbar->unidade ?? $unidadesNavbar->first()->unidade }}</span>
+                        <i class="fas fa-chevron-down sis20-unidade-seta" aria-hidden="true"></i>
+                    </a>
 
-            @php($unidade = $user->unidade ?? null)
+                    <div class="dropdown-menu dropdown-menu-left sis20-unidade-dropdown" aria-labelledby="sis20-unidade-dropdown">
+                        <div class="sis20-unidade-dropdown-titulo">Selecionar Unidade</div>
+                        <div class="sis20-unidade-pesquisa-wrap">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" class="form-control sis20-unidade-pesquisa" id="sis20-unidade-pesquisa" placeholder="Pesquisar unidade..." autocomplete="off" aria-label="Pesquisar unidades">
+                        </div>
 
-            @php(
-                $unidadeNome = !empty($user->unidade_nome)
-                    ? $user->unidade_nome
-                    : (($unidade && isset($unidade->nome)) ? $unidade->nome : null)
-            )
-
-            @if($unidadeNome)
-
-                <li class="nav-item d-none d-md-flex align-items-center">
-
-                    <span
-                        style="
-                            font-size:14px;
-                            font-weight:700;
-                            color:#007bff;
-                            white-space:nowrap;
-                            padding-left:18px;
-                        "
-                    >
-                        {{ $unidadeNome }}
+                        <form method="POST" action="{{ route('unidade.trocar') }}" id="sis20-form-trocar-unidade">
+                            @csrf
+                            <input type="hidden" name="idunidade" id="sis20-unidade-selecionada" value="{{ $unidadeAtivaNavbar }}">
+                            <div class="sis20-unidade-lista" id="sis20-unidade-lista">
+                                @foreach($unidadesNavbar as $unidadeNavbar)
+                                    <button type="submit"
+                                            class="sis20-unidade-opcao {{ (int) $unidadeAtivaNavbar === (int) $unidadeNavbar->idunidade ? 'is-ativa' : '' }}"
+                                            data-unidade-id="{{ $unidadeNavbar->idunidade }}"
+                                            data-unidade-nome="{{ mb_strtolower($unidadeNavbar->unidade) }}"
+                                            {{ (int) $unidadeAtivaNavbar === (int) $unidadeNavbar->idunidade ? 'aria-current="true"' : '' }}>
+                                        <span class="sis20-unidade-icone"><i class="fas fa-hospital-alt" aria-hidden="true"></i></span>
+                                        <span class="sis20-unidade-opcao-texto">
+                                            <span class="sis20-unidade-opcao-nome">{{ $unidadeNavbar->unidade }}</span>
+                                            @if((int) $unidadeAtivaNavbar === (int) $unidadeNavbar->idunidade)
+                                                <small>Unidade atual</small>
+                                            @endif
+                                        </span>
+                                        @if((int) $unidadeAtivaNavbar === (int) $unidadeNavbar->idunidade)
+                                            <i class="fas fa-check sis20-unidade-check" aria-hidden="true"></i>
+                                        @endif
+                                    </button>
+                                @endforeach
+                                <div class="sis20-unidade-sem-resultados" id="sis20-unidade-sem-resultados" style="display:none;">Nenhuma unidade encontrada.</div>
+                            </div>
+                        </form>
+                        <div class="sis20-unidade-rodape">Você tem acesso a {{ $unidadesNavbar->count() }} {{ $unidadesNavbar->count() === 1 ? 'unidade' : 'unidades' }}.</div>
+                    </div>
+                @else
+                    <span class="nav-link sis20-unidade-trigger sis20-unidade-somente-leitura">
+                        <i class="fas fa-hospital-alt" aria-hidden="true"></i>
+                        <span class="sis20-unidade-nome-atual">{{ $unidadesNavbar->first()->unidade }}</span>
                     </span>
-
-                </li>
-
-            @endif
-
+                @endif
+            </li>
         @endif
 
+        {{-- SIS20: acesso rápido ao plantão, ao lado da unidade ativa --}}
+        {{-- SIS20: acesso rápido ao plantão dos analistas --}}
+        <li class="nav-item sis20-plantao-navbar-item d-flex align-items-center">
+            <a href="{{ url('/ti/plantao-analistas') }}"
+               class="btn btn-primary btn-sm sis20-plantao-navbar-link"
+               title="Visualizar analistas de suporte de plantão"
+               aria-label="Analistas de Suporte de Plantão">
+                <i class="fas fa-headset mr-1" aria-hidden="true"></i>
+                <span>Analistas de Suporte de Plantão</span>
+            </a>
+        </li>
 
         {{-- Configured left links --}}
         @each(
@@ -90,6 +135,14 @@
 
         {{-- Custom right links --}}
         @yield('content_top_nav_right')
+
+
+        {{-- ====================================================== --}}
+        {{-- SIS20 - USUÁRIOS ONLINE --}}
+        {{-- ====================================================== --}}
+
+        @include('adminlte::partials.navbar.menu-item-online-users')
+
 
 
         {{-- ====================================================== --}}
@@ -442,6 +495,98 @@
 
 </nav>
 
+
+<style>
+    .sis20-unidade-menu { position: relative; }
+    .sis20-unidade-trigger {
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+        max-width: 280px;
+        min-height: 38px;
+        padding: 8px 12px !important;
+        border: 1px solid rgba(255,255,255,.42);
+        border-radius: 5px;
+        color: #fff !important;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+    .sis20-unidade-trigger:hover,
+    .sis20-unidade-trigger:focus { color: #fff !important; background: rgba(255,255,255,.10); }
+    .sis20-unidade-trigger .sis20-unidade-nome-atual { overflow: hidden; text-overflow: ellipsis; }
+    .sis20-unidade-seta { font-size: 10px; margin-left: 1px; }
+    .sis20-unidade-somente-leitura { border-color: transparent; }
+    .sis20-unidade-dropdown {
+        width: 300px;
+        max-width: calc(100vw - 24px);
+        padding: 12px;
+        margin-top: 7px;
+        border: 1px solid #dbe3ec;
+        border-radius: 7px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, .18);
+        color: #172033;
+        white-space: normal;
+    }
+    .sis20-unidade-dropdown-titulo { padding: 0 2px 10px; font-size: 13px; font-weight: 700; color: #172033; }
+    .sis20-unidade-pesquisa-wrap { position: relative; margin-bottom: 8px; }
+    .sis20-unidade-pesquisa-wrap > .fa-search { position: absolute; top: 11px; left: 11px; z-index: 1; color: #64748b; font-size: 12px; }
+    .sis20-unidade-pesquisa { height: 34px; padding: 6px 10px 6px 30px; border-color: #dbe3ec; border-radius: 5px; font-size: 12px; box-shadow: none; }
+    .sis20-unidade-pesquisa:focus { border-color: #80bdff; box-shadow: 0 0 0 2px rgba(0,123,255,.10); }
+    .sis20-unidade-lista { max-height: 255px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 5px; }
+    .sis20-unidade-opcao { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 10px; border: 0; border-bottom: 1px solid #edf1f5; background: #fff; color: #263449; text-align: left; cursor: pointer; }
+    .sis20-unidade-opcao:last-of-type { border-bottom: 0; }
+    .sis20-unidade-opcao:hover { background: #f3f7fc; }
+    .sis20-unidade-opcao.is-ativa { background: #e8f2ff; color: #1559a6; }
+    .sis20-unidade-icone { display: flex; flex: 0 0 22px; align-items: center; justify-content: center; color: #71839a; font-size: 17px; }
+    .sis20-unidade-opcao.is-ativa .sis20-unidade-icone { color: #1874d1; }
+    .sis20-unidade-opcao-texto { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
+    .sis20-unidade-opcao-nome { overflow-wrap: anywhere; font-size: 12px; font-weight: 600; line-height: 1.3; }
+    .sis20-unidade-opcao-texto small { color: #1874d1; font-size: 10px; line-height: 1.2; }
+    .sis20-unidade-check { margin-left: auto; color: #1874d1; font-size: 16px; }
+    .sis20-unidade-rodape { padding: 10px 2px 0; color: #64748b; font-size: 11px; }
+    .sis20-unidade-sem-resultados { padding: 14px 8px; color: #64748b; font-size: 12px; text-align: center; }
+    @media (max-width: 575.98px) {
+        .sis20-unidade-trigger { max-width: 185px; padding: 7px 8px !important; gap: 6px; }
+        .sis20-unidade-dropdown { position: absolute; left: 0; }
+    }
+</style>
+<script>
+(function () {
+    'use strict';
+    var pesquisa = document.getElementById('sis20-unidade-pesquisa');
+    var lista = document.getElementById('sis20-unidade-lista');
+    var campoSelecionado = document.getElementById('sis20-unidade-selecionada');
+    var formulario = document.getElementById('sis20-form-trocar-unidade');
+
+    if (!pesquisa || !lista || !campoSelecionado || !formulario) return;
+
+    pesquisa.addEventListener('input', function () {
+        var termo = pesquisa.value.trim().toLocaleLowerCase();
+        var opcoes = lista.querySelectorAll('.sis20-unidade-opcao');
+        var visiveis = 0;
+
+        opcoes.forEach(function (opcao) {
+            var nome = opcao.getAttribute('data-unidade-nome') || '';
+            var mostrar = nome.indexOf(termo) !== -1;
+            opcao.style.display = mostrar ? 'flex' : 'none';
+            if (mostrar) visiveis++;
+        });
+
+        var vazio = document.getElementById('sis20-unidade-sem-resultados');
+        if (vazio) vazio.style.display = visiveis ? 'none' : 'block';
+    });
+
+    lista.addEventListener('click', function (evento) {
+        var opcao = evento.target.closest('.sis20-unidade-opcao');
+        if (!opcao) return;
+        evento.preventDefault();
+        campoSelecionado.value = opcao.getAttribute('data-unidade-id');
+        formulario.submit();
+    });
+})();
+</script>
 
 <style>
 
@@ -1891,3 +2036,40 @@ body.dark-mode .sis20-user-dropdown-link:not(.sis20-logout-link) i {
 })();
 </script>
 
+
+
+<style>
+/* Link de plantão: estilos restritos ao próprio item do navbar. */
+#sis20-navbar .sis20-plantao-navbar-item {
+    flex: 0 0 auto;
+    padding: 0 6px;
+}
+#sis20-navbar .sis20-plantao-navbar-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+#sis20-navbar .sis20-plantao-navbar-link i {
+    font-size: 12px;
+}
+@media (max-width: 1199.98px) {
+    #sis20-navbar .sis20-plantao-navbar-link span {
+        display: none;
+    }
+    #sis20-navbar .sis20-plantao-navbar-link {
+        width: 34px;
+        height: 32px;
+        padding: 6px;
+    }
+    #sis20-navbar .sis20-plantao-navbar-link i {
+        margin: 0 !important;
+    }
+}
+</style>

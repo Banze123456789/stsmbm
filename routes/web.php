@@ -1,8 +1,18 @@
 <?php
-
 use App\Http\Controllers\Protocolos\Prostata\ProtocoloProstataController;
 use App\Http\Controllers\Protocolos\Prostata\ProtocoloProstataPacienteController;
 use App\Http\Controllers\Protocolos\Prostata\ProtocoloProstataRegulacaoController;
+use App\Http\Controllers\Protocolos\Tireoide\ProtocoloTireoideController;
+use App\Http\Controllers\Protocolos\Tireoide\ProtocoloTireoidePacienteController;
+use App\Http\Controllers\Protocolos\Tireoide\ProtocoloTireoideRegulacaoController;
+use App\Http\Controllers\Protocolos\Mama\ProtocoloMamaController;
+use App\Http\Controllers\Protocolos\Mama\ProtocoloMamaTempoMedioController;
+use App\Http\Controllers\Protocolos\Mama\ProtocoloMamaPacienteController;
+use App\Http\Controllers\Protocolos\Mama\ProtocoloMamaRegulacaoController;
+use App\Http\Controllers\Protocolos\Mama\ProtocoloMamaRelatorioController;
+use App\Http\Controllers\Protocolos\Mama\ProtocoloMamaAssistenteSocialController;
+use App\Http\Controllers\Protocolos\Mama\ProtocoloMamaInativosController;
+use App\Http\Controllers\Protocolos\Mama\ProtocoloMamaRelatorioAssistenteSocialController;
 use App\Http\Controllers\Acesso\AcessoController;
 use App\Http\Controllers\Admin\PermissionController; 
 use App\Http\Controllers\Admin\RoleController;
@@ -49,6 +59,7 @@ use App\Http\Controllers\PassaPlantao\PassaplantaoUsuarioController;
 use App\Http\Controllers\ProtesesAcompanhamentoController;
 use App\Http\Controllers\ProtesesPlanoController;
 use App\Http\Controllers\ProteseTipoController;
+use App\Http\Controllers\Protocolos\ProtocolosUsuarioController;
 use App\Http\Controllers\Pse\PseCentralController;
 use App\Http\Controllers\Pse\PseController;
 use App\Http\Controllers\Pse\PseDashboardController;
@@ -79,6 +90,7 @@ use App\Http\Controllers\AtividadesExternas\AtividadeExternaRelatorioCentralCont
 use App\Http\Controllers\AtividadesExternas\AtividadeExternaRelatorioController;
 use App\Http\Controllers\AtividadesExternas\AtividadeExternaMasterController;
 use App\Http\Controllers\AtividadesExternas\AtividadeExternaPermissaoController;
+use App\Http\Controllers\AtividadesExternas\AtividadeExternaConfiguracaoController;
 use App\Http\Controllers\UnidadeController;
 use App\Http\Controllers\Votacao\VotacaoCandidatoController;
 use App\Http\Controllers\Votacao\VotacaoComprovanteController;
@@ -89,13 +101,55 @@ use App\Http\Controllers\Votacao\VotacaoVotoController;
 use App\Http\Controllers\VotacaoCentral\VotacaoCentralController;
 use App\Http\Controllers\VotacaoComissao\VotacaoComissaoController;
 use App\Http\Controllers\Votacao\VotacaoComissaoUsuarioController;
+use App\Http\Controllers\Votacao\VotacaoNucleoUsuarioController;
+use App\Http\Controllers\Votacao\VotacaoNucleoRelatorioController;
 use App\Http\Controllers\BancoDente\BancoDenteController;
+use App\Http\Controllers\Malote\Malotes\CadastroMaloteController;
+use App\Http\Controllers\Malote\Malotes\CriarMaloteController;
+use App\Http\Controllers\Malote\Malotes\MaloteEnvioController;
+use App\Http\Controllers\Malote\Protocolos\LocalizarProtocoloController;
+use App\Http\Controllers\Malote\Protocolos\ProtocoloEnvioController;
+use App\Http\Controllers\Malote\Protocolos\FilaDestinosController;
+use App\Http\Controllers\Malote\Protocolos\FinalizacaoSedeController;
+use App\Http\Controllers\Malote\Protocolos\ProtocoloNaoConformidadeController;
+use App\Http\Controllers\Malote\CtaSetorRecebimentoController;
+use App\Http\Controllers\Malote\ConfiguracaoBloqueioNaoConformidadeController;
+use App\Http\Controllers\Malote\CtaRecebimentoEmailController;
+use App\Http\Controllers\Malote\CtaRetiradaProtocoloController;
+use App\Http\Controllers\BancoDente\BancoDentePermissaoController;
 use App\Http\Controllers\BancoDenteCentral\BancoDenteCentralController;
+
+use App\Http\Controllers\Kanban\AnexoController;
+use App\Http\Controllers\Kanban\CartaoController;
+use App\Http\Controllers\Kanban\ChecklistController;
+use App\Http\Controllers\Kanban\ColunaController;
+use App\Http\Controllers\Kanban\ComentarioController;
+use App\Http\Controllers\Kanban\EquipeController;
+use App\Http\Controllers\Kanban\HistoricoController;
+use App\Http\Controllers\Kanban\PermissaoKanbanController;
+use App\Http\Controllers\Kanban\QuadroController;
+use App\Http\Controllers\Kanban\QuadroUsuarioAcessoController;
+use App\Http\Controllers\Kanban\ResponsavelCartaoController;
+
+use App\Http\Controllers\Deslocamento\DeslocamentoController;
+use App\Http\Controllers\Deslocamento\DeslocamentoAcessoController;
+
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use App\Events\TesteDashboardEvent;
+use App\Http\Controllers\Escala\Configuracao40hController;
+use App\Http\Controllers\Escala\ConfiguracaoEscalaController;
+use App\Http\Controllers\Escala\Escala40hController;
+use App\Http\Controllers\Escala\EscalaEquipeController;
+use App\Http\Controllers\Escala\Evento40hController;
+use App\Http\Controllers\Escala\EventoController;
+use App\Http\Controllers\Escala\Feriado40hController;
+use App\Http\Controllers\Escala\FolgaController;
+use App\Http\Controllers\Escala\MeuCalendarioController;
+use App\Http\Controllers\Escala\PlantaoAnalistasController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -132,12 +186,15 @@ Route::get('/tv', function () {
     return redirect("/tv/{$user->idunidade}");
 })->name('tv.redirect');
 
+Route::post('/unidade/trocar', [UserController::class, 'trocarUnidade'])
+    ->middleware('auth')
+    ->name('unidade.trocar');
+
 /*
 |--------------------------------------------------------------------------
 | ROTAS PROTEGIDAS (AUTH)
 |--------------------------------------------------------------------------
 */
-
 Route::middleware(['auth'])->group(function () {
 
     /*
@@ -174,10 +231,15 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/home', [HomeController::class, 'index'])->name('home');
 
     // UNIDADES / PACIENTES
-    Route::resource('unidades', UnidadeController::class);
+    
+Route::resource('unidades', UnidadeController::class);
 
     Route::get('/pacientes/pesquisar', [PacienteController::class, 'pesquisar'])
         ->name('pacientes.pesquisar');
+
+    // Verificação de CPF no cadastro de paciente
+    Route::get('/pacientes/verificar-cpf', [PacienteController::class, 'verificarCpf'])
+        ->name('pacientes.verificarCpf');
 
     // =====================================================
     // UNIFICAÇÃO DE PACIENTES
@@ -214,9 +276,18 @@ Route::middleware(['auth'])->group(function () {
 
     Route::prefix('protocolos/prostata')
         ->name('protocolos.prostata.')
+        ->middleware('protocolos.acesso')
         ->group(function () {
 
             // ENFERMAGEM
+
+            // Tela de pesquisa de pacientes já cadastrados no protocolo.
+            // Mantém a tela protegida pelas mesmas permissões do acompanhamento.
+            Route::get('/pesquisa', [
+                ProtocoloProstataController::class,
+                'pesquisa',
+            ])->middleware('protocolos.permissao:prostata,pesquisa')
+            ->name('pesquisa.index');
 
             // Busca de pacientes do Protocolo de Próstata.
             // Esta rota precisa ficar antes da rota com parâmetro
@@ -224,22 +295,26 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/buscar-paciente', [
                 ProtocoloProstataPacienteController::class,
                 'buscar',
-            ])->name('buscar-paciente');
+            ])->middleware('protocolos.permissao:prostata,acompanhamento')
+            ->name('buscar-paciente');
 
             Route::get('/', [
                 ProtocoloProstataController::class,
                 'index',
-            ])->name('index');
+            ])->middleware('protocolos.permissao:prostata,acompanhamento')
+            ->name('index');
 
             Route::get('/create', [
                 ProtocoloProstataController::class,
                 'create',
-            ])->name('create');
+            ])->middleware('protocolos.permissao:prostata,acompanhamento')
+            ->name('create');
 
             Route::post('/', [
                 ProtocoloProstataController::class,
                 'store',
-            ])->name('store');
+            ])->middleware('protocolos.permissao:prostata,acompanhamento')
+            ->name('store');
 
             // =====================================================
             // REAVALIAÇÃO
@@ -247,12 +322,14 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/reavaliacao', [
                 ProtocoloProstataController::class,
                 'reavaliacao',
-            ])->name('reavaliacao.index');
+            ])->middleware('protocolos.permissao:prostata,acompanhamento')
+            ->name('reavaliacao.index');
 
             Route::put('/reavaliacao/{acompanhamento}/retomar', [
                 ProtocoloProstataController::class,
                 'retomarReavaliacao',
-            ])->name('reavaliacao.retomar');
+            ])->middleware('protocolos.permissao:prostata,acompanhamento')
+            ->name('reavaliacao.retomar');
 
             // =====================================================
             // RELATÓRIO DE TEMPO MÉDIO
@@ -260,7 +337,8 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/relatorio-tempo-medio', [
                 ProtocoloProstataController::class,
                 'relatorioTempoMedio',
-            ])->name('relatorio.tempo.medio');
+            ])->middleware('protocolos.permissao:prostata,relatorios')
+            ->name('relatorio.tempo.medio');
 
             // =====================================================
             // RELATÓRIO DE ALTA
@@ -268,17 +346,20 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/relatorio-alta', [
                 ProtocoloProstataController::class,
                 'relatorioAlta',
-            ])->name('relatorio.alta');
+            ])->middleware('protocolos.permissao:prostata,relatorios')
+            ->name('relatorio.alta');
 
             Route::get('/relatorio-alta/exportar-excel', [
                 ProtocoloProstataController::class,
                 'exportarRelatorioAltaExcel',
-            ])->name('relatorio.alta.excel');
+            ])->middleware('protocolos.permissao:prostata,relatorios')
+            ->name('relatorio.alta.excel');
 
             Route::get('/relatorio-alta/{acompanhamento}', [
                 ProtocoloProstataController::class,
                 'visualizarRelatorioAlta',
-            ])->name('relatorio.alta.visualizar');
+            ])->middleware('protocolos.permissao:prostata,relatorios')
+            ->name('relatorio.alta.visualizar');
 
             // =====================================================
             // RELATÓRIO DE PACIENTES INATIVOS
@@ -286,67 +367,450 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/relatorio-inativos', [
                 ProtocoloProstataController::class,
                 'relatorioInativos',
-            ])->name('relatorio.inativos');
+            ])->middleware('protocolos.permissao:prostata,relatorios')
+            ->name('relatorio.inativos');
 
             Route::get('/relatorio-inativos/exportar-excel', [
                 ProtocoloProstataController::class,
                 'exportarRelatorioInativosExcel',
-            ])->name('relatorio.inativos.excel');
+            ])->middleware('protocolos.permissao:prostata,relatorios')
+            ->name('relatorio.inativos.excel');
 
             Route::get('/relatorio-inativos/{acompanhamento}', [
                 ProtocoloProstataController::class,
                 'visualizarRelatorioInativo',
-            ])->name('relatorio.inativos.visualizar');
+            ])->middleware('protocolos.permissao:prostata,relatorios')
+            ->name('relatorio.inativos.visualizar');
 
             Route::get('/acompanhamento/exportar-excel', [
                 ProtocoloProstataController::class,
                 'exportarAcompanhamentoExcel',
-            ])->name('acompanhamento.excel');
+            ])->middleware('protocolos.permissao:prostata,relatorios')
+            ->name('acompanhamento.excel');
 
             Route::get('/{acompanhamento}/acompanhar', [
                 ProtocoloProstataController::class,
                 'acompanhar',
-            ])->name('acompanhar');
+            ])->middleware('protocolos.permissao:prostata,acompanhamento')
+            ->name('acompanhar');
             Route::post(
     '/{acompanhamento}/evolucao',
     [ProtocoloProstataController::class, 'registrarEvolucao']
-)->name('evolucao');
+)->middleware('protocolos.permissao:prostata,acompanhamento')
+->name('evolucao');
 Route::put('/{acompanhamento}/salvar', [ProtocoloProstataController::class, 'salvarAcompanhamento'])
+    ->middleware('protocolos.permissao:prostata,acompanhamento')
     ->name('acompanhar.salvar');
 
             Route::put('/{acompanhamento}/status', [
                 ProtocoloProstataController::class,
                 'atualizarStatus',
-            ])->name('status');
+            ])->middleware('protocolos.permissao:prostata,acompanhamento')
+            ->name('status');
 
             // REGULAÇÃO
             Route::get('/regulacao', [
                 ProtocoloProstataRegulacaoController::class,
                 'index',
-            ])->name('regulacao.index');
+            ])->middleware('protocolos.permissao:prostata,regulacao')
+            ->name('regulacao.index');
 
             Route::get('/regulacao/{acompanhamento}', [
                 ProtocoloProstataRegulacaoController::class,
                 'editar',
-            ])->name('regulacao.editar');
+            ])->middleware('protocolos.permissao:prostata,regulacao')
+            ->name('regulacao.editar');
 
             Route::post('/regulacao/{acompanhamento}/contato', [
                 ProtocoloProstataRegulacaoController::class,
                 'registrarContato',
-            ])->name('regulacao.contato');
+            ])->middleware('protocolos.permissao:prostata,regulacao')
+            ->name('regulacao.contato');
 
             Route::post('/regulacao/{acompanhamento}/biopsia', [
                 ProtocoloProstataRegulacaoController::class,
                 'agendarBiopsia',
-            ])->name('regulacao.biopsia');
+            ])->middleware('protocolos.permissao:prostata,regulacao')
+            ->name('regulacao.biopsia');
 
             Route::put('/regulacao/{acompanhamento}/biopsia/{biopsia}/retirada-guia', [
                 ProtocoloProstataRegulacaoController::class,
                 'atualizarRetiradaGuia',
-            ])->name('regulacao.retirada-guia');
+            ])->middleware('protocolos.permissao:prostata,regulacao')
+            ->name('regulacao.retirada-guia');
 
             
         });
+
+
+    Route::prefix('protocolos/tireoide')
+        ->name('protocolos.tireoide.')
+        ->middleware('protocolos.acesso')
+        ->group(function () {
+
+            // ENFERMAGEM
+
+            // Tela de pesquisa de pacientes já cadastrados no protocolo.
+            // Mantém a tela protegida pelas mesmas permissões do acompanhamento.
+            Route::get('/pesquisa', [
+                ProtocoloTireoideController::class,
+                'pesquisa',
+            ])->middleware('protocolos.permissao:tireoide,pesquisa')
+            ->name('pesquisa.index');
+
+            // Busca de pacientes do Protocolo de Tireoide.
+            // Esta rota precisa ficar antes da rota com parâmetro
+            // {acompanhamento} para evitar conflito de URL.
+            Route::get('/buscar-paciente', [
+                ProtocoloTireoidePacienteController::class,
+                'buscar',
+            ])->middleware('protocolos.permissao:tireoide,acompanhamento')
+            ->name('buscar-paciente');
+
+            Route::get('/', [
+                ProtocoloTireoideController::class,
+                'index',
+            ])->middleware('protocolos.permissao:tireoide,acompanhamento')
+            ->name('index');
+
+            Route::get('/create', [
+                ProtocoloTireoideController::class,
+                'create',
+            ])->middleware('protocolos.permissao:tireoide,acompanhamento')
+            ->name('create');
+
+            Route::post('/', [
+                ProtocoloTireoideController::class,
+                'store',
+            ])->middleware('protocolos.permissao:tireoide,acompanhamento')
+            ->name('store');
+
+            // =====================================================
+            // REAVALIAÇÃO
+            // =====================================================
+            Route::get('/reavaliacao', [
+                ProtocoloTireoideController::class,
+                'reavaliacao',
+            ])->middleware('protocolos.permissao:tireoide,acompanhamento')
+            ->name('reavaliacao.index');
+
+            Route::put('/reavaliacao/{acompanhamento}/retomar', [
+                ProtocoloTireoideController::class,
+                'retomarReavaliacao',
+            ])->middleware('protocolos.permissao:tireoide,acompanhamento')
+            ->name('reavaliacao.retomar');
+
+            // =====================================================
+            // RELATÓRIO DE TEMPO MÉDIO
+            // =====================================================
+            Route::get('/relatorio-tempo-medio', [
+                ProtocoloTireoideController::class,
+                'relatorioTempoMedio',
+            ])->middleware('protocolos.permissao:tireoide,relatorios')
+            ->name('relatorio.tempo.medio');
+
+            // =====================================================
+            // RELATÓRIO DE ALTA
+            // =====================================================
+            Route::get('/relatorio-alta', [
+                ProtocoloTireoideController::class,
+                'relatorioAlta',
+            ])->middleware('protocolos.permissao:tireoide,relatorios')
+            ->name('relatorio.alta');
+
+            Route::get('/relatorio-alta/exportar-excel', [
+                ProtocoloTireoideController::class,
+                'exportarRelatorioAltaExcel',
+            ])->middleware('protocolos.permissao:tireoide,relatorios')
+            ->name('relatorio.alta.excel');
+
+            Route::get('/relatorio-alta/{acompanhamento}', [
+                ProtocoloTireoideController::class,
+                'visualizarRelatorioAlta',
+            ])->middleware('protocolos.permissao:tireoide,relatorios')
+            ->name('relatorio.alta.visualizar');
+
+            // =====================================================
+            // RELATÓRIO DE PACIENTES INATIVOS
+            // =====================================================
+            Route::get('/relatorio-inativos', [
+                ProtocoloTireoideController::class,
+                'relatorioInativos',
+            ])->middleware('protocolos.permissao:tireoide,relatorios')
+            ->name('relatorio.inativos');
+
+            Route::get('/relatorio-inativos/exportar-excel', [
+                ProtocoloTireoideController::class,
+                'exportarRelatorioInativosExcel',
+            ])->middleware('protocolos.permissao:tireoide,relatorios')
+            ->name('relatorio.inativos.excel');
+
+            Route::get('/relatorio-inativos/{acompanhamento}', [
+                ProtocoloTireoideController::class,
+                'visualizarRelatorioInativo',
+            ])->middleware('protocolos.permissao:tireoide,relatorios')
+            ->name('relatorio.inativos.visualizar');
+
+            Route::get('/acompanhamento/exportar-excel', [
+                ProtocoloTireoideController::class,
+                'exportarAcompanhamentoExcel',
+            ])->middleware('protocolos.permissao:tireoide,relatorios')
+            ->name('acompanhamento.excel');
+
+            Route::get('/{acompanhamento}/acompanhar', [
+                ProtocoloTireoideController::class,
+                'acompanhar',
+            ])->middleware('protocolos.permissao:tireoide,acompanhamento')
+            ->name('acompanhar');
+            Route::post(
+    '/{acompanhamento}/evolucao',
+    [ProtocoloTireoideController::class, 'registrarEvolucao']
+)->middleware('protocolos.permissao:tireoide,acompanhamento')
+->name('evolucao');
+Route::put('/{acompanhamento}/salvar', [ProtocoloTireoideController::class, 'salvarAcompanhamento'])
+    ->middleware('protocolos.permissao:tireoide,acompanhamento')
+    ->name('acompanhar.salvar');
+
+            Route::put('/{acompanhamento}/status', [
+                ProtocoloTireoideController::class,
+                'atualizarStatus',
+            ])->middleware('protocolos.permissao:tireoide,acompanhamento')
+            ->name('status');
+
+            // REGULAÇÃO
+            Route::get('/regulacao', [
+                ProtocoloTireoideRegulacaoController::class,
+                'index',
+            ])->middleware('protocolos.permissao:tireoide,regulacao')
+            ->name('regulacao.index');
+
+            Route::get('/regulacao/{acompanhamento}', [
+                ProtocoloTireoideRegulacaoController::class,
+                'editar',
+            ])->middleware('protocolos.permissao:tireoide,regulacao')
+            ->name('regulacao.editar');
+
+            Route::post('/regulacao/{acompanhamento}/contato', [
+                ProtocoloTireoideRegulacaoController::class,
+                'registrarContato',
+            ])->middleware('protocolos.permissao:tireoide,regulacao')
+            ->name('regulacao.contato');
+
+            Route::post('/regulacao/{acompanhamento}/biopsia', [
+                ProtocoloTireoideRegulacaoController::class,
+                'agendarBiopsia',
+            ])->middleware('protocolos.permissao:tireoide,regulacao')
+            ->name('regulacao.biopsia');
+
+            Route::put('/regulacao/{acompanhamento}/biopsia/{biopsia}/retirada-guia', [
+                ProtocoloTireoideRegulacaoController::class,
+                'atualizarRetiradaGuia',
+            ])->middleware('protocolos.permissao:tireoide,regulacao')
+            ->name('regulacao.retirada-guia');
+
+            
+        });
+
+
+        // =====================================================
+        // PROTOCOLO DE MAMA
+        // =====================================================
+
+        Route::prefix('protocolos/mama')
+            ->name('protocolos.mama.')
+            ->middleware('protocolos.acesso')
+            ->group(function () {
+
+                // =====================================================
+                // REGULAÇÃO
+                // =====================================================
+
+                Route::get('/buscar-paciente', [
+                    ProtocoloMamaPacienteController::class,
+                    'buscar',
+                ])
+                    ->middleware('protocolos.permissao:mama,regulacao')
+                    ->name('buscar-paciente');
+
+                Route::get('/regulacao', [
+                    ProtocoloMamaRegulacaoController::class,
+                    'index',
+                ])
+                    ->middleware('protocolos.permissao:mama,regulacao')
+                    ->name('regulacao.index');
+
+                Route::post('/regulacao', [
+                    ProtocoloMamaRegulacaoController::class,
+                    'store',
+                ])
+                    ->middleware('protocolos.permissao:mama,regulacao')
+                    ->name('regulacao.store');
+
+                // =====================================================
+                // ACOMPANHAMENTO
+                // =====================================================
+
+                Route::get('/acompanhamento', [
+                    ProtocoloMamaController::class,
+                    'index',
+                ])
+                    ->middleware('protocolos.permissao:mama,acompanhamento')
+                    ->name('acompanhamento.index');
+
+                Route::get('/acompanhamento/exportar-excel', [
+                    ProtocoloMamaController::class,
+                    'exportarExcel',
+                ])
+                    ->middleware('protocolos.permissao:mama,acompanhamento')
+                    ->name('acompanhamento.exportar.excel');
+
+                // =====================================================
+                // RELATÓRIO DE TEMPO MÉDIO
+                // =====================================================
+
+                Route::get('/relatorio-tempo-medio', [
+                    ProtocoloMamaTempoMedioController::class,
+                    'index',
+                ])
+                    ->middleware('protocolos.permissao:mama,relatorios')
+                    ->name('relatorio.tempo.medio');
+
+                // =====================================================
+                // RELATÓRIO DE ALTA
+                // =====================================================
+
+                Route::get('/relatorio-alta', [
+                    ProtocoloMamaRelatorioController::class,
+                    'index',
+                ])
+                    ->middleware('protocolos.permissao:mama,relatorios')
+                    ->name('relatorio.alta');
+
+                Route::get('/relatorio-alta/exportar-excel', [
+                    ProtocoloMamaRelatorioController::class,
+                    'exportarAltasExcel',
+                ])
+                    ->middleware('protocolos.permissao:mama,relatorios')
+                    ->name('relatorio.alta.excel');
+
+                // =====================================================
+                // RELATÓRIO DO SERVIÇO SOCIAL
+                // =====================================================
+
+                Route::get('/relatorio-assistente-social', [
+                    ProtocoloMamaRelatorioAssistenteSocialController::class,
+                    'index',
+                ])
+                    ->middleware('protocolos.permissao:mama,relatorios')
+                    ->name('relatorio.assistente-social');
+
+                // =====================================================
+                // RELATÓRIO DE INATIVOS
+                // =====================================================
+
+                Route::get('/relatorio-inativos', [
+                    ProtocoloMamaInativosController::class,
+                    'index',
+                ])
+                    ->middleware('protocolos.permissao:mama,relatorios')
+                    ->name('relatorio.inativos');
+
+                Route::get('/relatorio-inativos/exportar-excel', [
+                    ProtocoloMamaInativosController::class,
+                    'exportarExcel',
+                ])
+                    ->middleware('protocolos.permissao:mama,relatorios')
+                    ->name('relatorio.inativos.excel');
+
+                Route::get('/acompanhamento/{acompanhamento}/acompanhar', [
+                    ProtocoloMamaController::class,
+                    'acompanhar',
+                ])
+                    ->middleware('protocolos.permissao:mama,acompanhamento')
+                    ->name('acompanhamento.acompanhar');
+
+                Route::put('/acompanhamento/{acompanhamento}/salvar', [
+                    ProtocoloMamaController::class,
+                    'salvarAcompanhamento',
+                ])
+                    ->middleware('protocolos.permissao:mama,acompanhamento')
+                    ->name('acompanhamento.salvar');
+
+                Route::put('/acompanhamento/{acompanhamento}/alta', [
+                    ProtocoloMamaController::class,
+                    'darAlta',
+                ])
+                    ->middleware('protocolos.permissao:mama,acompanhamento')
+                    ->name('acompanhamento.alta');
+
+                Route::put('/acompanhamento/{acompanhamento}/inativar', [
+                    ProtocoloMamaController::class,
+                    'inativar',
+                ])
+                    ->middleware('protocolos.permissao:mama,acompanhamento')
+                    ->name('acompanhamento.inativar');
+
+                // =====================================================
+                // ASSISTENTE SOCIAL
+                // =====================================================
+
+                Route::get('/assistente-social', [
+                    ProtocoloMamaAssistenteSocialController::class,
+                    'index',
+                ])
+                    ->middleware('protocolos.permissao:mama,assistente-social')
+                    ->name('assistente-social.index');
+
+                Route::get('/assistente-social/{assistenteSocial}/atender', [
+                    ProtocoloMamaAssistenteSocialController::class,
+                    'atender',
+                ])
+                    ->middleware('protocolos.permissao:mama,assistente-social')
+                    ->name('assistente-social.atender');
+
+                Route::put('/assistente-social/{assistenteSocial}/salvar', [
+                    ProtocoloMamaAssistenteSocialController::class,
+                    'salvar',
+                ])
+                    ->middleware('protocolos.permissao:mama,assistente-social')
+                    ->name('assistente-social.salvar');
+            });
+
+        /*
+|--------------------------------------------------------------------------
+| PERMISSÕES DOS PROTOCOLOS
+|--------------------------------------------------------------------------
+*/
+
+Route::get(
+    '/protocolos-usuarios',
+    [ProtocolosUsuarioController::class, 'index']
+)->name('protocolos-usuarios.index');
+
+Route::get(
+    '/protocolos-usuarios/create',
+    [ProtocolosUsuarioController::class, 'create']
+)->name('protocolos-usuarios.create');
+
+Route::post(
+    '/protocolos-usuarios',
+    [ProtocolosUsuarioController::class, 'store']
+)->name('protocolos-usuarios.store');
+
+Route::post(
+    '/protocolos-usuarios/status/{id}',
+    [ProtocolosUsuarioController::class, 'status']
+)->name('protocolos-usuarios.status');
+
+Route::get(
+    '/protocolos-usuarios/{id}/edit',
+    [ProtocolosUsuarioController::class, 'edit']
+)->name('protocolos-usuarios.edit');
+
+Route::put(
+    '/protocolos-usuarios/{id}',
+    [ProtocolosUsuarioController::class, 'update']
+)->name('protocolos-usuarios.update');
 
     // PRÓTESES
     Route::resource('proteseacompanhamento', ProtesesAcompanhamentoController::class);
@@ -407,6 +871,68 @@ Route::get(
     [BancoDenteController::class, 'paciente']
 )->name('banco-dentes.paciente');
 
+
+// =====================================================
+// BANCO DE DENTES - PERMISSÕES DO RELATÓRIO
+// =====================================================
+
+Route::prefix('banco-dentes/permissao')
+    ->name('banco-dentes.permissao.')
+    ->middleware('can:gerenciar-usuarios')
+    ->group(function () {
+
+        Route::get('/', [
+            BancoDentePermissaoController::class,
+            'index',
+        ])->name('index');
+
+        Route::get('/create', [
+            BancoDentePermissaoController::class,
+            'create',
+        ])->name('create');
+
+        Route::post('/', [
+            BancoDentePermissaoController::class,
+            'store',
+        ])->name('store');
+
+        Route::post('/{permissao}/ativar', [
+            BancoDentePermissaoController::class,
+            'ativar',
+        ])->name('ativar');
+
+        Route::post('/{permissao}/desativar', [
+            BancoDentePermissaoController::class,
+            'desativar',
+        ])->name('desativar');
+
+        Route::delete('/{permissao}', [
+            BancoDentePermissaoController::class,
+            'destroy',
+        ])->name('destroy');
+    });
+
+
+Route::get(
+    'banco-dentes/relatorio/exportar-excel',
+    [BancoDenteController::class, 'exportarRelatorioExcel']
+)->name('banco-dentes.relatorios.excel');
+
+Route::get(
+    'banco-dentes/relatorio/exportar-excel-por-dente',
+    [BancoDenteController::class, 'exportarRelatorioExcelPorDente']
+)->name('banco-dentes.relatorios.excel.dentes');
+
+Route::get(
+    'banco-dentes/relatorio',
+    [BancoDenteController::class, 'relatorio']
+)->name('banco-dentes.relatorios.index');
+
+Route::get(
+    'banco-dentes/exportar-excel',
+    [BancoDenteController::class, 'exportarExcelLista']
+)->name('banco-dentes.exportar.excel');
+
 Route::resource(
     'banco-dentes',
     BancoDenteController::class
@@ -420,7 +946,8 @@ Route::resource(
     Route::get(
     '/protocolos',
     [ProtocolosPainelController::class, 'index']
-)->name('protocolos_painel.index');
+)->middleware('protocolos.acesso')
+  ->name('protocolos_painel.index');
 
     // =====================================================
     // RESERVA DE SALAS
@@ -668,6 +1195,11 @@ Route::prefix('reserva-salas/admin')
             'index',
         ])->name('master');
 
+        Route::get('/relatorios/master/excel', [
+            AtividadeExternaMasterController::class,
+            'exportarExcel',
+        ])->name('master.excel');
+
 
         /*
          * =====================================================
@@ -724,6 +1256,19 @@ Route::prefix('reserva-salas/admin')
                 AtividadeExternaController::class,
                 'edit',
             ])->name('edit');
+
+            /*
+             * Configurações dos prazos de Atividades Externas
+             */
+            Route::get('/configuracoes', [
+                AtividadeExternaConfiguracaoController::class,
+                'index',
+            ])->name('configuracoes.index');
+
+            Route::put('/configuracoes', [
+                AtividadeExternaConfiguracaoController::class,
+                'update',
+            ])->name('configuracoes.update');
 
             Route::get('/{id}', [
                 AtividadeExternaController::class,
@@ -1175,6 +1720,96 @@ Route::middleware(['auth'])->group(function () {
         '/transportes/permissao/status/{id}',
         [TransportesUsuarioController::class, 'status']
     )->name('transportes.permissao.status');
+
+});
+
+
+// =====================================================
+// NÚCLEO DE VOTAÇÃO
+// =====================================================
+
+Route::middleware(['auth'])->group(function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | PERMISSÕES DO NÚCLEO
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/votacao-nucleo-usuarios',
+        [
+            VotacaoNucleoUsuarioController::class,
+            'index',
+        ]
+    )
+        ->name('votacao-nucleo-usuarios.index');
+
+
+    Route::get(
+        '/votacao-nucleo-usuarios/create',
+        [
+            VotacaoNucleoUsuarioController::class,
+            'create',
+        ]
+    )
+        ->name('votacao-nucleo-usuarios.create');
+
+
+    Route::post(
+        '/votacao-nucleo-usuarios',
+        [
+            VotacaoNucleoUsuarioController::class,
+            'store',
+        ]
+    )
+        ->name('votacao-nucleo-usuarios.store');
+
+
+    Route::post(
+        '/votacao-nucleo-usuarios/status/{id}',
+        [
+            VotacaoNucleoUsuarioController::class,
+            'status',
+        ]
+    )
+        ->name('votacao-nucleo-usuarios.status');
+
+    /*
+    |--------------------------------------------------------------------------
+    | RELATÓRIO - NÚCLEO DE VOTAÇÃO
+    |--------------------------------------------------------------------------
+    |
+    | As rotas do relatório utilizam o middleware próprio do Núcleo.
+    | As rotas de administração das permissões acima permanecem
+    | somente com autenticação.
+    |
+    */
+
+    Route::prefix('votacao-nucleo')
+        ->name('votacao.nucleo.')
+        ->middleware('votacao.nucleo')
+        ->group(function () {
+
+            Route::get(
+                '/relatorio',
+                [
+                    VotacaoNucleoRelatorioController::class,
+                    'participacao',
+                ]
+            )
+                ->name('relatorio');
+
+            Route::get(
+                '/eventos/{idunidade}',
+                [
+                    VotacaoNucleoRelatorioController::class,
+                    'eventosPorUnidade',
+                ]
+            )
+                ->name('eventos');
+
+        });
 
 });
 
@@ -2240,3 +2875,557 @@ Route::middleware('auth')->group(function () {
     Route::post('/senha-obrigatoria', [UserController::class, 'updateSenhaObrigatoria'])
         ->name('senha.obrigatoria.update');
 });
+
+
+/*
+|--------------------------------------------------------------------------
+| CADASTRO, CRIAÇÃO E ENVIO DE MALOTE
+|--------------------------------------------------------------------------
+| Mantém somente cadastro, criação e envio. As rotas do módulo Protocolos
+| permanecem separadas e preservadas.
+*/
+Route::middleware(['auth'])->group(function () {
+
+    // CENTRAL DO MALOTE
+    // A Central pode ser visualizada por qualquer usuário autenticado.
+    Route::get('/malote-central', function () {
+        $acesso = \App\Models\Malote\MaloteUsuarioAcesso::query()
+            ->where('usuario_id', auth()->id())
+            ->first();
+
+        return view('malote.central', [
+            'temAcessoOperacional' => (bool) ($acesso?->ativo ?? false),
+            // Os dois controles são gravados pelo MaloteAcessoController
+            // na tabela malote_usuarios_acessos.
+            'temAcessoAdministrativo' => (bool) ($acesso?->acesso_geral ?? false),
+            'temAcessoTransporteFisico' => (bool) ($acesso?->acesso_transporte_fisico ?? false),
+        ]);
+    })->name('malote.central.index');
+
+    Route::middleware(\App\Http\Middleware\MaloteModuloAcessoMiddleware::class . ':protocolos')->group(function () {
+    // Cadastro independente de protocolos destinados a Malote.
+    // O protocolo fica aguardando inclusão em malote, sem envio automático à CTA.
+    Route::prefix('malotes/cadastro')
+        ->name('malotes.cadastro.')
+        ->controller(CadastroMaloteController::class)
+        ->group(function () {
+            Route::get('/', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+        });
+
+    // CADASTRO DE SETORES E USUÁRIOS RESPONSÁVEIS DA CTA
+    Route::prefix('malote/setores')
+        ->name('malote-setores.')
+        ->middleware(\App\Http\Middleware\MaloteModuloAcessoMiddleware::class . ':administrativo')
+        ->controller(CtaSetorRecebimentoController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/novo', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{id}/editar', 'edit')->whereNumber('id')->name('edit');
+            Route::put('/{id}', 'update')->whereNumber('id')->name('update');
+            Route::patch('/{id}', 'toggle')->whereNumber('id')->name('toggle');
+
+            // PESQUISA DE PROFISSIONAIS PARA CONCESSÃO DE ACESSO GERAL CTA
+            Route::get('/usuarios/buscar', 'buscarUsuariosAcessoGeral')
+                ->name('usuarios.buscar');
+
+            // CONCESSÃO E REVOGAÇÃO DE ACESSO GERAL CTA
+            Route::post('/acesso-geral', 'concederAcessoGeral')
+                ->name('acesso-geral.store');
+
+            Route::delete('/acesso-geral/{id}', 'revogarAcessoGeral')
+                ->whereNumber('id')
+                ->name('acesso-geral.destroy');
+        });
+
+    // CADASTRO UNIFICADO DE CATEGORIAS E TIPOS DE ITENS DO MALOTE/PROTOCOLO
+    // Mantém as duas tabelas existentes e exige o mesmo acesso administrativo CTA.
+    Route::prefix('malote/categorias-tipos-itens')
+        ->name('malote-itens-cadastro.')
+        ->middleware(\App\Http\Middleware\MaloteModuloAcessoMiddleware::class . ':administrativo')
+        ->controller(\App\Http\Controllers\Malote\CategoriasTiposItensController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+
+            Route::post('/categorias', 'storeCategoria')->name('categorias.store');
+            Route::put('/categorias/{id}', 'updateCategoria')->whereNumber('id')->name('categorias.update');
+            Route::patch('/categorias/{id}/status', 'toggleCategoria')->whereNumber('id')->name('categorias.toggle');
+
+            Route::post('/tipos', 'storeTipo')->name('tipos.store');
+            Route::put('/tipos/{id}', 'updateTipo')->whereNumber('id')->name('tipos.update');
+            Route::patch('/tipos/{id}/status', 'toggleTipo')->whereNumber('id')->name('tipos.toggle');
+        });
+
+    // CONFIGURAÇÃO GLOBAL DO BLOQUEIO POR NÃO CONFORMIDADE - EXCLUSIVO CTA/NÚCLEO
+    Route::prefix('malote/setores/bloqueio-nao-conformidades')
+        ->name('malote-setores.bloqueio-nao-conformidades.')
+        ->middleware(\App\Http\Middleware\MaloteModuloAcessoMiddleware::class . ':administrativo')
+        ->controller(ConfiguracaoBloqueioNaoConformidadeController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::put('/', 'update')->name('update');
+        });
+
+    // Tela principal: utiliza o controller que prepara os dados esperados
+    // pela view protocolos.index (resumo, filtros, abas e protocolos).
+    // Rota principal usada pelo controller e pelas telas do fluxo de Protocolos.
+    Route::get('/malote-protocolos', [ProtocoloEnvioController::class, 'index'])
+        ->name('malote-protocolos.index');
+
+    // Gestão de Malotes utiliza controller próprio e a mesma view visual compartilhada.
+    // O fluxo de Protocolos permanece isolado em /malote-protocolos.
+    Route::get('/malote', [ProtocoloEnvioController::class, 'index'])
+        ->name('malote.index');
+
+    Route::prefix('malotes-envio')->name('malotes-envio.')->group(function () {
+        Route::get('/', [MaloteEnvioController::class, 'index'])->name('index');
+        Route::get('/criar', [CriarMaloteController::class, 'create'])->name('create');
+        Route::post('/', [CriarMaloteController::class, 'store'])->name('store');
+        Route::delete('/{id}/excluir', [CriarMaloteController::class, 'excluir'])->whereNumber('id')->name('excluir');
+    });
+
+    // RECEBIMENTO E NOTIFICAÇÃO POR E-MAIL - EXCLUSIVO CTA
+    Route::prefix('malote/cta/recebimentos-email')->name('malote.cta.recebimentos-email.')->controller(CtaRecebimentoEmailController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/{id}/receber', 'receber')->whereNumber('id')->name('receber');
+    });
+
+    // FILA DE DESTINOS - CTA (ACESSO ADMINISTRATIVO)
+    Route::middleware(
+        \App\Http\Middleware\MaloteModuloAcessoMiddleware::class . ':administrativo'
+    )->group(function () {
+        Route::get('/malote/fila-destinos', [FilaDestinosController::class, 'index'])
+            ->name('malote.fila-destinos.index');
+
+        Route::post('/malote/fila-destinos/enviar', [FilaDestinosController::class, 'enviar'])
+            ->name('malote.fila-destinos.enviar');
+
+        Route::get('/malote/fila-destinos/sede', [FinalizacaoSedeController::class, 'index'])
+            ->name('malote.fila-destinos.sede.index');
+
+        Route::get('/malote/fila-destinos/sede/{id}/imprimir', [FinalizacaoSedeController::class, 'imprimir'])
+            ->whereNumber('id')
+            ->name('malote.fila-destinos.sede.imprimir');
+
+        Route::post('/malote/fila-destinos/sede/finalizar', [FinalizacaoSedeController::class, 'finalizar'])
+            ->name('malote.fila-destinos.sede.finalizar');
+    });
+
+    Route::get('/malote-protocolos/novo', [ProtocoloEnvioController::class, 'create'])
+        ->name('malote-protocolos.create');
+
+    Route::post('/malote-protocolos', [ProtocoloEnvioController::class, 'store'])
+        ->name('malote-protocolos.store');
+
+    // Não conformidades pertencentes exclusivamente ao fluxo de Protocolos.
+    Route::get('/malote-protocolos/nao-conformidades/cta', [ProtocoloNaoConformidadeController::class, 'naoConformidades'])
+        ->name('malote-protocolos.nao-conformidades.cta.index');
+
+    Route::get('/malote-protocolos/{id}/nao-conformidade-cta', [ProtocoloNaoConformidadeController::class, 'visualizarNaoConformidadeCta'])
+        ->whereNumber('id')
+        ->name('malote-protocolos.nao-conformidades.cta.visualizar');
+
+    Route::post('/malote-protocolos/nao-conformidades/{naoConformidadeId}/validar-cta', [ProtocoloNaoConformidadeController::class, 'validarRespostaCta'])
+        ->whereNumber('naoConformidadeId')
+        ->name('malote-protocolos.nao-conformidades.cta.validar');
+
+    Route::post('/malote-protocolos/{id}/nao-conformidades/{naoConformidadeId}/responder', [ProtocoloNaoConformidadeController::class, 'responderNaoConformidade'])
+        ->whereNumber(['id', 'naoConformidadeId'])
+        ->name('malote-protocolos.nao-conformidades.responder');
+
+    Route::post('/malote-protocolos/{id}/nao-conformidades/{naoConformidadeId}/validar-exclusao-cta', [ProtocoloNaoConformidadeController::class, 'validarExclusaoCta'])
+        ->whereNumber(['id', 'naoConformidadeId'])
+        ->name('malote-protocolos.nao-conformidades.validar-exclusao-cta');
+
+    Route::post('/malote-protocolos/{id}/nao-conformidades/{naoConformidadeId}/validar-destino', [ProtocoloNaoConformidadeController::class, 'validarRespostaDestino'])
+        ->whereNumber(['id', 'naoConformidadeId'])
+        ->name('malote-protocolos.nao-conformidades.validar-destino');
+
+    // Visualização exclusiva dos protocolos de Malote em encaminhamento pela CTA.
+    Route::get('/malote-protocolos/{id}/encaminhamento', [ProtocoloEnvioController::class, 'visualizarEncaminhamento'])
+        ->whereNumber('id')
+        ->name('malote-protocolos.encaminhamentos.visualizar');
+
+    Route::post('/malote-protocolos/{id}/encaminhamento/conferir', [ProtocoloEnvioController::class, 'conferirEncaminhamentoCta'])
+        ->whereNumber('id')
+        ->name('malote-protocolos.encaminhamentos.conferir');
+
+    Route::post('/malote-protocolos/{id}/encaminhamento/aceitar', [ProtocoloEnvioController::class, 'aceitarEncaminhamentoCta'])
+        ->whereNumber('id')
+        ->name('malote-protocolos.encaminhamentos.aceitar'); 
+
+    // Visualização e conferência dos protocolos comuns.
+    // Consulta independente da trajetória completa do protocolo.
+    Route::get('/malote-protocolos/localizar', [LocalizarProtocoloController::class, 'index'])
+        ->name('malote-protocolos.localizar');
+
+    Route::get('/malote-protocolos/{id}', [ProtocoloEnvioController::class, 'visualizar'])
+        ->whereNumber('id')
+        ->name('malote-protocolos.visualizar');
+
+    // Confirmação do recebimento após a conferência.
+    Route::post('/malote-protocolos/{id}/receber', [ProtocoloEnvioController::class, 'receber'])
+        ->whereNumber('id')
+        ->name('malote-protocolos.receber');
+
+
+    // RETIRADA FÍSICA DE PROTOCOLOS - EXCLUSIVO CTA
+    // Registro independente do recebimento e da conferência eletrônica.
+    Route::prefix('malote/cta/retirada-protocolo')
+        ->name('malote.cta.retirada-protocolo.')
+        ->controller(CtaRetiradaProtocoloController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/buscar', 'buscar')->name('buscar');
+            Route::post('/registrar', 'registrar')->name('registrar');
+        });
+
+    });
+
+
+    // Administração independente dos acessos administrativos do Malote.
+    Route::prefix('malote/controle-acesso')
+        ->name('malote-controle-acesso.')
+        ->middleware(\App\Http\Middleware\MaloteModuloAcessoMiddleware::class . ':administrativo')
+        ->controller(\App\Http\Controllers\Malote\MaloteControleAcessoController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::patch('/{id}/administrativo', 'toggleAdministrativo')
+                ->whereNumber('id')
+                ->name('toggle-administrativo');
+            Route::patch('/{id}/transporte-fisico', 'toggleTransporteFisico')
+                ->whereNumber('id')
+                ->name('toggle-transporte-fisico');
+        });
+
+    // Administração dos acessos ao Malote e ao Transporte Físico.
+    Route::prefix('malote-acessos')
+        ->name('malote-acessos.')
+        ->middleware('role:super-admin')
+        ->controller(\App\Http\Controllers\Malote\MaloteAcessoController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/novo', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::patch('/{id}', 'toggle')->whereNumber('id')->name('toggle');
+            Route::patch('/{id}/acesso-geral', 'toggleAcessoGeral')->whereNumber('id')->name('acesso-geral');
+            Route::patch('/{id}/transporte-fisico', 'toggleAcessoTransporteFisico')->whereNumber('id')->name('transporte-fisico');
+        });
+
+
+});
+
+/*
+|--------------------------------------------------------------------------
+| TRANSPORTE FÍSICO DE PROTOCOLOS - MÓDULO INDEPENDENTE
+|--------------------------------------------------------------------------
+| Rotas independentes do fluxo eletrônico de Protocolos e Malotes.
+| Inseridas fora dos grupos existentes.
+*/
+Route::middleware(['auth', \App\Http\Middleware\MaloteModuloAcessoMiddleware::class . ':transporte'])
+    ->prefix('malote/transporte-fisico')
+    ->name('malote.transporte-fisico.')
+    ->controller(\App\Http\Controllers\Malote\TransporteFisicoController::class)
+    ->group(function () {
+        // Área do motorista
+        Route::get('/motorista', 'motoristaIndex')->name('motorista');
+        Route::post('/motorista/buscar', 'buscarMotorista')->name('motorista.buscar');
+        Route::post('/motorista/retirar', 'retirar')->name('motorista.retirar');
+        Route::post('/motorista/{id}/devolver', 'devolver')
+            ->whereNumber('id')
+            ->name('motorista.devolver');
+
+        // Confirmação física pela unidade de destino
+        Route::get('/recebimento', 'recebimentoIndex')->name('recebimento');
+        Route::post('/recebimento/buscar', 'buscarRecebimento')->name('recebimento.buscar');
+        Route::post('/recebimento/confirmar', 'confirmarRecebimento')
+            ->name('recebimento.confirmar');
+
+        // Consulta de movimentações
+        Route::get('/consulta', 'consulta')->name('consulta');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| SIS20 - MÓDULO ESCALA (12x36, 40 HORAS E PLANTÃO DOS ANALISTAS)
+|--------------------------------------------------------------------------
+| Rotas adicionadas sem substituir ou reorganizar os grupos existentes.
+| Mantidas protegidas por auth, como os demais módulos internos do SIS20.
+*/
+Route::middleware(['auth'])->group(function () {
+
+    // ESCALA 12x36
+    Route::prefix('ti/escala-12x36')
+        ->name('escala12x36.')
+        ->group(function () {
+            Route::get('/', [EscalaEquipeController::class, 'index'])->name('index');
+            Route::get('/meu-calendario/{vinculo?}', [MeuCalendarioController::class, 'index'])->name('meu-calendario');
+
+            Route::post('/folgas', [FolgaController::class, 'store'])->name('folgas.store');
+            Route::delete('/folgas', [FolgaController::class, 'destroy'])->name('folgas.destroy');
+
+            Route::post('/eventos', [EventoController::class, 'store'])->name('eventos.store');
+            Route::put('/eventos/{evento}', [EventoController::class, 'update'])->whereNumber('evento')->name('eventos.update');
+            Route::delete('/eventos/{evento}', [EventoController::class, 'destroy'])->whereNumber('evento')->name('eventos.destroy');
+
+            Route::get('/configuracoes', [ConfiguracaoEscalaController::class, 'index'])->name('configuracoes.index');
+            Route::post('/configuracoes/turnos/{turno}', [ConfiguracaoEscalaController::class, 'salvarTurno'])->name('configuracoes.turno.salvar');
+            Route::post('/configuracoes/colaboradores', [ConfiguracaoEscalaController::class, 'salvarColaborador'])->name('configuracoes.colaborador.salvar');
+            Route::post('/configuracoes/colaboradores/{vinculo}/desativar', [ConfiguracaoEscalaController::class, 'desativarColaborador'])->name('configuracoes.colaborador.desativar');
+        });
+
+    // ESCALA 40 HORAS
+    Route::prefix('ti/escala-40h')
+        ->name('escala40h.')
+        ->group(function () {
+            Route::get('/', [Escala40hController::class, 'index'])->name('index');
+            Route::get('/configuracoes', [Configuracao40hController::class, 'index'])->name('configuracoes');
+
+            Route::post('/colaboradores', [Configuracao40hController::class, 'store'])->name('colaboradores.store');
+            Route::put('/colaboradores/{vinculo}', [Configuracao40hController::class, 'update'])->name('colaboradores.update');
+            Route::delete('/colaboradores/{vinculo}', [Configuracao40hController::class, 'destroy'])->name('colaboradores.destroy');
+
+            Route::post('/eventos', [Evento40hController::class, 'store'])->name('eventos.store');
+            Route::put('/eventos/{evento}', [Evento40hController::class, 'update'])->whereNumber('evento')->name('eventos.update');
+            Route::delete('/eventos/{evento}', [Evento40hController::class, 'destroy'])->name('eventos.destroy');
+
+            Route::post('/feriados', [Feriado40hController::class, 'store'])->name('feriados.store');
+            Route::delete('/feriados/{feriado}', [Feriado40hController::class, 'destroy'])->name('feriados.destroy');
+        });
+
+    // PLANTÃO DOS ANALISTAS
+    Route::get('/ti/plantao-analistas', [PlantaoAnalistasController::class, 'index'])
+        ->name('plantao-analistas.index');
+});
+
+/*
+|--------------------------------------------------------------------------
+| SIS20 - Administração de Acesso às Escalas
+|--------------------------------------------------------------------------
+| Restrito ao super-admin do SIS20. Não altera as rotas de outros módulos.
+*/
+Route::middleware(['auth', 'role:super-admin'])
+    ->prefix('acesso/escalas')
+    ->name('acesso.escalas.')
+    ->controller(\App\Http\Controllers\Escala\EscalaAcessoController::class)
+    ->group(function () {
+        Route::get('/', 'escalasIndex')->name('index');
+        Route::put('/{usuario}', 'escalasUpdate')->whereNumber('usuario')->name('update');
+        Route::post('/lote', 'escalasLote')->name('lote');
+    });
+
+/* Compatibilidade com o endereço antigo que já foi utilizado no card. */
+Route::get('/ti/escala-permissoes', function () {
+    return redirect()->route('acesso.escalas.index');
+})->middleware(['auth', 'role:super-admin'])->name('ti.escala-permissoes');
+
+/*
+|--------------------------------------------------------------------------
+| SIS20 - MÓDULO DESLOCAMENTO
+|--------------------------------------------------------------------------
+| Cada profissional gerencia somente os próprios registros.
+*/
+Route::middleware(['auth', 'can:deslocamentos'])
+    ->prefix('deslocamentos')
+    ->name('deslocamentos.')
+    ->controller(DeslocamentoController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/relatorios', 'relatorio')->name('relatorios');
+        Route::get('/relatorios/exportar', 'exportarRelatorio')->name('relatorios.exportar');
+
+        // Busca de unidades para o autocomplete (deve ficar antes das rotas com ID).
+        Route::get('/buscar-unidades', 'buscarUnidades')->name('buscar-unidades');
+
+        Route::post('/', 'store')->name('store');
+        Route::get('/{id}/editar', 'edit')->whereNumber('id')->name('edit');
+        Route::put('/{id}', 'update')->whereNumber('id')->name('update');
+        Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
+    });
+
+// Administração do acesso ao módulo: somente super-admin.
+Route::middleware(['auth', 'role:super-admin'])
+    ->prefix('deslocamentos/acessos')
+    ->name('deslocamentos.acessos.')
+    ->controller(DeslocamentoAcessoController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::patch('/{usuario}', 'atualizar')->whereNumber('usuario')->name('atualizar');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| SIS20 - MÓDULO KANBAN INSTITUCIONAL
+|--------------------------------------------------------------------------
+| Rotas isoladas sob /kanban. Todas exigem autenticação.
+| As permissões específicas são verificadas pelos controllers e serviços.
+*/
+Route::middleware(['auth'])
+    ->prefix('kanban')
+    ->name('kanban.')
+    ->group(function () {
+
+        // Entrada principal do Kanban: página inicial com os cards do módulo.
+        Route::get('/', function () {
+            return view('kanban.index');
+        })->name('index');
+
+        // EQUIPES
+        Route::resource('equipes', EquipeController::class);
+
+        Route::post('/equipes/{equipe}/usuarios', [EquipeController::class, 'adicionarUsuario'])
+            ->whereNumber('equipe')
+            ->name('equipes.usuarios.adicionar');
+        Route::patch('/equipes/{equipe}/usuarios/{usuario}/status', [EquipeController::class, 'alterarStatusUsuario'])
+            ->whereNumber(['equipe', 'usuario'])
+            ->name('equipes.usuarios.status');
+        Route::delete('/equipes/{equipe}/usuarios/{usuario}', [EquipeController::class, 'removerUsuario'])
+            ->whereNumber(['equipe', 'usuario'])
+            ->name('equipes.usuarios.remover');
+
+        // QUADROS DESATIVADOS: rotas específicas antes do resource.
+        Route::get('quadros/desativados', [QuadroController::class, 'desativados'])
+            ->name('quadros.desativados');
+        Route::patch('quadros/{quadro}/reativar', [QuadroController::class, 'reativar'])
+            ->whereNumber('quadro')
+            ->name('quadros.reativar');
+
+        // QUADROS DESATIVADOS: rotas específicas antes do resource.
+        Route::get('quadros/desativados', [QuadroController::class, 'desativados'])
+            ->name('quadros.desativados');
+        Route::patch('quadros/{quadro}/reativar', [QuadroController::class, 'reativar'])
+            ->whereNumber('quadro')
+            ->name('quadros.reativar');
+
+        // QUADROS
+        Route::resource('quadros', QuadroController::class);
+
+        // ACESSOS INDIVIDUAIS DOS QUADROS
+        Route::get('quadros/{quadro}/acessos', [QuadroUsuarioAcessoController::class, 'index'])
+            ->whereNumber('quadro')
+            ->name('quadros.acessos.index');
+        Route::post('quadros/{quadro}/acessos', [QuadroUsuarioAcessoController::class, 'store'])
+            ->whereNumber('quadro')
+            ->name('quadros.acessos.store');
+        Route::put('quadros/{quadro}/acessos/{acesso}', [QuadroUsuarioAcessoController::class, 'update'])
+            ->whereNumber(['quadro', 'acesso'])
+            ->name('quadros.acessos.update');
+        Route::delete('quadros/{quadro}/acessos/{acesso}', [QuadroUsuarioAcessoController::class, 'destroy'])
+            ->whereNumber(['quadro', 'acesso'])
+            ->name('quadros.acessos.destroy');
+
+        // COLUNAS
+        Route::post('/quadros/{quadro}/colunas', [ColunaController::class, 'store'])
+            ->whereNumber('quadro')
+            ->name('colunas.store');
+        Route::patch('/colunas/{coluna}', [ColunaController::class, 'update'])
+            ->whereNumber('coluna')
+            ->name('colunas.update');
+        Route::delete('/colunas/{coluna}', [ColunaController::class, 'destroy'])
+            ->whereNumber('coluna')
+            ->name('colunas.destroy');
+        Route::post('/quadros/{quadro}/colunas/reordenar', [ColunaController::class, 'reordenar'])
+            ->whereNumber('quadro')
+            ->name('colunas.reordenar');
+
+        // CARTÕES
+        Route::post('/quadros/{quadro}/cartoes', [CartaoController::class, 'store'])
+            ->whereNumber('quadro')
+            ->name('cartoes.store');
+        Route::get('/cartoes/{cartao}', [CartaoController::class, 'show'])
+            ->whereNumber('cartao')
+            ->name('cartoes.show');
+        Route::post('/cartoes/{cartao}/clonar', [CartaoController::class, 'clonar'])
+            ->whereNumber('cartao')
+            ->name('cartoes.clonar');
+        Route::patch('/cartoes/{cartao}', [CartaoController::class, 'update'])
+            ->whereNumber('cartao')
+            ->name('cartoes.update');
+        Route::post('/cartoes/{cartao}/mover', [CartaoController::class, 'mover'])
+            ->whereNumber('cartao')
+            ->name('cartoes.mover');
+        Route::post('/colunas/{coluna}/cartoes/reordenar', [CartaoController::class, 'reordenar'])
+            ->whereNumber('coluna')
+            ->name('cartoes.reordenar');
+        Route::delete('/cartoes/{cartao}', [CartaoController::class, 'destroy'])
+            ->whereNumber('cartao')
+            ->name('cartoes.destroy');
+
+        // RESPONSÁVEIS DOS CARTÕES
+        Route::put('/cartoes/{cartao}/responsaveis', [ResponsavelCartaoController::class, 'sincronizar'])
+            ->whereNumber('cartao')
+            ->name('cartoes.responsaveis.sincronizar');
+        Route::post('/cartoes/{cartao}/responsaveis', [ResponsavelCartaoController::class, 'adicionar'])
+            ->whereNumber('cartao')
+            ->name('cartoes.responsaveis.adicionar');
+        Route::delete('/cartoes/{cartao}/responsaveis/{usuario}', [ResponsavelCartaoController::class, 'remover'])
+            ->whereNumber(['cartao', 'usuario'])
+            ->name('cartoes.responsaveis.remover');
+
+        // COMENTÁRIOS
+        Route::post('/cartoes/{cartao}/comentarios', [ComentarioController::class, 'store'])
+            ->whereNumber('cartao')
+            ->name('comentarios.store');
+        Route::patch('/comentarios/{comentario}', [ComentarioController::class, 'update'])
+            ->whereNumber('comentario')
+            ->name('comentarios.update');
+        Route::delete('/comentarios/{comentario}', [ComentarioController::class, 'destroy'])
+            ->whereNumber('comentario')
+            ->name('comentarios.destroy');
+
+        // CHECKLISTS E ITENS
+        Route::post('/cartoes/{cartao}/checklists', [ChecklistController::class, 'store'])
+            ->whereNumber('cartao')
+            ->name('checklists.store');
+        Route::delete('/checklists/{checklist}', [ChecklistController::class, 'destroy'])
+            ->whereNumber('checklist')
+            ->name('checklists.destroy');
+        Route::post('/checklists/{checklist}/itens', [ChecklistController::class, 'adicionarItem'])
+            ->whereNumber('checklist')
+            ->name('checklists.itens.store');
+        Route::patch('/checklist-itens/{item}', [ChecklistController::class, 'atualizarItem'])
+            ->whereNumber('item')
+            ->name('checklists.itens.update');
+        Route::delete('/checklist-itens/{item}', [ChecklistController::class, 'removerItem'])
+            ->whereNumber('item')
+            ->name('checklists.itens.destroy');
+        Route::post('/checklists/{checklist}/itens/reordenar', [ChecklistController::class, 'reordenarItens'])
+            ->whereNumber('checklist')
+            ->name('checklists.itens.reordenar');
+
+        // ANEXOS
+        Route::post('/cartoes/{cartao}/anexos', [AnexoController::class, 'store'])
+            ->whereNumber('cartao')
+            ->name('anexos.store');
+        Route::get('/anexos/{anexo}/download', [AnexoController::class, 'download'])
+            ->whereNumber('anexo')
+            ->name('anexos.download');
+        Route::delete('/anexos/{anexo}', [AnexoController::class, 'destroy'])
+            ->whereNumber('anexo')
+            ->name('anexos.destroy');
+
+        // HISTÓRICO
+        Route::get('/cartoes/{cartao}/historico', [HistoricoController::class, 'index'])
+            ->whereNumber('cartao')
+            ->name('cartoes.historico');
+
+        // ADMINISTRAÇÃO DE PERMISSÕES DO KANBAN
+        // Usa a mesma permissão administrativa da tela /acesso do SIS20.
+        // Não exige acesso operacional prévio ao módulo Kanban.
+        Route::prefix('permissoes')
+            ->name('permissoes.')
+            ->middleware('can:gerenciar-usuarios') 
+            ->group(function () {
+                Route::get('/', [PermissaoKanbanController::class, 'index'])->name('index');
+                Route::get('/{usuario}/editar', [PermissaoKanbanController::class, 'edit'])
+                    ->whereNumber('usuario')
+                    ->name('edit');
+                Route::put('/{usuario}', [PermissaoKanbanController::class, 'update'])
+                    ->whereNumber('usuario')
+                    ->name('update');
+            });
+    });
+
+  

@@ -22,3 +22,7 @@ yarn-error.log
 /.vscode
 /.zed
 .composer
+
+# Backups do PostgreSQL - não enviar ao GitHub
+*.dump
+*.backup

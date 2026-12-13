@@ -495,6 +495,120 @@
         font-size: .76rem;
     }
 }
+
+
+    /* =========================================================
+       PADRÃO NOVO SIS20 — TIPOGRAFIA V2
+       Somente apresentação. PHP, rotas, formulários, ações e JS
+       existentes permanecem intactos.
+       ========================================================= */
+
+    .content-header h1 {
+        font-size: 24px !important;
+    }
+
+    .content-header h1 i {
+        font-size: 18px !important;
+    }
+
+    .content-header small {
+        font-size: 12px !important;
+    }
+
+    .content-header .btn,
+    .content .btn {
+        font-size: 12px !important;
+    }
+
+    .solicitacao-resumo .resumo-card span {
+        font-size: 12px !important;
+    }
+
+    .solicitacao-resumo .resumo-card strong:not(.badge) {
+        font-size: 15px !important;
+    }
+
+    .solicitacao-resumo .resumo-card small {
+        font-size: 11px !important;
+    }
+
+    .solicitacao-resumo .resumo-card .badge {
+        font-size: 11px !important;
+    }
+
+    .content .card > .card-header .card-title {
+        font-size: 15px !important;
+    }
+
+    .content .card-body p {
+        font-size: 12.5px !important;
+    }
+
+    .content .card-body p strong {
+        font-size: 12px !important;
+    }
+
+    .content .badge {
+        font-size: 11px !important;
+    }
+
+    .content .table {
+        font-size: 12.5px !important;
+    }
+
+    .content .table thead th {
+        font-size: 11.5px !important;
+    }
+
+    .content .table td {
+        font-size: 12.5px !important;
+    }
+
+    .content .card-info .card-body strong {
+        font-size: 12px !important;
+    }
+
+    .content .card-info .card-body .mt-1 {
+        font-size: 12.5px !important;
+    }
+
+    .content .alert {
+        font-size: 12.5px !important;
+    }
+
+    .content .alert h5 {
+        font-size: 15px !important;
+    }
+
+    .modal .modal-title {
+        font-size: 15px !important;
+    }
+
+    .modal .modal-body,
+    .modal .modal-footer,
+    .modal label,
+    .modal .form-control,
+    .modal small {
+        font-size: 12px !important;
+    }
+
+    @media (max-width: 768px) {
+        .content-header h1 {
+            font-size: 20px !important;
+        }
+
+        .content-header small {
+            font-size: 12px !important;
+        }
+
+        .content .card-body p {
+            font-size: 12.5px !important;
+        }
+
+        .content .table {
+            font-size: 12.5px !important;
+        }
+    }
 </style>
 @stop
 

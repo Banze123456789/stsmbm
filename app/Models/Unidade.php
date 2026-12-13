@@ -10,9 +10,15 @@ class Unidade extends Model
        protected $table = 'unidades';
        protected $primaryKey = 'idunidade';
        public $incrementing = true;
-       protected $fillable = ['unidade', 'cnes', 'endereco','cep', 
-       'telefone', 'email','responsavel','idundiade','idservico',
-       'coordenadoria','supervisao','id_sts', 'os', 'centro_custo'
-       
+
+       protected $casts = [
+           'is_cta' => 'boolean',
+           'apagado' => 'boolean',
+       ];
+       protected $fillable = ['idunidade', 'unidade', 'cnes', 
+       'apagado','coordenadoria', 'supervisao', 'endereco', 
+       'cep',  'telefone', 'email','idservico','id_sts',
+        'os','responsavel',
+       'is_cta', 'centro_custo', 'cod_servico'
        ];
 }

@@ -4,16 +4,16 @@
 
 @section('content_header')
 
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+    <div class="transport-page-header d-flex flex-column flex-md-row justify-content-between align-items-md-center">
 
         <div>
 
-            <h1 class="m-0">
+            <h1 class="transport-page-title m-0">
                 <i class="fas fa-user-plus text-primary mr-2"></i>
                 Adicionar Acesso
             </h1>
 
-            <small class="text-muted">
+            <small class="transport-page-subtitle text-muted">
                 Autorize um usuário a acessar o Administrador de Transportes.
             </small>
 
@@ -23,7 +23,7 @@
 
             <a
                 href="{{ route('transportes.permissao.index') }}"
-                class="btn btn-secondary btn-sm"
+                class="btn btn-secondary btn-sm transport-header-btn"
             >
                 <i class="fas fa-arrow-left mr-1"></i>
                 Voltar
@@ -42,9 +42,9 @@
 
     <div class="col-12 col-md-10 col-lg-8">
 
-        <div class="card card-primary card-outline">
+        <div class="card card-primary card-outline transport-form-card">
 
-            <div class="card-header">
+            <div class="card-header transport-card-header">
 
                 <h3 class="card-title">
                     <i class="fas fa-user-shield mr-2"></i>
@@ -62,7 +62,7 @@
                 @csrf
 
 
-                <div class="card-body">
+                <div class="card-body transport-card-body">
 
                     @if($errors->any())
 
@@ -232,7 +232,7 @@
                 </div>
 
 
-                <div class="card-footer d-flex justify-content-between">
+                <div class="card-footer transport-card-footer d-flex justify-content-between">
 
                     <a
                         href="{{ route('transportes.permissao.index') }}"
@@ -337,6 +337,128 @@
 @section('css')
 
 <style>
+
+    .transport-page-header {
+        margin-bottom: 12px;
+    }
+
+    .transport-page-title {
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .transport-page-subtitle {
+        display: block;
+        margin-top: 3px;
+        font-size: 12px;
+    }
+
+    .transport-header-btn,
+    .transport-card-footer .btn {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .transport-form-card {
+        margin-bottom: 0;
+        border-radius: 7px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    }
+
+    .transport-card-header {
+        padding: 10px 14px;
+    }
+
+    .transport-card-header .card-title {
+        font-size: 15px;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .transport-card-body {
+        padding: 14px;
+    }
+
+    .transport-card-body label {
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .transport-card-body .form-control,
+    .transport-card-body .form-text,
+    .transport-card-body .invalid-feedback {
+        font-size: 12px;
+    }
+
+    .transport-card-body .form-text {
+        margin-top: 4px;
+    }
+
+    .transport-card-body .alert {
+        font-size: 12px;
+        padding: 8px 10px;
+        margin-bottom: 12px;
+    }
+
+    .transport-card-footer {
+        padding: 10px 14px;
+    }
+
+    .transport-card-footer .btn {
+        padding: 6px 11px;
+    }
+
+    .dados-usuario {
+        padding: 12px !important;
+        border-radius: 6px;
+    }
+
+    .info-item {
+        padding: 8px 10px !important;
+        margin-bottom: 8px !important;
+    }
+
+    .info-label {
+        font-size: 10.5px !important;
+        margin-bottom: 2px !important;
+    }
+
+    .info-value {
+        font-size: 12.5px !important;
+    }
+
+    .select2-container--default .select2-selection--single {
+        height: 36px !important;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 34px !important;
+        font-size: 12px;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 34px !important;
+    }
+
+    .select2-results__option,
+    .select2-search__field {
+        font-size: 12px !important;
+    }
+
+    @media (max-width: 767.98px) {
+        .transport-page-title {
+            font-size: 22px;
+        }
+
+        .transport-card-body,
+        .transport-card-header,
+        .transport-card-footer {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+    }
+
 
     .card {
         margin-bottom: 0;

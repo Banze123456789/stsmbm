@@ -33,6 +33,25 @@
 
 @section('content')
 
+@php
+    $filasDashboard = collect($filas ?? []);
+
+    $totalFilaDashboard = $filasDashboard->count();
+
+    $totalChamadosDashboard = $filasDashboard->filter(function ($fila) {
+        return !empty($fila->chamado_em);
+    })->count();
+
+    $totalAguardandoDashboard = $totalFilaDashboard - $totalChamadosDashboard;
+
+    $totalFilasDashboard = $filasDashboard->pluck('fila')
+        ->filter(function ($fila) {
+            return trim((string) $fila) !== '';
+        })
+        ->unique()
+        ->count();
+@endphp
+
 <div class="container-fluid fila-page">
 
 
@@ -108,6 +127,54 @@
     {{-- FILA --}}
 
     @if(!empty($setorId))
+
+        <div class="fila-dashboard">
+
+            <div class="fila-kpi kpi-total">
+                <div class="fila-kpi-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="fila-kpi-content">
+                    <span>Pacientes na fila</span>
+                    <strong id="kpi-total-fila">{{ $totalFilaDashboard }}</strong>
+                    <small>aguardando atendimento</small>
+                </div>
+            </div>
+
+            <div class="fila-kpi kpi-aguardando">
+                <div class="fila-kpi-icon">
+                    <i class="fas fa-hourglass-half"></i>
+                </div>
+                <div class="fila-kpi-content">
+                    <span>Aguardando</span>
+                    <strong id="kpi-aguardando">{{ $totalAguardandoDashboard }}</strong>
+                    <small>sem chamada registrada</small>
+                </div>
+            </div>
+
+            <div class="fila-kpi kpi-chamados">
+                <div class="fila-kpi-icon">
+                    <i class="fas fa-bullhorn"></i>
+                </div>
+                <div class="fila-kpi-content">
+                    <span>Chamados</span>
+                    <strong id="kpi-chamados">{{ $totalChamadosDashboard }}</strong>
+                    <small>com chamada registrada</small>
+                </div>
+            </div>
+
+            <div class="fila-kpi kpi-filas">
+                <div class="fila-kpi-icon">
+                    <i class="fas fa-layer-group"></i>
+                </div>
+                <div class="fila-kpi-content">
+                    <span>Filas</span>
+                    <strong id="kpi-filas">{{ $totalFilasDashboard }}</strong>
+                    <small>filas disponíveis no setor</small>
+                </div>
+            </div>
+
+        </div>
 
         <div class="fila-config-card fila-atendimento-card">
 
@@ -664,6 +731,341 @@
 
 }
 
+
+/* =========================================================
+   PADRÃO SIS20 — AJUSTE VISUAL
+   Título 24px | subtítulo 12px | card 15px | labels/campos 12px
+   tabela 12,5px | cabeçalho 11,5px | secundário 11px | botões 12px
+========================================================= */
+
+.content-header {
+    padding: 10px 18px 5px !important;
+}
+
+.fila-page {
+    padding: 2px 18px 22px;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* Cabeçalho */
+.fila-title {
+    gap: 12px;
+}
+
+.fila-title-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    font-size: 19px;
+}
+
+.fila-title h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -.2px;
+}
+
+.fila-title span {
+    margin-top: 3px;
+    font-size: 12px;
+}
+
+.fila-btn-voltar {
+    min-height: 38px;
+    padding: 0 13px;
+    gap: 7px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+/* Cards */
+.fila-config-card {
+    margin-bottom: 12px;
+    border-radius: 12px;
+    border: 1px solid #e5ebf1;
+    box-shadow: 0 4px 15px rgba(31, 88, 137, .06);
+}
+
+.fila-card-header {
+    min-height: 52px;
+    padding: 9px 15px;
+}
+
+.fila-card-title {
+    gap: 10px;
+}
+
+.fila-card-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.fila-card-title strong {
+    font-size: 15px;
+}
+
+.fila-card-title small {
+    margin-top: 2px;
+    font-size: 11px;
+}
+
+.fila-card-body {
+    padding: 12px 15px;
+}
+
+/* Campo */
+.fila-select-wrapper {
+    max-width: 520px;
+}
+
+.fila-select-wrapper label {
+    margin-bottom: 5px;
+    font-size: 12px;
+}
+
+.fila-select {
+    height: 38px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+/* Dashboard */
+.fila-dashboard {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 11px;
+    margin: 12px 0;
+}
+
+.fila-kpi {
+    min-height: 94px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #e5ebf1;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 4px 15px rgba(33, 37, 41, .05);
+    transition: transform .16s ease, box-shadow .16s ease;
+}
+
+.fila-kpi::after {
+    content: "";
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    right: -22px;
+    top: -22px;
+    border-radius: 50%;
+    background: rgba(0,0,0,.018);
+}
+
+.fila-kpi:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 7px 19px rgba(33,37,41,.075);
+}
+
+.fila-kpi-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+
+.kpi-total .fila-kpi-icon {
+    background: #edf5ff;
+    color: #007bff;
+}
+
+.kpi-aguardando .fila-kpi-icon {
+    background: #fff5df;
+    color: #d98d00;
+}
+
+.kpi-chamados .fila-kpi-icon {
+    background: #ffecef;
+    color: #dc3545;
+}
+
+.kpi-filas .fila-kpi-icon {
+    background: #f0ebff;
+    color: #6f42c1;
+}
+
+.fila-kpi-content {
+    min-width: 0;
+}
+
+.fila-kpi-content span {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #788696;
+}
+
+.fila-kpi-content strong {
+    display: block;
+    margin-top: 2px;
+    color: #273747;
+    font-size: 24px;
+    line-height: 1.1;
+}
+
+.fila-kpi-content small {
+    display: block;
+    margin-top: 3px;
+    color: #98a3ae;
+    font-size: 10px;
+}
+
+/* Lista */
+.fila-atendimento-card {
+    margin-top: 0;
+}
+
+.fila-total {
+    padding: 6px 10px;
+    font-size: 11px;
+}
+
+.fila-list-body {
+    padding: 8px 10px 10px;
+}
+
+.fila-item {
+    min-height: 66px;
+    margin-bottom: 6px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border-color: #e0e8ef;
+    box-shadow: 0 2px 9px rgba(25,62,104,.045);
+}
+
+.fila-item:hover {
+    background: #fbfdff;
+    border-color: #c9dbea;
+    transform: translateY(-1px);
+}
+
+.fila-paciente {
+    gap: 8px;
+}
+
+.fila-paciente-icon {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+    font-size: 11px;
+}
+
+.fila-paciente-nome {
+    font-size: 12.5px;
+}
+
+.fila-item-meta {
+    margin-top: 4px;
+    gap: 4px 14px;
+    font-size: 10.5px;
+}
+
+.fila-item-status {
+    min-width: 96px;
+}
+
+.fila-status {
+    padding: 5px 8px;
+    border-radius: 14px;
+    font-size: 10px;
+}
+
+/* Mobile */
+@media (max-width: 1100px) {
+    .fila-dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .fila-page {
+        padding: 2px 10px 18px;
+    }
+
+    .fila-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .fila-title h1 {
+        font-size: 21px;
+    }
+
+    .fila-btn-voltar {
+        width: 100%;
+    }
+
+    .fila-dashboard {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .fila-kpi {
+        min-height: 82px;
+        padding: 10px;
+    }
+
+    .fila-kpi-icon {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        border-radius: 9px;
+        font-size: 14px;
+    }
+
+    .fila-kpi-content strong {
+        font-size: 21px;
+    }
+
+    .fila-kpi-content span {
+        font-size: 10px;
+    }
+
+    .fila-kpi-content small {
+        font-size: 9px;
+    }
+
+    .fila-card-title small {
+        display: none;
+    }
+
+    .fila-item {
+        align-items: flex-start;
+        padding: 9px;
+    }
+
+    .fila-item-meta {
+        gap: 3px 10px;
+    }
+
+    .fila-item-status {
+        min-width: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .fila-dashboard {
+        grid-template-columns: 1fr;
+    }
+}
+
 </style>
 
 @stop
@@ -733,6 +1135,29 @@ function carregarFila() {
                     `${data.length} paciente(s)`;
 
             }
+
+            const totalFilaKpi = document.getElementById('kpi-total-fila');
+            const aguardandoKpi = document.getElementById('kpi-aguardando');
+            const chamadosKpi = document.getElementById('kpi-chamados');
+            const filasKpi = document.getElementById('kpi-filas');
+
+            const totalAtualizado = Array.isArray(data) ? data.length : 0;
+            const chamadosAtualizado = Array.isArray(data)
+                ? data.filter(item => item && item.chamado_em).length
+                : 0;
+
+            const filasAtualizadas = Array.isArray(data)
+                ? [...new Set(
+                    data
+                        .map(item => item && item.fila ? String(item.fila).trim() : '')
+                        .filter(item => item !== '')
+                  )].length
+                : 0;
+
+            if (totalFilaKpi) totalFilaKpi.innerText = totalAtualizado;
+            if (aguardandoKpi) aguardandoKpi.innerText = totalAtualizado - chamadosAtualizado;
+            if (chamadosKpi) chamadosKpi.innerText = chamadosAtualizado;
+            if (filasKpi) filasKpi.innerText = filasAtualizadas;
 
 
             container.style.opacity = '0.4';

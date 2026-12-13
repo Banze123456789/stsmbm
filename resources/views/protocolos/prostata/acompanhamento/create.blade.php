@@ -511,89 +511,418 @@
 
 @section('css')
 
-    <style>
+<style>
+    /* =========================================================
+       PADRÃO VISUAL SIS20
+       Ajustes exclusivamente visuais.
+       Rotas, campos, IDs, regras, AJAX e JavaScript preservados.
+       ========================================================= */
 
-        .card {
-            border-radius: 7px;
+    .content-wrapper {
+        background: #f8fafc !important;
+    }
+
+    .content-header {
+        padding-bottom: 8px !important;
+    }
+
+    /* =========================================================
+       CABEÇALHO
+       ========================================================= */
+
+    .content-header > .container-fluid > .d-flex {
+        gap: 16px;
+        margin-bottom: 10px;
+    }
+
+    .content-header h1 {
+        display: flex;
+        align-items: center;
+        margin: 0 0 3px !important;
+        color: #172554;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .content-header h1 i {
+        color: #0d6efd;
+        font-size: 18px;
+        margin-right: 8px !important;
+    }
+
+    .content-header p {
+        color: #64748b !important;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    /* =========================================================
+       CARD PRINCIPAL
+       ========================================================= */
+
+    .card.card-primary.card-outline {
+        margin-bottom: 12px;
+        border: 1px solid #dbe4ee !important;
+        border-top: 2px solid #0d6efd !important;
+        border-radius: 9px !important;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, .06);
+        overflow: visible;
+    }
+
+    .card.card-primary.card-outline > .card-header {
+        min-height: 50px;
+        display: flex;
+        align-items: center;
+        padding: 10px 14px;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        border-bottom: 1px solid #dbe4ee;
+    }
+
+    .card.card-primary.card-outline > .card-header .card-title {
+        margin: 0;
+        color: #172554;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .card.card-primary.card-outline > .card-header .card-title i {
+        color: #0d6efd;
+        font-size: 13px;
+    }
+
+    .card.card-primary.card-outline > .card-body {
+        padding: 16px;
+        background: #fff;
+    }
+
+    /* =========================================================
+       SEÇÕES DO FORMULÁRIO
+       ========================================================= */
+
+    .card-body hr {
+        margin: 14px 0;
+        border-top: 1px solid #e5eaf0;
+    }
+
+    .card-body h5.text-primary {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 10px !important;
+        padding-bottom: 7px;
+        color: #173b68 !important;
+        border-bottom: 1px solid #e8eef5;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .card-body h5.text-primary i {
+        color: #0d6efd;
+        font-size: 13px;
+    }
+
+    /* =========================================================
+       CAMPOS
+       ========================================================= */
+
+    .form-group {
+        margin-bottom: 12px;
+    }
+
+    .form-group label {
+        margin-bottom: 5px;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .form-control,
+    .custom-select,
+    select.form-control {
+        min-height: 38px;
+        border: 1px solid #cbd7e3;
+        border-radius: 6px;
+        color: #334155;
+        font-size: 12px;
+        line-height: 1.4;
+        box-shadow: none;
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .form-control:focus,
+    .custom-select:focus,
+    select.form-control:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 .15rem rgba(13, 110, 253, .12);
+    }
+
+    textarea.form-control {
+        min-height: 92px;
+        resize: vertical;
+    }
+
+    .input-group-text {
+        min-width: 38px;
+        justify-content: center;
+        border-color: #cbd7e3;
+        background: #f8fafc;
+        color: #64748b;
+        border-radius: 6px 0 0 6px;
+        font-size: 12px;
+    }
+
+    .input-group .form-control {
+        border-radius: 0 6px 6px 0;
+    }
+
+    .form-text,
+    .text-muted {
+        color: #64748b !important;
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    /* Campos que possuem min-height no CSS original */
+    #paciente,
+    #id_colab,
+    #usa_anticoagulante,
+    #anticoagulante {
+        min-height: 38px;
+    }
+
+    #paciente {
+        height: 38px;
+    }
+
+    /* =========================================================
+       AUTOCOMPLETE DE PACIENTE
+       ========================================================= */
+
+    .paciente-prostata-container {
+        position: relative;
+    }
+
+    .lista-pacientes-prostata {
+        position: absolute;
+        z-index: 99999;
+        left: 0;
+        right: 0;
+        top: 100%;
+        max-height: 320px;
+        overflow-y: auto;
+        background: #fff;
+        border: 1px solid #cbd7e3;
+        border-radius: 0 0 7px 7px;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, .12);
+    }
+
+    .lista-pacientes-prostata .item-paciente-prostata {
+        display: block;
+        width: 100%;
+        padding: 9px 12px;
+        text-align: left;
+        background: #fff;
+        border: 0;
+        border-bottom: 1px solid #e8edf2;
+        cursor: pointer;
+        color: #334155;
+        font-size: 12px;
+        transition: background-color .15s ease;
+    }
+
+    .lista-pacientes-prostata .item-paciente-prostata:hover {
+        background: #f1f7ff;
+    }
+
+    .lista-pacientes-prostata .item-paciente-prostata:last-child {
+        border-bottom: 0;
+    }
+
+    .lista-pacientes-prostata .item-paciente-prostata .font-weight-bold {
+        color: #172554;
+        font-size: 12px;
+    }
+
+    .lista-pacientes-prostata .item-paciente-prostata small {
+        display: block;
+        margin-top: 2px;
+        color: #64748b !important;
+        font-size: 11px;
+    }
+
+    /* =========================================================
+       PACIENTE SELECIONADO
+       ========================================================= */
+
+    .callout {
+        margin-bottom: 12px;
+        padding: 12px 14px;
+        border-radius: 7px;
+        background: #f8fafc;
+        border-top: 0;
+        border-right: 1px solid #dbe4ee;
+        border-bottom: 1px solid #dbe4ee;
+    }
+
+    .callout.callout-info {
+        border-left: 4px solid #0891b2;
+    }
+
+    .callout.callout-primary {
+        border-left: 4px solid #0d6efd;
+    }
+
+    .callout h5 {
+        margin-bottom: 8px;
+        color: #173b68;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .callout h5 i {
+        color: #0d6efd;
+    }
+
+    .callout p,
+    .callout span,
+    .callout strong {
+        font-size: 12px;
+    }
+
+    .callout .row > [class*="col-"] {
+        margin-bottom: 5px;
+    }
+
+    /* =========================================================
+       ANTICOAGULANTE
+       ========================================================= */
+
+    #dadosAnticoagulante {
+        padding-left: 4px;
+    }
+
+    /* =========================================================
+       ALERTAS
+       ========================================================= */
+
+    .alert {
+        border-radius: 7px;
+        border-width: 1px;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .alert-danger,
+    .alert-warning {
+        border-color: rgba(220, 53, 69, .18);
+    }
+
+    /* =========================================================
+       RODAPÉ / BOTÕES
+       ========================================================= */
+
+    .card.card-primary.card-outline > .card-footer {
+        padding: 10px 14px;
+        background: #f8fafc;
+        border-top: 1px solid #dbe4ee;
+        border-radius: 0 0 9px 9px;
+    }
+
+    .card-footer .btn {
+        min-height: 36px;
+        padding: 7px 14px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.4;
+        transition: transform .16s ease, box-shadow .16s ease;
+    }
+
+    .card-footer .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 9px rgba(15, 23, 42, .11);
+    }
+
+    .card-footer .btn-secondary {
+        background: #64748b;
+        border-color: #64748b;
+    }
+
+    .card-footer .btn-primary {
+        background: #0d6efd;
+        border-color: #0d6efd;
+    }
+
+    /* =========================================================
+       RESPONSIVO
+       ========================================================= */
+
+    @media (max-width: 991.98px) {
+        .card.card-primary.card-outline > .card-body {
+            padding: 14px;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .content-header h1 {
+            font-size: 22px;
+        }
+
+        .content-header p {
+            font-size: 11px;
+        }
+
+        .card.card-primary.card-outline > .card-header {
+            padding: 10px 12px;
+        }
+
+        .card.card-primary.card-outline > .card-body {
+            padding: 12px;
+        }
+
+        .card-body h5.text-primary {
+            font-size: 13px;
+        }
+
+        .card-footer {
+            padding: 10px 12px !important;
+        }
+
+        .card-footer .btn {
+            width: 100%;
+        }
+
+        .card-footer .d-flex {
+            gap: 7px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .content-header h1 {
+            font-size: 20px;
+        }
+
+        .content-header h1 i {
+            font-size: 16px;
+        }
+
+        .form-control,
+        .custom-select,
+        select.form-control {
+            font-size: 12px;
         }
 
         .callout {
-            border-radius: 5px;
+            padding: 11px 12px;
         }
-
-        #paciente {
-            min-height: 42px;
-        }
-
-        .paciente-prostata-container {
-            position: relative;
-        }
-
-        .lista-pacientes-prostata {
-            position: absolute;
-            z-index: 99999;
-            left: 0;
-            right: 0;
-            top: 100%;
-            background: #fff;
-            border: 1px solid #ced4da;
-            border-radius: 0 0 5px 5px;
-            max-height: 320px;
-            overflow-y: auto;
-            box-shadow: 0 5px 12px rgba(0, 0, 0, .15);
-        }
-
-        .lista-pacientes-prostata .item-paciente-prostata {
-            display: block;
-            width: 100%;
-            padding: 10px 12px;
-            text-align: left;
-            background: #fff;
-            border: 0;
-            border-bottom: 1px solid #eeeeee;
-            cursor: pointer;
-        }
-
-        .lista-pacientes-prostata .item-paciente-prostata:hover {
-            background: #f4f8fb;
-        }
-
-        .lista-pacientes-prostata .item-paciente-prostata:last-child {
-            border-bottom: 0;
-        }
-
-        #id_colab {
-            min-height: 42px;
-        }
-
-        #usa_anticoagulante {
-            min-height: 42px;
-        }
-
-        #anticoagulante {
-            min-height: 42px;
-        }
-
-        @media (max-width: 767.98px) {
-
-            .content-header h1 {
-                font-size: 1.5rem;
-            }
-
-            .card-body {
-                padding: 1rem;
-            }
-
-            .card-footer .btn {
-                width: 100%;
-            }
-
-        }
-
-    </style>
+    }
+</style>
 
 @stop
-
 
 @section('js')
 

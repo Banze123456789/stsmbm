@@ -359,6 +359,259 @@
             }
         }
 
+
+
+/* =========================================================
+   PADRÃO NOVO SIS20 — AGENDAMENTOS DE TRANSPORTE
+   Somente apresentação visual.
+   Rotas, variáveis, campos, IDs e JavaScript preservados.
+   ========================================================= */
+
+.content-header h1,
+.agenda-title-area h1,
+.show-page-title {
+    font-size: 24px !important;
+}
+
+.content-header h1 i,
+.agenda-title-area h1 i,
+.show-page-title i {
+    font-size: 18px !important;
+}
+
+.content-header small,
+.agenda-title-area small,
+.show-page-header small {
+    font-size: 12px !important;
+}
+
+.content-header .btn,
+.agenda-header-actions .btn,
+.show-back-btn {
+    font-size: 12px !important;
+}
+
+.card-header .card-title,
+.content .card-header .card-title,
+.show-card .card-title {
+    font-size: 15px !important;
+}
+
+.card-header .card-title i,
+.content .card-header .card-title i,
+.show-card .card-title i {
+    font-size: 13px !important;
+}
+
+label,
+.content label,
+.content .form-group label {
+    font-size: 12px !important;
+}
+
+.form-control,
+.custom-select,
+select,
+input,
+textarea {
+    font-size: 12px !important;
+}
+
+small,
+.text-muted,
+.form-text {
+    font-size: 11px !important;
+}
+
+.alert {
+    font-size: 12px !important;
+}
+
+.alert small,
+.alert .small {
+    font-size: 11px !important;
+}
+
+.btn,
+.btn-sm,
+.btn-lg,
+.btn-xs {
+    font-size: 12px !important;
+}
+
+.badge {
+    font-size: 11px !important;
+}
+
+.small-box h3,
+.resumo-conteudo strong {
+    font-size: 24px !important;
+}
+
+.show-info-label,
+.show-period-label {
+    font-size: 12px !important;
+}
+
+.show-info-value,
+.show-period-value {
+    font-size: 12.5px !important;
+}
+
+.show-time-box small {
+    font-size: 11px !important;
+}
+
+.show-time-box strong {
+    font-size: 12.5px !important;
+}
+
+@media (max-width: 768px) {
+    .content-header h1,
+    .agenda-title-area h1,
+    .show-page-title {
+        font-size: 20px !important;
+    }
+
+    .content-header small,
+    .agenda-title-area small,
+    .show-page-header small {
+        font-size: 12px !important;
+    }
+
+    .card-header .card-title,
+    .content .card-header .card-title,
+    .show-card .card-title {
+        font-size: 15px !important;
+    }
+
+    label,
+    .content label,
+    .content .form-group label,
+    .form-control,
+    .custom-select,
+    select,
+    input,
+    textarea {
+        font-size: 12px !important;
+    }
+
+    .btn,
+    .btn-sm,
+    .btn-lg,
+    .btn-xs {
+        font-size: 12px !important;
+    }
+}
+
+
+/* =========================================================
+   AJUSTE FINAL DE LEITURA — PADRÃO SIS20
+   Reforça a tipografia nas áreas que possuíam regras locais menores.
+   Somente apresentação visual.
+   ========================================================= */
+.content,
+.content-wrapper {
+    font-size: 12.5px;
+}
+
+.content .card-body,
+.content .card-body p,
+.content .card-body li {
+    font-size: 12.5px !important;
+    line-height: 1.4;
+}
+
+.form-control,
+.custom-select,
+select,
+input,
+textarea {
+    font-size: 12.5px !important;
+}
+
+.show-info-value,
+.show-period-value,
+.show-cancelled-grid span {
+    font-size: 12.5px !important;
+}
+
+.show-info-label,
+.show-period-label,
+.show-cancelled-grid strong {
+    font-size: 12px !important;
+}
+
+.show-status-badge,
+.badge {
+    font-size: 11px !important;
+}
+
+.table,
+.table td,
+.table tbody td {
+    font-size: 12.5px !important;
+}
+
+.table thead th,
+.table thead td {
+    font-size: 11.5px !important;
+    font-weight: 700;
+}
+
+.dataTables_wrapper,
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter,
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_paginate,
+.dataTables_wrapper select,
+.dataTables_wrapper input {
+    font-size: 12px !important;
+}
+
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_paginate {
+    font-size: 11px !important;
+}
+
+#tabelaAgendamentos thead th {
+    font-size: 11.5px !important;
+}
+
+#tabelaAgendamentos tbody td,
+#tabelaAgendamentos tbody td.text-nowrap {
+    font-size: 12.5px !important;
+}
+
+@media (max-width: 768px) {
+    .content,
+    .content-wrapper,
+    .content .card-body,
+    .content .card-body p,
+    .content .card-body li {
+        font-size: 12.5px !important;
+    }
+
+    .form-control,
+    .custom-select,
+    select,
+    input,
+    textarea {
+        font-size: 12.5px !important;
+    }
+
+    .table,
+    .table td,
+    .table tbody td {
+        font-size: 12.5px !important;
+    }
+
+    .table thead th,
+    .table thead td {
+        font-size: 11.5px !important;
+    }
+}
+
 </style>
 @stop
 @section('content')
@@ -587,6 +840,8 @@
 
                         <th>Motivo</th>
 
+                        <th>Observação do solicitante</th>
+
                         <th>Observação do administrador</th>
 
                         <th>Origem</th>
@@ -643,6 +898,10 @@
 
                         <td>
                             {{ $agendamento->motivo ?? '-' }}
+                        </td>
+
+                        <td>
+                            {{ $agendamento->observacao_solicitante ?? '-' }}
                         </td>
 
                         <td>

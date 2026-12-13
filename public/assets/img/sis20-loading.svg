@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="300"
+     height="115"
+     viewBox="0 0 300 115">
+
+    <rect width="300" height="115" fill="none"/>
+
+    <text x="150"
+          y="62"
+          text-anchor="middle"
+          font-family="Arial, Helvetica, sans-serif"
+          font-size="58"
+          font-weight="800">
+        <tspan fill="#062749">SIS</tspan><tspan fill="#18BDE3">20</tspan>
+    </text>
+
+    <text x="150"
+          y="91"
+          text-anchor="middle"
+          font-family="Arial, Helvetica, sans-serif"
+          font-size="19"
+          font-weight="700"
+          letter-spacing="5"
+          fill="#062749">CEJAM</text>
+</svg>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AtividadesExternas\AtividadeExterna;
 use App\Models\AtividadesExternas\AtividadeExternaColaborador;
 use App\Models\Colaboradores;
+use App\Services\AtividadesExternas\PrazoAtividadeExternaService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -50,22 +51,24 @@ class AtividadeExternaController extends Controller
             ->get();
 
         /*
-         * Define se a atividade ainda pode ser editada ou excluída.
-         * A regra é a mesma para as duas ações:
-         * até 3 dias úteis após o lançamento.
+         * Os prazos de edição e exclusão são independentes e configuráveis.
+         * Mantemos pode_alterar para compatibilidade com a listagem atual.
          */
-        $atividades->each(function ($atividade) {
-            $atividade->pode_alterar = now()->lessThanOrEqualTo(
-                $this->adicionarDiasUteis(
-                    $atividade->created_at->copy(),
-                    3
-                )
-            );
+        $servicoPrazo = app(PrazoAtividadeExternaService::class);
+
+        $atividades->each(function ($atividade) use ($servicoPrazo) {
+            $dataAtividade = Carbon::parse($atividade->data);
+
+            $atividade->pode_editar = $servicoPrazo->podeEditar($dataAtividade);
+            $atividade->pode_excluir = $servicoPrazo->podeExcluir($dataAtividade);
+            $atividade->pode_alterar = $atividade->pode_editar || $atividade->pode_excluir;
         });
+
+        $configuracao = $servicoPrazo->configuracao();
 
         return view(
             'atividades_externas.index',
-            compact('atividades')
+            compact('atividades', 'configuracao')
         );
     }
 
@@ -102,9 +105,11 @@ class AtividadeExternaController extends Controller
             ->orderBy('colaboradores.nome')
             ->get();
 
+        $configuracao = app(PrazoAtividadeExternaService::class)->configuracao();
+
         return view(
             'atividades_externas.create',
-            compact('colaboradores')
+            compact('colaboradores', 'configuracao')
         );
     }
 
@@ -115,6 +120,10 @@ class AtividadeExternaController extends Controller
     public function store(Request $request)
     {
         $usuario = Auth::user();
+
+        $dataMinimaCadastro = app(PrazoAtividadeExternaService::class)
+            ->dataMinimaCadastro()
+            ->format('Y-m-d');
 
         $request->validate([
             'tipo_atividade' => [
@@ -136,9 +145,9 @@ class AtividadeExternaController extends Controller
             ],
 
             'descricao_atividade' => [
-                'nullable',
+                'required',
                 'string',
-                'required_if:tipo_atividade,Outros',
+                'max:255',
             ],
 
             'instituicao_responsavel' => [
@@ -156,20 +165,7 @@ class AtividadeExternaController extends Controller
             'data' => [
                 'required',
                 'date',
-                'before_or_equal:today',
-                function ($attribute, $value, $fail) {
-                    $dataInformada = Carbon::parse($value)->startOfDay();
-                    $dataMinima = $this->subtrairDiasUteis(
-                        now()->startOfDay(),
-                        3
-                    );
-
-                    if ($dataInformada->lt($dataMinima)) {
-                        $fail(
-                            'O lançamento permite somente a data atual ou até 3 dias úteis retroativos, sem contar sábados, domingos e feriados.'
-                        );
-                    }
-                },
+                'after_or_equal:' . $dataMinimaCadastro,
             ],
 
             'periodo' => [
@@ -202,48 +198,40 @@ class AtividadeExternaController extends Controller
             'hora_chegada_local' => [
                 'nullable',
                 'date_format:H:i',
-                'after:hora_saida_unidade',
             ],
 
             'hora_saida_local' => [
                 'nullable',
                 'date_format:H:i',
-                'after_or_equal:hora_chegada_local',
             ],
 
             'origem_deslocamento' => [
                 'nullable',
                 'string',
                 'in:Unidade,Residência,Outro local',
-                'required_if:contabiliza_deslocamento,1',
             ],
 
             'origem_outro_local' => [
                 'nullable',
                 'string',
                 'max:500',
-                'required_if:origem_deslocamento,Outro local',
             ],
 
             'destino_deslocamento' => [
                 'nullable',
                 'string',
                 'in:Unidade,Residência,Outro evento,Outro local,Não retorna',
-                'required_if:contabiliza_deslocamento,1',
             ],
 
             'destino_outro_local' => [
                 'nullable',
                 'string',
                 'max:500',
-                'required_if:destino_deslocamento,Outro evento',
-                'required_if:destino_deslocamento,Outro local',
             ],
 
             'hora_retorno_unidade' => [
                 'nullable',
                 'date_format:H:i',
-                'after:hora_saida_local',
             ],
 
             'colaboradores' => [
@@ -299,6 +287,55 @@ class AtividadeExternaController extends Controller
             $request->boolean('contabiliza_deslocamento');
 
 
+        /*
+         * Validações adicionais dos horários de deslocamento.
+         * Mantém os campos opcionais: somente valida quando informados.
+         */
+        if ($contabilizaDeslocamento) {
+            $horaInicio = $request->hora_inicio;
+            $horaFim = $request->hora_fim;
+            $saidaOrigem = $request->hora_saida_unidade;
+            $chegadaEvento = $request->hora_chegada_local;
+            $saidaEvento = $request->hora_saida_local;
+            $chegadaDestino = $request->hora_retorno_unidade;
+
+            if ($saidaOrigem && $horaInicio && $saidaOrigem >= $horaInicio) {
+                return back()->withInput()->withErrors([
+                    'hora_saida_unidade' =>
+                        'A hora de saída da origem deve ser anterior à hora de início da atividade.'
+                ]);
+            }
+
+            if ($saidaOrigem && $horaFim && $saidaOrigem >= $horaFim) {
+                return back()->withInput()->withErrors([
+                    'hora_saida_unidade' =>
+                        'A hora de saída da origem não pode ficar entre o início e o término da atividade.'
+                ]);
+            }
+
+            if ($saidaOrigem && $chegadaEvento && $chegadaEvento < $saidaOrigem) {
+                return back()->withInput()->withErrors([
+                    'hora_chegada_local' =>
+                        'A hora de chegada ao evento não pode ser anterior à hora de saída da origem.'
+                ]);
+            }
+
+            if ($chegadaEvento && $saidaEvento && $saidaEvento < $chegadaEvento) {
+                return back()->withInput()->withErrors([
+                    'hora_saida_local' =>
+                        'A hora de saída do evento não pode ser anterior à hora de chegada ao evento.'
+                ]);
+            }
+
+            if ($saidaEvento && $chegadaDestino && $request->destino_deslocamento !== 'Não retorna' && $chegadaDestino <= $saidaEvento) {
+                return back()->withInput()->withErrors([
+                    'hora_retorno_unidade' =>
+                        'A hora de chegada ao destino deve ser posterior à hora de saída do evento.'
+                ]);
+            }
+        }
+
+
         $dados = [
             'unidade_id' => $usuario->idunidade,
 
@@ -316,9 +353,7 @@ class AtividadeExternaController extends Controller
                     : null,
 
             'descricao_atividade' =>
-                $request->tipo_atividade === 'Outros'
-                    ? $request->descricao_atividade
-                    : null,
+                $request->descricao_atividade,
 
             'instituicao_responsavel' =>
                 $request->instituicao_responsavel,
@@ -397,26 +432,34 @@ class AtividadeExternaController extends Controller
         ];
 
 
-        DB::transaction(function () use (
-            $dados,
-            $colaboradoresPermitidos
-        ) {
+        try {
+            DB::transaction(function () use (
+                $dados,
+                $colaboradoresPermitidos
+            ) {
 
-            $atividade = (new AtividadeExterna)->forceFill($dados);
-            $atividade->save();
+                $atividade = (new AtividadeExterna)->forceFill($dados);
+                $atividade->save();
 
 
-            foreach ($colaboradoresPermitidos as $colaboradorId) {
+                foreach ($colaboradoresPermitidos as $colaboradorId) {
 
-                AtividadeExternaColaborador::create([
-                    'atividade_externa_id' =>
-                        $atividade->id,
+                    AtividadeExternaColaborador::create([
+                        'atividade_externa_id' =>
+                            $atividade->id,
 
-                    'colaborador_id' =>
-                        $colaboradorId,
-                ]);
-            }
-        });
+                        'colaborador_id' =>
+                            $colaboradorId,
+                    ]);
+                }
+            });
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()
+                ->withInput()
+                ->with('error', 'Não foi possível gravar a atividade. Detalhe: ' . $e->getMessage());
+        }
 
 
         return redirect()
@@ -507,18 +550,16 @@ class AtividadeExternaController extends Controller
             ])
             ->firstOrFail();
 
-        // Permite edição somente até 3 dias úteis após o lançamento.
-        $prazoEdicao = $this->adicionarDiasUteis(
-            $atividade->created_at->copy(),
-            3
-        );
+        // Prazo de edição configurável em dias úteis.
+        $servicoPrazo = app(PrazoAtividadeExternaService::class);
+        $prazoEdicao = $servicoPrazo->prazoEdicao(Carbon::parse($atividade->data));
 
         if (now()->greaterThan($prazoEdicao)) {
             return redirect()
                 ->route('atividades_externas.index')
                 ->with(
                     'error',
-                    'O prazo para editar esta atividade externa foi encerrado. A edição é permitida somente até 3 dias úteis após o lançamento, sem contar sábados, domingos e feriados.'
+                    'O prazo para editar esta atividade externa foi encerrado conforme a configuração de prazos do módulo.'
                 );
         }
 
@@ -571,21 +612,22 @@ class AtividadeExternaController extends Controller
             ->where('unidade_id', $usuario->idunidade)
             ->firstOrFail();
 
-        // Permite atualização somente até 3 dias úteis após o lançamento.
-        $prazoEdicao = $this->adicionarDiasUteis(
-            $atividade->created_at->copy(),
-            3
-        );
+        // Prazo de edição configurável em dias úteis.
+        $servicoPrazo = app(PrazoAtividadeExternaService::class);
+        $prazoEdicao = $servicoPrazo->prazoEdicao(Carbon::parse($atividade->data));
 
         if (now()->greaterThan($prazoEdicao)) {
             return redirect()
                 ->route('atividades_externas.index')
                 ->with(
                     'error',
-                    'O prazo para editar esta atividade externa foi encerrado. A edição é permitida somente até 3 dias úteis após o lançamento, sem contar sábados, domingos e feriados.'
+                    'O prazo para editar esta atividade externa foi encerrado conforme a configuração de prazos do módulo.'
                 );
         }
 
+        $dataMinimaCadastro = $servicoPrazo
+            ->dataMinimaCadastro()
+            ->format('Y-m-d');
 
         $request->validate([
             'tipo_atividade' => [
@@ -607,9 +649,9 @@ class AtividadeExternaController extends Controller
             ],
 
             'descricao_atividade' => [
-                'nullable',
+                'required',
                 'string',
-                'required_if:tipo_atividade,Outros',
+                'max:255',
             ],
 
             'instituicao_responsavel' => [
@@ -627,20 +669,7 @@ class AtividadeExternaController extends Controller
             'data' => [
                 'required',
                 'date',
-                'before_or_equal:today',
-                function ($attribute, $value, $fail) {
-                    $dataInformada = Carbon::parse($value)->startOfDay();
-                    $dataMinima = $this->subtrairDiasUteis(
-                        now()->startOfDay(),
-                        3
-                    );
-
-                    if ($dataInformada->lt($dataMinima)) {
-                        $fail(
-                            'O lançamento permite somente a data atual ou até 3 dias úteis retroativos, sem contar sábados, domingos e feriados.'
-                        );
-                    }
-                },
+                'after_or_equal:' . $dataMinimaCadastro,
             ],
 
             'periodo' => [
@@ -673,48 +702,40 @@ class AtividadeExternaController extends Controller
             'hora_chegada_local' => [
                 'nullable',
                 'date_format:H:i',
-                'after:hora_saida_unidade',
             ],
 
             'hora_saida_local' => [
                 'nullable',
                 'date_format:H:i',
-                'after_or_equal:hora_chegada_local',
             ],
 
             'origem_deslocamento' => [
                 'nullable',
                 'string',
                 'in:Unidade,Residência,Outro local',
-                'required_if:contabiliza_deslocamento,1',
             ],
 
             'origem_outro_local' => [
                 'nullable',
                 'string',
                 'max:500',
-                'required_if:origem_deslocamento,Outro local',
             ],
 
             'destino_deslocamento' => [
                 'nullable',
                 'string',
                 'in:Unidade,Residência,Outro evento,Outro local,Não retorna',
-                'required_if:contabiliza_deslocamento,1',
             ],
 
             'destino_outro_local' => [
                 'nullable',
                 'string',
                 'max:500',
-                'required_if:destino_deslocamento,Outro evento',
-                'required_if:destino_deslocamento,Outro local',
             ],
 
             'hora_retorno_unidade' => [
                 'nullable',
                 'date_format:H:i',
-                'after:hora_saida_local',
             ],
 
             'colaboradores' => [
@@ -780,9 +801,7 @@ class AtividadeExternaController extends Controller
                     : null,
 
             'descricao_atividade' =>
-                $request->tipo_atividade === 'Outros'
-                    ? $request->descricao_atividade
-                    : null,
+                $request->descricao_atividade,
 
             'instituicao_responsavel' =>
                 $request->instituicao_responsavel,
@@ -915,25 +934,23 @@ class AtividadeExternaController extends Controller
             ->where('unidade_id', $usuario->idunidade)
             ->firstOrFail();
 
-        // Permite exclusão somente até 3 dias úteis após o lançamento.
-        $prazoExclusao = $this->adicionarDiasUteis(
-            $atividade->created_at->copy(),
-            3
-        );
+        // Prazo de exclusão configurável em dias úteis.
+        $servicoPrazo = app(PrazoAtividadeExternaService::class);
+        $prazoExclusao = $servicoPrazo->prazoExclusao(Carbon::parse($atividade->data));
 
         if (now()->greaterThan($prazoExclusao)) {
             return redirect()
                 ->route('atividades_externas.index')
                 ->with(
                     'error',
-                    'O prazo para excluir esta atividade externa foi encerrado. A exclusão é permitida somente até 3 dias úteis após o lançamento, sem contar sábados, domingos e feriados.'
+                    'O prazo para excluir esta atividade externa foi encerrado conforme a configuração de prazos do módulo.'
                 );
         }
 
 
         /*
          * Soft Delete.
-         *
+         * 
          * O registro não é removido fisicamente
          * do banco de dados.
          */
@@ -942,84 +959,10 @@ class AtividadeExternaController extends Controller
 
         return redirect()
             ->route('atividades_externas.index')
-            ->with(
+            ->with( 
                 'success',
                 'Atividade externa excluída com sucesso.'
             );
     }
 
-    /**
-     * Retorna os feriados considerados para a contagem dos prazos.
-     *
-     * Mantém a mesma relação de feriados já utilizada no sistema.
-     */
-    private function feriados(): array
-    {
-        return [
-            '2026-01-01',
-            '2026-04-21',
-            '2026-05-01',
-            '2026-09-07',
-            '2026-10-12',
-            '2026-11-02',
-            '2026-11-15',
-            '2026-11-20',
-            '2026-12-25',
-        ];
-    }
-
-    /**
-     * Verifica se a data é um dia útil.
-     */
-    private function isDiaUtil(Carbon $data): bool
-    {
-        return !$data->isWeekend()
-            && !in_array(
-                $data->format('Y-m-d'),
-                $this->feriados(),
-                true
-            );
-    }
-
-    /**
-     * Soma dias úteis sem contar sábados, domingos e feriados.
-     */
-    private function adicionarDiasUteis(
-        Carbon $data,
-        int $dias
-    ): Carbon {
-        $resultado = $data->copy();
-        $contador = 0;
-
-        while ($contador < $dias) {
-            $resultado->addDay();
-
-            if ($this->isDiaUtil($resultado)) {
-                $contador++;
-            }
-        }
-
-        return $resultado;
-    }
-
-    /**
-     * Subtrai dias úteis sem contar sábados, domingos e feriados.
-     */
-    private function subtrairDiasUteis(
-        Carbon $data,
-        int $dias
-    ): Carbon {
-        $resultado = $data->copy();
-        $contador = 0;
-
-        while ($contador < $dias) {
-            $resultado->subDay();
-
-            if ($this->isDiaUtil($resultado)) {
-                $contador++;
-            }
-        }
-
-        return $resultado;
-    }
 }

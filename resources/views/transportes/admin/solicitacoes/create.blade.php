@@ -1124,6 +1124,119 @@
             width: 100%;
         }
     }
+
+
+/* =========================================================
+   PADRÃO NOVO SIS20 — SOLICITAR E AGENDAR TRANSPORTE
+   Somente apresentação visual.
+   Rotas, variáveis, campos, IDs e JavaScript preservados.
+   ========================================================= */
+
+/* Cabeçalho */
+.content-header h1 {
+    font-size: 24px !important;
+}
+
+.content-header h1 i {
+    font-size: 18px !important;
+}
+
+.content-header small {
+    font-size: 12px !important;
+}
+
+.transportes-voltar {
+    font-size: 12px !important;
+}
+
+/* Alertas */
+.alert {
+    font-size: 12px !important;
+}
+
+.alert ul,
+.alert li {
+    font-size: 11px !important;
+}
+
+/* Cards */
+.content .card > .card-header .card-title {
+    font-size: 15px !important;
+}
+
+.content .card > .card-header .card-title i {
+    font-size: 13px !important;
+}
+
+/* Labels */
+.content label {
+    font-size: 12px !important;
+}
+
+.content label .text-danger,
+.content label span.text-danger {
+    font-size: 11px !important;
+}
+
+/* Campos */
+.content .form-control,
+.content select.form-control {
+    font-size: 12px !important;
+}
+
+/* Switch */
+.custom-switch .custom-control-label {
+    font-size: 12px !important;
+}
+
+/* Textos auxiliares */
+.content .form-text,
+.content small,
+.text-muted {
+    font-size: 11px !important;
+}
+
+/* Alertas informativos */
+.content .alert-info {
+    font-size: 12px !important;
+}
+
+/* Botões */
+.content .btn,
+.content .btn-lg {
+    font-size: 12px !important;
+}
+
+/* Arquivos */
+.content .form-control-file {
+    font-size: 11px !important;
+}
+
+/* Responsivo */
+@media (max-width: 767.98px) {
+    .content-header h1 {
+        font-size: 20px !important;
+    }
+
+    .content-header small {
+        font-size: 12px !important;
+    }
+
+    .content .card > .card-header .card-title {
+        font-size: 15px !important;
+    }
+
+    .content label,
+    .content .form-control,
+    .content select.form-control {
+        font-size: 12px !important;
+    }
+
+    .content .btn,
+    .content .btn-lg {
+        font-size: 12px !important;
+    }
+}
 </style>
 
 @stop

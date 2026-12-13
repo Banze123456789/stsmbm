@@ -21,17 +21,47 @@ class VotacaoEventoController extends Controller
     /**
      * Lista eventos
      */
-    public function index()
+    public function index(Request $request)
     {
+        $agora = now();
+        $categoria = $request->query('categoria', 'vigentes');
 
-        $eventos = VotacaoEvento::orderByDesc('inicio')
-            ->paginate(10);
+        if (! in_array($categoria, ['vigentes', 'futuros', 'encerrados'], true)) {
+            $categoria = 'vigentes';
+        }
+
+        $totaisEventos = [
+            'vigentes' => VotacaoEvento::where('ativo', true)
+                ->where('inicio', '<=', $agora)
+                ->where('fim', '>=', $agora)
+                ->count(),
+            'futuros' => VotacaoEvento::where('inicio', '>', $agora)
+                ->count(),
+            'encerrados' => VotacaoEvento::where('fim', '<', $agora)
+                ->count(),
+        ];
+
+        $consulta = VotacaoEvento::query();
+
+        if ($categoria === 'vigentes') {
+            $consulta->where('ativo', true)
+                ->where('inicio', '<=', $agora)
+                ->where('fim', '>=', $agora);
+        } elseif ($categoria === 'futuros') {
+            $consulta->where('inicio', '>', $agora);
+        } else {
+            $consulta->where('fim', '<', $agora);
+        }
+
+        $eventos = $consulta
+            ->orderByDesc('inicio')
+            ->paginate(10)
+            ->appends(['categoria' => $categoria]);
 
         return view(
             'votacao.eventos.index',
-            compact('eventos')
+            compact('eventos', 'categoria', 'totaisEventos')
         );
-
     }
 
     /**
@@ -447,17 +477,6 @@ class VotacaoEventoController extends Controller
                 ? Carbon::parse($request->resultado_em)
                 : null;
 
-        
-
-           
-            if ($votacaoIniciada) {
-
-                $resultadoEm = $votacaoEvento->resultado_em;
-
-             
-                
-            }
-
             /*
             |--------------------------------------------------------------------------
             | TRATAMENTO DA FOTO
@@ -585,12 +604,13 @@ class VotacaoEventoController extends Controller
                 'validar_cbo' => $votacaoIniciada
                         ? $votacaoEvento->validar_cbo
                         : $validarCbo,
-                'resultado_em' => $resultadoEm,
-
-            
-              
 
             ]);
+
+            // Atualiza diretamente para garantir a persistência mesmo que
+            // resultado_em não esteja no $fillable do Model.
+            $votacaoEvento->resultado_em = $resultadoEm;
+            $votacaoEvento->save();
 
             /*
             |--------------------------------------------------------------------------

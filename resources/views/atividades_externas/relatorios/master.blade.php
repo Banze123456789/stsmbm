@@ -130,6 +130,13 @@
 
     $totalMinutosDeslocamentoCejam = 0;
 
+    // Totais considerando cada profissional participante.
+    $totalMinutosAtividadeProfissionais = 0;
+
+    $totalMinutosDeslocamentoProfissionais = 0;
+
+    $horasPorProfissional = collect();
+
 
     /*
      * =========================================================
@@ -223,8 +230,53 @@
             );
 
 
-        $totalParticipantesCejam +=
+        $quantidadeParticipantes =
             $participantesAtividade->count();
+
+        $totalParticipantesCejam +=
+            $quantidadeParticipantes;
+
+        // Cada profissional recebe a carga integral da atividade
+        // e do deslocamento correspondente.
+        $totalMinutosAtividadeProfissionais +=
+            $minAtividade * $quantidadeParticipantes;
+
+        $totalMinutosDeslocamentoProfissionais +=
+            $minDeslocamento * $quantidadeParticipantes;
+
+        foreach ($participantesAtividade as $participante) {
+
+            $idColaborador = $participante->id_colab;
+
+            if (!$horasPorProfissional->has($idColaborador)) {
+
+                $horasPorProfissional->put(
+                    $idColaborador,
+                    [
+                        'nome' => $participante->nome,
+                        'funcao' => $participante->funcao_descricao,
+                        'participacoes' => 0,
+                        'minutos_atividade' => 0,
+                        'minutos_deslocamento' => 0,
+                        'minutos' => 0,
+                    ]
+                );
+            }
+
+            $profissional =
+                $horasPorProfissional->get($idColaborador);
+
+            $profissional['participacoes']++;
+            $profissional['minutos_atividade'] += $minAtividade;
+            $profissional['minutos_deslocamento'] += $minDeslocamento;
+            $profissional['minutos'] +=
+                $minAtividade + $minDeslocamento;
+
+            $horasPorProfissional->put(
+                $idColaborador,
+                $profissional
+            );
+        }
 
 
         /*
@@ -306,10 +358,17 @@
      * =========================================================
      */
 
-    $totalMinutosCejam =
-        $totalMinutosAtividadeCejam
+    $totalMinutosProfissionais =
+        $totalMinutosAtividadeProfissionais
         +
-        $totalMinutosDeslocamentoCejam;
+        $totalMinutosDeslocamentoProfissionais;
+
+    $horasPorProfissional =
+        $horasPorProfissional->sortBy('nome');
+
+    // Mantém o total geral do relatório alinhado ao total por profissional.
+    $totalMinutosCejam =
+        $totalMinutosProfissionais;
 
 
     /*
@@ -444,7 +503,7 @@
                                 class="autocomplete-list"
                             >
 
-                                @foreach($unidadesCejam as $unidade)
+                                @foreach($unidadesCejam->sortBy('unidade', SORT_NATURAL | SORT_FLAG_CASE) as $unidade)
 
                                     <div
                                         class="autocomplete-option"
@@ -506,18 +565,18 @@
                             >
 
                                 @foreach([
-                                    'Simpósio',
                                     'Capacitação',
-                                    'Reunião',
-                                    'CEJAM METT',
+                                    'CEJAM Meet',
                                     'ONA',
-                                    'Outros'
+                                    'Outros',
+                                    'Reunião',
+                                    'Simpósio'
                                 ] as $tipo)
 
                                     <div
                                         class="autocomplete-option"
                                         data-label="{{ $tipo }}"
-                                        data-value="{{ $tipo }}"
+                                        data-value="{{ $tipo === 'CEJAM Meet' ? 'CEJAM METT' : $tipo }}"
                                     >
                                         {{ $tipo }}
                                     </div>
@@ -574,13 +633,13 @@
                             >
 
                                 @foreach([
-                                    'SMS',
-                                    'Coordenadoria',
-                                    'STS',
                                     'CEJAM SEDE',
+                                    'Coordenadoria',
                                     'CTA',
-                                    'UVIS',
-                                    'Outros'
+                                    'Outros',
+                                    'SMS',
+                                    'STS',
+                                    'UVIS'
                                 ] as $instituicao)
 
                                     <div
@@ -643,68 +702,6 @@
 
 
                 {{-- =================================================
-                     CBO
-                     ================================================= --}}
-
-                <div class="col-12 col-md-4">
-
-                    <div class="form-group">
-
-                        <label>
-                            CBO
-                        </label>
-
-
-                        <div class="autocomplete-wrapper">
-
-
-                            <input
-                                type="text"
-                                id="cbo_filtro"
-                                class="form-control form-control-sm filtro-digitavel"
-                                placeholder="Digite o CBO ou a descrição..."
-                                autocomplete="off"
-                                value="{{ optional($cbos->firstWhere('codigo', request('cbo_codigo')))->descricao ? optional($cbos->firstWhere('codigo', request('cbo_codigo')))->descricao . ' (' . request('cbo_codigo') . ')' : '' }}"
-                            >
-
-
-                            <input
-                                type="hidden"
-                                name="cbo_codigo"
-                                id="cbo_codigo"
-                                value="{{ request('cbo_codigo') }}"
-                            >
-
-
-                            <div
-                                id="lista_cbos"
-                                class="autocomplete-list"
-                            >
-
-                                @foreach($cbos as $cbo)
-
-                                    <div
-                                        class="autocomplete-option"
-                                        data-label="{{ $cbo->descricao }} ({{ $cbo->codigo }})"
-                                        data-value="{{ $cbo->codigo }}"
-                                    >
-                                        {{ $cbo->descricao }}
-                                        ({{ $cbo->codigo }})
-                                    </div>
-
-                                @endforeach
-
-                            </div>
-
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                {{-- =================================================
                      FUNÇÃO
                      ================================================= --}}
 
@@ -739,7 +736,7 @@
                                 class="autocomplete-list"
                             >
 
-                                @foreach($funcoes as $funcao)
+                                @foreach($funcoes->sortBy('descricao', SORT_NATURAL | SORT_FLAG_CASE) as $funcao)
 
                                     <div
                                         class="autocomplete-option"
@@ -899,7 +896,7 @@
             <div class="inner">
 
                 <h3>
-                    {{ $formatarHoras($totalMinutosAtividadeCejam) }}
+                    {{ $formatarHoras($totalMinutosAtividadeProfissionais) }}
                 </h3>
 
                 <p>
@@ -928,7 +925,7 @@
             <div class="inner">
 
                 <h3>
-                    {{ $formatarHoras($totalMinutosCejam) }}
+                    {{ $formatarHoras($totalMinutosProfissionais) }}
                 </h3>
 
                 <p>
@@ -980,7 +977,7 @@
                 <span class="info-box-number">
 
                     {{ $formatarHoras(
-                        $totalMinutosDeslocamentoCejam
+                        $totalMinutosDeslocamentoProfissionais
                     ) }}
 
                 </span>
@@ -1084,7 +1081,7 @@
 
                 <span class="info-box-number">
 
-                    {{ $formatarHoras($totalMinutosCejam) }}
+                    {{ $formatarHoras($totalMinutosProfissionais) }}
 
                 </span>
 
@@ -1097,6 +1094,122 @@
 
 </div>
 
+
+
+{{-- =========================================================
+     HORAS POR PROFISSIONAL
+     ========================================================= --}}
+
+<div class="card card-primary card-outline mb-3">
+
+    <div class="card-header">
+
+        <h3 class="card-title">
+
+            <i class="fas fa-user-clock mr-1"></i>
+
+            Horas por profissional
+
+        </h3>
+
+    </div>
+
+    <div class="card-body p-0">
+
+        <div class="table-responsive">
+
+            <table
+                id="tabelaHorasProfissionaisMaster"
+                class="table table-sm table-bordered table-hover mb-0"
+            >
+
+                <thead class="thead-light">
+
+                    <tr>
+
+                        <th>Profissional</th>
+                        <th>Função</th>
+                        <th class="text-center">Participações</th>
+                        <th class="text-center">Horas de atividade</th>
+                        <th class="text-center">Deslocamento</th>
+                        <th class="text-center">Total de horas</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @forelse($horasPorProfissional as $profissional)
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ $profissional['nome'] }}</strong>
+                            </td>
+
+
+                            <td>{{ $profissional['funcao'] ?? '-' }}</td>
+
+                            <td class="text-center">
+                                {{ $profissional['participacoes'] }}
+                            </td>
+
+                            <td class="text-center text-nowrap">
+                                {{ $formatarHoras($profissional['minutos_atividade']) }}
+                            </td>
+
+                            <td class="text-center text-nowrap">
+                                {{ $formatarHoras($profissional['minutos_deslocamento']) }}
+                            </td>
+
+                            <td class="text-center text-nowrap font-weight-bold">
+                                {{ $formatarHoras($profissional['minutos']) }}
+                            </td>
+
+                        </tr>
+
+
+                    @empty
+
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-3">
+                                Nenhum profissional encontrado.
+                            </td>
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+                @if($horasPorProfissional->isNotEmpty())
+
+                    <tfoot class="font-weight-bold">
+
+                        <tr>
+                            <td colspan="3" class="text-right">Totais:</td>
+                            <td class="text-center">
+                                {{ $formatarHoras($totalMinutosAtividadeProfissionais) }}
+                            </td>
+                            <td class="text-center">
+                                {{ $formatarHoras($totalMinutosDeslocamentoProfissionais) }}
+                            </td>
+                            <td class="text-center">
+                                {{ $formatarHoras($totalMinutosProfissionais) }}
+                            </td>
+                        </tr>
+
+                    </tfoot>
+
+                @endif
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
 
 
 {{-- =========================================================
@@ -1281,6 +1394,15 @@
 
         <div class="card-tools">
 
+            <a
+                href="{{ route('atividades_externas.master.excel', request()->query()) }}"
+                class="btn btn-success btn-sm mr-2"
+                title="Exportar relatório para Excel"
+            >
+                <i class="fas fa-file-excel mr-1"></i>
+                Exportar Excel
+            </a>
+
             <span class="badge badge-primary">
 
                 {{ number_format(
@@ -1325,6 +1447,10 @@
                         </th>
 
                         <th>
+                            Descrição
+                        </th>
+
+                        <th>
                             Modalidade
                         </th>
 
@@ -1337,19 +1463,19 @@
                         </th>
 
                         <th>
-                            Participantes
+                            Profissional
                         </th>
 
                         <th>
-                            Atividade
+                            Atividade / profissional
                         </th>
 
                         <th>
-                            Deslocamento
+                            Deslocamento / profissional
                         </th>
 
                         <th>
-                            Total
+                            Total profissional
                         </th>
 
                     </tr>
@@ -1362,15 +1488,18 @@
                     @forelse($atividadesCejam as $atividade)
 
                         @php
+                            $participantesAtividade = $participantes->get(
+                                $atividade->id,
+                                collect()
+                            );
 
-                            $participantesAtividade =
-                                $participantes->get(
-                                    $atividade->id,
-                                    collect()
-                                );
-
+                            // Uma linha por profissional; mantém atividade sem participante visível.
+                            $linhasParticipantes = $participantesAtividade->isNotEmpty()
+                                ? $participantesAtividade
+                                : collect([null]);
                         @endphp
 
+                        @foreach($linhasParticipantes as $participanteLinha)
 
                         <tr>
 
@@ -1398,32 +1527,22 @@
                             </td>
 
 
-                            {{-- ATIVIDADE --}}
+                            {{-- TIPO DE ATIVIDADE --}}
 
                             <td>
 
                                 <strong>
-
                                     {{ $atividade->tipo_atividade }}
-
                                 </strong>
 
+                            </td>
 
-                                @if(
-                                    $atividade->tipo_atividade === 'Outros'
-                                    &&
-                                    $atividade->descricao_atividade
-                                )
 
-                                    <div class="small text-muted">
+                            {{-- DESCRIÇÃO DA ATIVIDADE --}}
 
-                                        {{
-                                            $atividade->descricao_atividade
-                                        }}
+                            <td>
 
-                                    </div>
-
-                                @endif
+                                {{ $atividade->descricao_atividade ?: '—' }}
 
                             </td>
 
@@ -1496,58 +1615,41 @@
                             </td>
 
 
-                            {{-- PARTICIPANTES --}}
+                            {{-- PROFISSIONAL --}}
 
                             <td style="min-width:250px;">
 
-                                @forelse(
-                                    $participantesAtividade
-                                    as $participante
-                                )
+                                @if($participanteLinha)
 
-                                    <div class="mb-1">
+                                    <i class="fas fa-user text-muted mr-1"></i>
+                                    {{ $participanteLinha->nome }}
 
-                                        <i class="fas fa-user text-muted mr-1"></i>
-
-                                        {{ $participante->nome }}
-
-                                        <span class="badge badge-light">
-
-                                            {{
-                                                $participante->cbo_descricao
-                                                ?: 'CBO não informado'
-                                            }}
-
+                                    @if($participanteLinha->funcao_descricao)
+                                        <span class="badge badge-light ml-1">
+                                            Função: {{ $participanteLinha->funcao_descricao }}
                                         </span>
+                                    @endif
 
-                                        @if($participante->funcao_descricao)
+                                @else
 
-                                            <span class="badge badge-light ml-1">
+                                    <span class="text-muted">Nenhum participante</span>
 
-                                                Função:
-                                                {{ $participante->funcao_descricao }}
-
-                                            </span>
-
-                                        @endif
-
-
-                                    </div>
-
-                                @empty
-
-                                    <span class="text-muted">
-
-                                        Nenhum participante
-
-                                    </span>
-
-                                @endforelse
+                                @endif
 
                             </td>
 
 
-                            {{-- HORAS ATIVIDADE --}}
+                            @php
+                                // Nesta linha há somente um profissional:
+                                // ele recebe a carga integral da atividade e do deslocamento.
+                                $minutosTotalProfissionaisAtividade =
+                                    $atividade->master_minutos_atividade
+                                    +
+                                    $atividade->master_minutos_deslocamento;
+                            @endphp
+
+
+                            {{-- HORAS ATIVIDADE POR PROFISSIONAL --}}
 
                             <td class="text-center text-nowrap">
 
@@ -1565,23 +1667,25 @@
                             </td>
 
 
-                            {{-- TOTAL --}}
+                            {{-- TOTAL PROFISSIONAL --}}
 
                             <td class="text-center text-nowrap font-weight-bold">
 
-                                {{ $atividade->master_horas_total }}
+                                {{ $formatarHoras($minutosTotalProfissionaisAtividade) }}
 
                             </td>
 
 
                         </tr>
 
+                        @endforeach
+
                     @empty
 
                         <tr>
 
                             <td
-                                colspan="10"
+                                colspan="11"
                                 class="text-center text-muted py-4"
                             >
 
@@ -1606,7 +1710,7 @@
                         <tr>
 
                             <td
-                                colspan="7"
+                                colspan="8"
                                 class="text-right"
                             >
 
@@ -1619,7 +1723,7 @@
 
                                 {{
                                     $formatarHoras(
-                                        $totalMinutosAtividadeCejam
+                                        $totalMinutosAtividadeProfissionais
                                     )
                                 }}
 
@@ -1630,7 +1734,7 @@
 
                                 {{
                                     $formatarHoras(
-                                        $totalMinutosDeslocamentoCejam
+                                        $totalMinutosDeslocamentoProfissionais
                                     )
                                 }}
 
@@ -1641,7 +1745,7 @@
 
                                 {{
                                     $formatarHoras(
-                                        $totalMinutosCejam
+                                        $totalMinutosProfissionais
                                     )
                                 }}
 
@@ -2004,33 +2108,6 @@ $(function () {
         'instituicao_responsavel'
     );
 
-
-    /*
-     * =====================================================
-     * CBO
-     * =====================================================
-     */
-
-    const cboInput =
-        document.getElementById(
-            'cbo_filtro'
-        );
-
-
-    if (cboInput) {
-
-        cboInput.setAttribute(
-            'data-lista',
-            'lista_cbos'
-        );
-
-    }
-
-
-    configurarAutocomplete(
-        'cbo_filtro',
-        'cbo_codigo'
-    );
 
     /*
      * =====================================================
@@ -2481,7 +2558,7 @@ $(function () {
     }
 
     .small-box .icon i {
-        font-size: 64px;
+        font-size: 12px;
     }
 
     .small-box:hover .icon {

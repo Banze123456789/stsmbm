@@ -26,6 +26,20 @@
 
 @section('content')
 
+@php
+    // Controle de acesso da Escala isolado nesta view para não alterar o TIController.
+    // Sem tabela ou sem registro, o usuário permanece sem acesso.
+    $podeAcessarEscalas = false;
+
+    if (\Illuminate\Support\Facades\Schema::hasTable('escala_usuario_acessos')) {
+        $perfilEscala = \Illuminate\Support\Facades\DB::table('escala_usuario_acessos')
+            ->where('usuario_id', auth()->id())
+            ->value('perfil');
+
+        $podeAcessarEscalas = in_array($perfilEscala, ['super-admin', 'analista'], true);
+    }
+@endphp
+
 
 {{-- =====================================================
      CABEÇALHO
@@ -420,6 +434,198 @@
         </div>
 
     </div>
+
+
+
+    {{-- =================================================
+         DESLOCAMENTO
+         ================================================= --}}
+
+    <div class="col-12 col-sm-6 col-lg-auto">
+
+        <div class="card access-card">
+
+            <div class="card-body">
+
+                <div class="access-icon bg-purple">
+
+                    <i class="fas fa-route"></i>
+
+                </div>
+
+                <div class="access-content">
+
+                    <h6>
+                        Deslocamento
+                    </h6>
+
+                    <p>
+                        Registre e acompanhe deslocamentos entre unidades.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="card-footer">
+
+                <div class="dropdown">
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary btn-sm dropdown-toggle"
+                        data-toggle="dropdown"
+                        aria-haspopup="true"
+                        aria-expanded="false"
+                    >
+
+                        <i class="fas fa-arrow-right mr-1"></i>
+
+                        Acessar
+
+                    </button>
+
+                    <div class="dropdown-menu">
+
+                        <a
+                            href="{{ route('deslocamentos.index') }}"
+                            class="dropdown-item"
+                        >
+
+                            <i class="fas fa-route mr-2 text-secondary"></i>
+
+                            Gerenciar deslocamentos
+
+                        </a>
+
+                        <div class="dropdown-divider"></div>
+
+                        <h6 class="dropdown-header">
+
+                            <i class="fas fa-chart-bar mr-1"></i>
+
+                            Relatórios
+
+                        </h6>
+
+                        <a
+                            href="{{ route('deslocamentos.relatorios') }}"
+                            class="dropdown-item"
+                        >
+
+                            <i class="fas fa-chart-line mr-2 text-success"></i>
+
+                            Relatórios de deslocamentos
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    {{-- =================================================
+         ESCALA DE PLANTÃO
+         ================================================= --}}
+
+    @if($podeAcessarEscalas)
+
+    <div class="col-12 col-sm-6 col-lg-auto">
+
+        <div class="card access-card">
+
+            <div class="card-body">
+
+                <div class="access-icon bg-success">
+
+                    <i class="fas fa-calendar-alt"></i>
+
+                </div>
+
+                <div class="access-content">
+
+                    <h6>
+                        Escala de Plantão
+                    </h6>
+
+                    <p>
+                        Consulte e gerencie escalas, folgas e coberturas.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="card-footer">
+
+                <div class="dropdown">
+
+                    <button
+                        type="button"
+                        class="btn btn-success btn-sm dropdown-toggle"
+                        data-toggle="dropdown"
+                        aria-haspopup="true"
+                        aria-expanded="false"
+                    >
+
+                        <i class="fas fa-arrow-right mr-1"></i>
+
+                        Acessar
+
+                    </button>
+
+                    <div class="dropdown-menu">
+
+                        <a
+                            href="{{ route('escala12x36.index') }}"
+                            class="dropdown-item"
+                        >
+
+                            <i class="fas fa-calendar-check mr-2 text-success"></i>
+
+                            Escala 12x36
+
+                        </a>
+
+                        <a
+                            href="{{ route('escala40h.index') }}"
+                            class="dropdown-item"
+                        >
+
+                            <i class="fas fa-calendar-alt mr-2 text-success"></i>
+
+                            Escala 40h
+
+                        </a>
+
+                        <a
+                            href="{{ route('plantao-analistas.index') }}"
+                            class="dropdown-item"
+                        >
+
+                            <i class="fas fa-user-clock mr-2 text-success"></i>
+
+                            Plantonistas
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    @endif
 
 
 </div>

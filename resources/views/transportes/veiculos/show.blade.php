@@ -32,8 +32,14 @@
 
 @section('css')
 <style>
+    /* =========================================================
+       SIS20 — PADRÃO VISUAL
+       Visualização de Veículo
+       Somente apresentação; dados, condições e rotas preservados.
+       ========================================================= */
+
     .content-header {
-        padding: 5px 0 11px;
+        padding: 7px 0 12px;
     }
 
     .content-header h1 {
@@ -42,13 +48,14 @@
         gap: 9px;
         margin: 0;
         color: #172554;
-        font-size: 1.34rem;
+        font-size: 24px;
         font-weight: 700;
+        line-height: 1.15;
     }
 
     .content-header h1 i {
-        width: 39px;
-        height: 39px;
+        width: 40px;
+        height: 40px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -56,13 +63,15 @@
         border-radius: 10px;
         background: #dff7fb;
         color: #0891b2 !important;
+        font-size: 13px;
     }
 
     .content-header small {
         display: block;
-        margin: 4px 0 0 48px;
+        margin: 5px 0 0 49px;
         color: #64748b !important;
-        font-size: .7rem;
+        font-size: 12px;
+        line-height: 1.35;
     }
 
     .veiculo-show {
@@ -71,7 +80,6 @@
         gap: 10px;
     }
 
-    /* HERO */
     .veiculo-hero {
         display: flex;
         align-items: center;
@@ -94,7 +102,7 @@
         border-radius: 11px;
         background: #17a2b8;
         color: #fff;
-        font-size: 21px;
+        font-size: 13px;
         box-shadow: 0 3px 8px rgba(23, 162, 184, .22);
     }
 
@@ -105,9 +113,9 @@
 
     .veiculo-label {
         display: block;
-        margin-bottom: 2px;
+        margin-bottom: 3px;
         color: #64748b;
-        font-size: .58rem;
+        font-size: 11px;
         font-weight: 800;
         letter-spacing: .7px;
     }
@@ -115,7 +123,7 @@
     .veiculo-hero h2 {
         margin: 0;
         color: #172554;
-        font-size: 1rem;
+        font-size: 15px;
         font-weight: 700;
         line-height: 1.25;
     }
@@ -126,12 +134,14 @@
         gap: 5px 14px;
         margin-top: 5px;
         color: #475569;
-        font-size: .67rem;
+        font-size: 12px;
+        line-height: 1.35;
     }
 
     .veiculo-hero-meta i {
         margin-right: 3px;
         color: #0891b2;
+        font-size: 12px;
     }
 
     .veiculo-status {
@@ -145,7 +155,7 @@
         display: block;
         margin-bottom: 4px;
         color: #64748b;
-        font-size: .55rem;
+        font-size: 11px;
         font-weight: 800;
         letter-spacing: .6px;
     }
@@ -157,14 +167,18 @@
         padding: 5px 9px;
         border-radius: 5px;
         color: #fff;
-        font-size: .65rem;
+        font-size: 11px;
         font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .status-badge i {
+        font-size: 12px;
     }
 
     .status-ativo { background: #16a34a; }
     .status-inativo { background: #dc3545; }
 
-    /* INFO GRID */
     .veiculo-info-grid {
         display: grid;
         grid-template-columns: 1.35fr 1.15fr .9fr .85fr;
@@ -190,14 +204,14 @@
     }
 
     .info-icon {
-        width: 33px;
-        height: 33px;
-        flex: 0 0 33px;
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
         display: flex;
         align-items: center;
         justify-content: center;
         border-radius: 7px;
-        font-size: .75rem;
+        font-size: 13px;
     }
 
     .info-blue {
@@ -219,7 +233,7 @@
         display: block;
         margin-bottom: 3px;
         color: #64748b;
-        font-size: .59rem;
+        font-size: 11px;
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: .35px;
@@ -228,15 +242,15 @@
     .veiculo-info-card strong {
         display: block;
         color: #1e293b;
-        font-size: .76rem;
+        font-size: 13px;
         font-weight: 700;
-        line-height: 1.25;
+        line-height: 1.3;
         word-break: break-word;
     }
 
     .veiculo-info-card strong small {
         color: #64748b;
-        font-size: .62rem;
+        font-size: 11px;
         font-weight: 600;
     }
 
@@ -246,7 +260,7 @@
 
     .destaque-placa .placa {
         color: #0056b3;
-        font-size: .84rem;
+        font-size: 13px;
         letter-spacing: .8px;
     }
 
@@ -254,7 +268,6 @@
         border-top: 3px solid #f0ad00;
     }
 
-    /* OBSERVAÇÃO */
     .veiculo-observacao {
         display: flex;
         align-items: flex-start;
@@ -268,26 +281,25 @@
     }
 
     .observacao-icon {
-        width: 31px;
-        height: 31px;
-        flex: 0 0 31px;
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
         display: flex;
         align-items: center;
         justify-content: center;
         border-radius: 7px;
         background: #fff1c7;
         color: #b77900;
-        font-size: .72rem;
+        font-size: 13px;
     }
 
     .veiculo-observacao p {
         margin: 0;
         color: #475569;
-        font-size: .72rem;
+        font-size: 12px;
         line-height: 1.45;
     }
 
-    /* AÇÕES */
     .veiculo-actions {
         display: flex;
         justify-content: flex-end;
@@ -301,10 +313,16 @@
         margin: 0;
         border: 0;
         border-radius: 6px;
-        font-size: .72rem;
+        font-size: 12px;
         font-weight: 700;
+        line-height: 1.35;
         box-shadow: 0 2px 5px rgba(15, 23, 42, .08);
         transition: transform .12s ease, box-shadow .12s ease;
+    }
+
+    .veiculo-actions .btn i {
+        font-size: 13px;
+        margin-right: 4px;
     }
 
     .veiculo-actions .btn:hover {
@@ -329,17 +347,19 @@
 
     @media (max-width: 767.98px) {
         .content-header h1 {
-            font-size: 1.08rem;
+            font-size: 24px;
         }
 
         .content-header h1 i {
-            width: 34px;
-            height: 34px;
-            flex-basis: 34px;
+            width: 36px;
+            height: 36px;
+            flex-basis: 36px;
+            font-size: 13px;
         }
 
         .content-header small {
-            margin-left: 43px;
+            margin-left: 45px;
+            font-size: 12px;
         }
 
         .veiculo-hero {
@@ -352,6 +372,7 @@
             width: 42px;
             height: 42px;
             flex-basis: 42px;
+            font-size: 13px;
         }
 
         .veiculo-status {

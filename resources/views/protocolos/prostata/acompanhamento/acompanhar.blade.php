@@ -7,7 +7,7 @@
         <div>
             <h1 class="mb-1">
                 <i class="fas fa-user-nurse mr-2"></i>
-                Acompanhamento de Enfermagem
+                Acompanhamento Equipe multiprofissional
             </h1>
             <p class="text-muted mb-0">
                 Protocolo de Próstata
@@ -51,6 +51,18 @@
         // Usamos esse valor como fonte para reconstruir corretamente o
         // ponto atual do fluxo após cada salvamento.
         $realizouBiopsiaAtual = $biopsiaAtual?->realizou_biopsia;
+
+        // Quando o paciente retorna da Fila de Reavaliação por Imuno-histoquímico,
+        // o fluxo deve ser reaberto exatamente na etapa que ficou pendente:
+        // Data de envio ao laboratório preenchida e Data do resultado disponível.
+        $retomarImunoPendente =
+            (bool) $acompanhamento->imuno_histoquimico
+            && !empty($acompanhamento->data_imuno_histoquimico)
+            && empty($acompanhamento->data_resultado_imuno_histoquimico);
+
+        if ($retomarImunoPendente) {
+            $realizouBiopsiaAtual = true;
+        }
 
         // O resultado da biópsia deve ser posterior à data agendada.
         $dataMinimaResultadoBiopsia = $dataBiopsia
@@ -573,7 +585,10 @@
                                    id="data_resultado_biopsia"
                                    class="form-control"
                                    min="{{ $dataMinimaResultadoBiopsia }}"
-                                   value="{{ old('data_resultado_biopsia', optional($acompanhamento->data_resultado_biopsia)->format('Y-m-d')) }}">
+                                   value="{{ old('data_resultado_biopsia', optional($acompanhamento->data_resultado_biopsia)->format('Y-m-d')) }}"
+                                   onkeydown="return false;"
+                                   onpaste="return false;"
+                                   onclick="if (this.showPicker) this.showPicker();">
 
                             @if($dataBiopsia)
                                 <small class="form-text text-muted">
@@ -595,7 +610,10 @@
                                    id="retorno_especialidade"
                                    class="form-control"
                                    min="{{ old('data_resultado_biopsia', optional($acompanhamento->data_resultado_biopsia)->format('Y-m-d')) }}"
-                                   value="{{ old('retorno_especialidade', optional($acompanhamento->retorno_especialidade)->format('Y-m-d')) }}">
+                                   value="{{ old('retorno_especialidade', optional($acompanhamento->retorno_especialidade)->format('Y-m-d')) }}"
+                                   onkeydown="return false;"
+                                   onpaste="return false;"
+                                   onclick="if (this.showPicker) this.showPicker();">
                         </div>
                     </div>
 
@@ -683,7 +701,10 @@
                            id="solicitado_em"
                            class="form-control"
                            min="{{ old('retorno_especialidade', optional($acompanhamento->retorno_especialidade)->format('Y-m-d')) }}"
-                           value="{{ old('solicitado_em', optional($acompanhamento->solicitado_em)->format('Y-m-d')) }}">
+                           value="{{ old('solicitado_em', optional($acompanhamento->solicitado_em)->format('Y-m-d')) }}"
+                           onkeydown="return false;"
+                           onpaste="return false;"
+                           onclick="if (this.showPicker) this.showPicker();">
                 </div>
 
                 <div id="campoAgendadoOncologia" class="form-group mt-3 d-none">
@@ -696,7 +717,10 @@
                            id="agendado_oncologia"
                            class="form-control"
                            min="{{ old('solicitado_em', optional($acompanhamento->solicitado_em)->format('Y-m-d')) }}"
-                           value="{{ old('agendado_oncologia', optional($acompanhamento->agendado_oncologia)->format('Y-m-d')) }}">
+                           value="{{ old('agendado_oncologia', optional($acompanhamento->agendado_oncologia)->format('Y-m-d')) }}"
+                           onkeydown="return false;"
+                           onpaste="return false;"
+                           onclick="if (this.showPicker) this.showPicker();">
                 </div>
             </div>
 
@@ -712,25 +736,49 @@
                                {{ old('imuno_histoquimico', $acompanhamento->imuno_histoquimico) ? 'checked' : '' }}>
 
                         <label class="custom-control-label" for="imuno_histoquimico">
-                            Imuno-histoquímico
+                            Imuno-histoquímico <small>( Caso as duas datas sejam preenchidas durante o mesmo atendimento, o paciente não será encaminhado para a fila de reavaliação.)</small>
                         </label>
                     </div>
                 </div>
 
                 <div id="campoDataImunoHistoquimico" class="form-group mt-3 d-none">
                     <label for="data_imuno_histoquimico">
-                        Data do Imuno-histoquímico <span class="text-danger">*</span>
+                        Data de envio ao Laboratorio <span class="text-danger">*</span>
                     </label>
 
                     <input type="date"
                            name="data_imuno_histoquimico"
                            id="data_imuno_histoquimico"
                            class="form-control"
+                           min="{{ old('retorno_especialidade', optional($acompanhamento->retorno_especialidade)->format('Y-m-d')) }}"
                            value="{{ old('data_imuno_histoquimico', optional($acompanhamento->data_imuno_histoquimico)->format('Y-m-d')) }}"
-                           {{ old('imuno_histoquimico', $acompanhamento->imuno_histoquimico) ? 'required' : '' }}>
+                           {{ old('imuno_histoquimico', $acompanhamento->imuno_histoquimico) ? 'required' : '' }}
+                           onkeydown="return false;"
+                           onpaste="return false;"
+                           onclick="if (this.showPicker) this.showPicker();">
 
                     <small class="form-text text-muted">
-                        Informe a data do exame imuno-histoquímico.
+                        Informe a data de envio do exame imuno-histoquímico ao laboratório.
+                    </small>
+                </div>
+
+                <div id="campoDataResultadoImunoHistoquimico" class="form-group mt-3">
+                    <label for="data_resultado_imuno_histoquimico">
+                        Data do resultado Imuno-histoquímico
+                    </label>
+
+                    <input type="date"
+                           name="data_resultado_imuno_histoquimico"
+                           id="data_resultado_imuno_histoquimico"
+                           class="form-control"
+                           min="{{ old('data_imuno_histoquimico', optional($acompanhamento->data_imuno_histoquimico)->format('Y-m-d')) }}"
+                           value="{{ old('data_resultado_imuno_histoquimico', optional($acompanhamento->data_resultado_imuno_histoquimico)->format('Y-m-d')) }}"
+                           onkeydown="return false;"
+                           onpaste="return false;"
+                           onclick="if (this.showPicker) this.showPicker();">
+
+                    <small class="form-text text-muted">
+                        Informe quando o resultado do exame foi recebido pelo laboratório.
                     </small>
                 </div>
 
@@ -785,7 +833,21 @@
                             <option value="recusa_tratamento" {{ old('status_paciente', $acompanhamento->status_paciente) === 'recusa_tratamento' ? 'selected' : '' }}>Recusa do tratamento</option>
                             <option value="acompanhamento_outro_servico" {{ old('status_paciente', $acompanhamento->status_paciente) === 'acompanhamento_outro_servico' ? 'selected' : '' }}>Acompanhamento em outro serviço</option>
                             <option value="inativo_reavaliacao" {{ old('status_paciente', $acompanhamento->status_paciente) === 'inativo_reavaliacao' ? 'selected' : '' }}>Inativo por reavaliação</option>
+                            <option value="inativo_reavaliacao_imuno" {{ old('status_paciente', $acompanhamento->status_paciente) === 'inativo_reavaliacao_imuno' ? 'selected' : '' }}>Inativo por reavaliação - Imuno-histoquímico</option>
                         </select>
+
+                        <div id="alertaReavaliacao" class="alerta-reavaliacao mt-2 d-none" role="alert">
+                            <div class="d-flex align-items-start">
+                                <div class="alerta-reavaliacao-icon mr-2">
+                                    <i class="fas fa-info-circle"></i>
+                                </div>
+                                <div>
+                                    <strong>Atenção:</strong> ao selecionar <strong>Inativo por reavaliação</strong>,
+                                    o paciente será <strong>retirado da fila de Acompanhamento</strong> e passará para a
+                                    <strong>Fila de Reavaliação</strong>.
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -890,6 +952,7 @@
                                 'recusa_tratamento' => 'Recusa do tratamento',
                                 'acompanhamento_outro_servico' => 'Acompanhamento em outro serviço',
                                 'inativo_reavaliacao' => 'Inativo por reavaliação',
+                                'inativo_reavaliacao_imuno' => 'Inativo por reavaliação - Imuno-histoquímico',
                             ];
                         @endphp
 
@@ -905,11 +968,7 @@
                                         <div>
                                             <strong>
                                                 <i class="fas fa-clipboard-check mr-1"></i>
-                                                @if(!empty($dadosHistorico['presenca']))
-                                                    Retorno com o especialista
-                                                @else
-                                                    {{ $historico->etapa }}
-                                                @endif
+                                                {{ data_get($dadosHistorico, '_controle_fluxo.etapa_registrada', $historico->etapa) }}
                                             </strong>
                                             <div class="small text-muted mt-1">
                                                 {{ $historico->profissional?->nome ?? 'Profissional não informado' }}
@@ -944,6 +1003,33 @@
                                  aria-labelledby="headingHistorico{{ $historico->id }}"
                                  data-parent="#accordionHistoricoAcompanhamento">
                                 <div class="card-body p-3">
+                                    @php
+                                        $controleFluxoHistorico = $dadosHistorico['_controle_fluxo'] ?? [];
+                                    @endphp
+
+                                    @if(!empty($controleFluxoHistorico))
+                                        <div class="row mb-3">
+                                            <div class="col-12 col-lg-4 mb-2">
+                                                <div class="border rounded p-2 h-100">
+                                                    <div class="small text-muted">Etapa registrada</div>
+                                                    <strong>{{ $controleFluxoHistorico['etapa_registrada'] ?? $historico->etapa }}</strong>
+                                                </div>
+                                            </div>
+                                            <div class="col-12 col-lg-4 mb-2">
+                                                <div class="border rounded p-2 h-100">
+                                                    <div class="small text-muted">Onde parou / situação</div>
+                                                    <strong>{{ $controleFluxoHistorico['situacao_fluxo'] ?? 'Não informado' }}</strong>
+                                                </div>
+                                            </div>
+                                            <div class="col-12 col-lg-4 mb-2">
+                                                <div class="border rounded p-2 h-100">
+                                                    <div class="small text-muted">Próxima etapa</div>
+                                                    <strong>{{ $controleFluxoHistorico['proxima_etapa'] ?? 'Não informada' }}</strong>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @endif
+
                                     <div class="row">
                                         @if(!empty($dadosHistorico['data_biopsia']))
                                             <div class="col-12 col-md-6 col-lg-4 mb-3">
@@ -1031,8 +1117,15 @@
 
                                         @if(!empty($dadosHistorico['data_imuno_histoquimico']))
                                             <div class="col-12 col-md-6 col-lg-4 mb-3">
-                                                <div class="small text-muted">Data do Imuno-histoquímico</div>
+                                                <div class="small text-muted">Data de Envio ao Laboratório</div>
                                                 <strong>{{ $formatarDataHistorico($dadosHistorico['data_imuno_histoquimico']) }}</strong>
+                                            </div>
+                                        @endif
+
+                                        @if(!empty($dadosHistorico['data_resultado_imuno_histoquimico']))
+                                            <div class="col-12 col-md-6 col-lg-4 mb-3">
+                                                <div class="small text-muted">Data do Resultado Imuno-histoquímico</div>
+                                                <strong>{{ $formatarDataHistorico($dadosHistorico['data_resultado_imuno_histoquimico']) }}</strong>
                                             </div>
                                         @endif
 
@@ -1155,78 +1248,84 @@
 @stop
 
 @section('css')
+
 <style>
     /* =========================================================
-       PROTOCOLO DE PRÓSTATA - ACOMPANHAMENTO
-       Somente apresentação visual. Regras, campos e JS preservados.
+       PADRÃO VISUAL SIS20
+       Ajustes exclusivamente visuais.
+       Rotas, campos, IDs, regras, Blade e JavaScript preservados.
        ========================================================= */
 
     .content-wrapper {
-        background: #f4f6f9 !important;
+        background: #f8fafc !important;
     }
 
     .content-header {
-        padding-bottom: 8px !important;
+        padding-bottom: 7px !important;
     }
 
-    /* ---------- Cabeçalho ---------- */
-    .prostata-page-header {
+    /* =========================================================
+       CABEÇALHO
+       ========================================================= */
+
+    .prostata-page-header,
+    .content-header > .d-flex {
+        gap: 16px;
+        margin-bottom: 10px;
+    }
+
+    .prostata-page-header h1,
+    .content-header h1 {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 18px;
-        margin-bottom: 14px;
-    }
-
-    .prostata-page-title {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        min-width: 0;
-    }
-
-    .prostata-page-title .title-icon {
-        width: 46px;
-        height: 46px;
-        flex: 0 0 46px;
-        border-radius: 10px;
-        background: #eaf3ff;
-        color: #007bff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-    }
-
-    .prostata-page-title h1 {
-        margin: 0;
-        color: #172b4d;
-        font-size: 25px;
+        margin: 0 0 3px !important;
+        color: #172554;
+        font-size: 24px;
         font-weight: 700;
-        line-height: 1.15;
+        line-height: 1.2;
     }
 
-    .prostata-page-title p {
-        margin: 4px 0 0;
-        color: #6c7a89;
+    .prostata-page-header h1 i,
+    .content-header h1 i {
+        color: #0d6efd;
+        font-size: 18px;
+        margin-right: 8px !important;
+    }
+
+    .prostata-page-header p,
+    .content-header p {
+        margin: 0 !important;
+        color: #64748b !important;
         font-size: 12px;
+        line-height: 1.4;
     }
 
-    .prostata-page-header .btn {
-        height: 36px;
-        padding: 8px 14px;
-        border-radius: 5px;
+    .prostata-page-header .btn,
+    .content-header .btn {
+        min-height: 36px;
+        padding: 7px 14px;
+        border-radius: 6px;
         font-size: 12px;
-        font-weight: 600;
-        white-space: nowrap;
+        font-weight: 700;
+        line-height: 1.4;
+        transition: transform .16s ease, box-shadow .16s ease;
     }
 
-    /* ---------- Cards ---------- */
+    .prostata-page-header .btn:hover,
+    .content-header .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 9px rgba(15, 23, 42, .12);
+    }
+
+    /* =========================================================
+       CARDS
+       ========================================================= */
+
     .content .card {
-        margin-bottom: 14px;
-        border-radius: 7px !important;
-        border-width: 1px;
-        box-shadow: 0 2px 7px rgba(0, 0, 0, .055);
+        margin-bottom: 10px;
+        border: 1px solid #dbe4ee !important;
+        border-radius: 9px !important;
+        box-shadow: 0 2px 7px rgba(15, 23, 42, .05);
         overflow: hidden;
     }
 
@@ -1236,239 +1335,305 @@
 
     .content .card .card-header {
         min-height: 50px;
-        padding: 10px 14px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        background: #fff;
-        border-bottom: 1px solid #e5e9ed;
+        gap: 10px;
+        padding: 9px 14px;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        border-bottom: 1px solid #dbe4ee;
     }
 
     .content .card .card-title {
         margin: 0;
-        color: #172b4d;
-        font-size: 14px;
+        color: #172554;
+        font-size: 15px;
         font-weight: 700;
+        line-height: 1.25;
     }
 
     .content .card .card-title i {
-        color: #007bff;
+        color: #0d6efd;
+        font-size: 13px;
     }
 
     .content .card .card-body {
         padding: 14px;
+        font-size: 12.5px;
     }
 
     .content .card .card-footer {
-        padding: 11px 14px;
-        background: #fafbfc;
-        border-top: 1px solid #e5e9ed;
+        padding: 10px 14px;
+        background: #f8fafc;
+        border-top: 1px solid #dbe4ee;
     }
 
-    /* ---------- Identificação ---------- */
-    .prostata-paciente-info .info-box {
-        min-height: 70px;
+    /* =========================================================
+       IDENTIFICAÇÃO DO PACIENTE
+       ========================================================= */
+
+    .content .info-box {
+        min-height: 72px;
         margin-bottom: 8px;
-        border: 1px solid #e0e5ea;
-        border-radius: 6px;
+        border: 1px solid #dbe4ee;
+        border-radius: 8px;
         background: #fff !important;
         box-shadow: none;
+        overflow: hidden;
+        transition: transform .16s ease, box-shadow .16s ease;
     }
 
-    .prostata-paciente-info .info-box-icon {
-        width: 52px;
-        min-width: 52px;
-        font-size: 18px;
+    .content .info-box:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(15, 23, 42, .06);
     }
 
-    .prostata-paciente-info .info-box-content {
+    .content .info-box-icon {
+        width: 48px;
+        min-width: 48px;
+        font-size: 16px;
+        transition: transform .16s ease;
+    }
+
+    .content .info-box:hover .info-box-icon {
+        transform: scale(1.05);
+    }
+
+    .content .info-box .info-box-content {
         min-width: 0;
-        padding: 7px 9px;
+        padding: 8px 10px;
     }
 
-    .prostata-paciente-info .info-box-text {
-        color: #6c7a89;
-        font-size: 10px;
-        font-weight: 600;
+    .content .info-box .info-box-text {
+        margin-bottom: 2px;
+        color: #64748b;
+        font-size: 10.5px;
+        font-weight: 700;
+        line-height: 1.3;
         text-transform: uppercase;
-        letter-spacing: .15px;
     }
 
-    .prostata-paciente-info .info-box-number {
-        color: #172b4d;
-        font-size: 12px;
+    .content .info-box .info-box-number {
+        color: #172554;
+        font-size: 12.5px;
+        font-weight: 700;
         line-height: 1.35;
         overflow-wrap: anywhere;
     }
 
-    .prostata-status-badge {
-        border-radius: 4px;
-        padding: 5px 8px;
-        font-size: 10px;
+    /* =========================================================
+       ALERTAS
+       ========================================================= */
+
+    .content .alert {
+        margin-bottom: 10px;
+        padding: 9px 12px;
+        border-radius: 7px;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .content .alert strong {
         font-weight: 700;
     }
 
-    /* ---------- Alertas ---------- */
-    .content .alert {
-        border-radius: 6px;
-        margin-bottom: 12px;
-        font-size: 12px;
-    }
+    /* =========================================================
+       SITUAÇÃO DA BIÓPSIA / BLOCOS DE INFORMAÇÃO
+       ========================================================= */
 
-    .prostata-anticoagulante {
-        padding: 10px 12px;
-    }
-
-    /* ---------- Situação da biópsia ---------- */
-    .prostata-biopsia-box {
-        min-height: 88px;
-        padding: 12px !important;
-        border: 1px solid #e0e5ea !important;
-        border-radius: 6px !important;
+    .content .card .border.rounded {
+        border-color: #dbe4ee !important;
+        border-radius: 7px !important;
         background: #fff;
     }
 
-    .prostata-biopsia-box .small {
-        margin-bottom: 6px !important;
-        color: #7b8794 !important;
-        font-size: 10px;
-        font-weight: 600;
-        text-transform: uppercase;
-    }
-
-    .prostata-biopsia-box .h5 {
-        margin-bottom: 0 !important;
-        font-size: 14px;
-        line-height: 1.35;
-    }
-
-    .badge-lg {
-        display: inline-flex;
-        align-items: center;
-        border-radius: 5px;
-        font-size: 10px !important;
+    .content .card .border.rounded .small {
+        color: #64748b !important;
+        font-size: 11px;
+        font-weight: 700;
         line-height: 1.3;
     }
 
-    /* ---------- Tabelas ---------- */
-    .table-responsive {
-        border-radius: 0 0 6px 6px;
+    .content .card .border.rounded .h5 {
+        color: #334155;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.35;
     }
+
+    .badge,
+    .badge-lg {
+        border-radius: 5px;
+        padding: 5px 7px;
+        font-size: 11px !important;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    /* =========================================================
+       TABELAS
+       ========================================================= */
 
     .content .table {
         margin-bottom: 0;
-        color: #243b53;
-        font-size: 11px;
+        color: #334155;
+        font-size: 12.5px;
     }
 
     .content .table thead th {
-        padding: 10px 9px;
-        background: #f7f9fb;
-        color: #243b53;
+        padding: 8px 9px;
+        background: #eef4f9;
+        color: #334155;
         border-top: 0;
-        border-bottom: 1px solid #dce2e8;
-        font-size: 10px;
+        border-bottom: 1px solid #dbe4ee;
+        font-size: 11.5px;
         font-weight: 700;
+        line-height: 1.3;
+        vertical-align: middle;
         white-space: nowrap;
     }
 
     .content .table tbody td {
-        padding: 9px;
-        border-color: #e1e6eb;
+        padding: 8px 9px;
+        border-color: #e0e7ef;
         vertical-align: middle;
+        line-height: 1.4;
+    }
+
+    .content .table tbody tr {
+        transition: background-color .15s ease;
     }
 
     .content .table tbody tr:hover {
         background: #f8fbff;
     }
 
-    .content .table .badge {
-        border-radius: 4px;
-        padding: 5px 7px;
-        font-size: 9px;
-        font-weight: 700;
+    .table-responsive {
+        border-radius: 0 0 8px 8px;
     }
 
-    /* ---------- Registro do acompanhamento ---------- */
-    #formAcompanhamento .card-body {
-        padding-bottom: 13px;
-    }
+    /* =========================================================
+       FORMULÁRIO DE ACOMPANHAMENTO
+       ========================================================= */
 
     #formAcompanhamento label {
-        color: #34495e;
         margin-bottom: 5px;
-        font-size: 11px;
-        font-weight: 700;
-    }
-
-    #formAcompanhamento .form-control {
-        min-height: 36px;
-        border-color: #cbd5df;
-        border-radius: 5px;
+        color: #334155;
         font-size: 12px;
-        box-shadow: none;
+        font-weight: 700;
+        line-height: 1.3;
     }
 
-    #formAcompanhamento .form-control:focus {
-        border-color: #80bdff;
-        box-shadow: 0 0 0 .12rem rgba(0,123,255,.10);
+    #formAcompanhamento .form-control,
+    #formAcompanhamento select {
+        min-height: 38px;
+        border: 1px solid #cbd7e3;
+        border-radius: 6px;
+        color: #334155;
+        font-size: 12px;
+        line-height: 1.4;
+        box-shadow: none;
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    #formAcompanhamento .form-control:focus,
+    #formAcompanhamento select:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 .15rem rgba(13, 110, 253, .12);
+    }
+
+    .alerta-reavaliacao {
+        display: block;
+        padding: 9px 12px;
+        border: 1px solid #f6d58a;
+        border-left: 4px solid #f59e0b;
+        border-radius: 6px;
+        background: #fffbeb;
+        color: #7c4a03;
+        font-size: 11.5px;
+        line-height: 1.45;
+    }
+
+    .alerta-reavaliacao-icon {
+        color: #d97706;
+        font-size: 15px;
+        line-height: 1.3;
+    }
+
+    #formAcompanhamento textarea.form-control {
+        min-height: 92px;
+        resize: vertical;
     }
 
     #formAcompanhamento .form-text {
-        font-size: 9px;
-        line-height: 1.35;
-    }
-
-    #dadosBiopsiaRealizada {
-        margin-top: 4px;
-        padding: 12px !important;
-        border: 1px solid #dfe5ea !important;
-        background: #f9fbfd;
-    }
-
-    #dadosBiopsiaRealizada .form-group,
-    #campoResultadoBiopsia .form-group,
-    #campoOncologia .form-group,
-    #camposResultadoInconclusivo .form-group,
-    #campoMotivoPresenca .form-group {
-        margin-bottom: 10px;
+        color: #64748b !important;
+        font-size: 11px;
+        line-height: 1.4;
     }
 
     #formAcompanhamento .border-top {
-        border-color: #e4e8ec !important;
+        border-color: #dbe4ee !important;
     }
 
     #formAcompanhamento h5 {
-        color: #172b4d;
-        font-size: 13px;
+        color: #173b68;
+        font-size: 14px;
         font-weight: 700;
+        line-height: 1.3;
+    }
+
+    #formAcompanhamento h5 i {
+        color: #0d6efd;
+    }
+
+    #dadosBiopsiaRealizada {
+        padding: 12px !important;
+        border-color: #dbe4ee !important;
+        border-radius: 7px !important;
+        background: #f8fafc;
     }
 
     #formAcompanhamento .card-footer .btn {
-        min-height: 35px;
-        padding: 7px 13px;
-        border-radius: 5px;
-        font-size: 11px;
-        font-weight: 600;
+        min-height: 36px;
+        padding: 7px 14px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        transition: transform .16s ease, box-shadow .16s ease;
     }
 
-    /* ---------- Histórico ---------- */
-    #accordionHistoricoAcompanhamento .card {
+    #formAcompanhamento .card-footer .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 9px rgba(15, 23, 42, .12);
+    }
+
+    /* =========================================================
+       HISTÓRICO DO ACOMPANHAMENTO
+       ========================================================= */
+
+    #accordionHistoricoAcompanhamento > .card {
         margin-bottom: 7px;
-        border: 1px solid #e0e5ea !important;
+        border: 1px solid #dbe4ee !important;
+        border-radius: 7px !important;
         box-shadow: none;
     }
 
     #accordionHistoricoAcompanhamento .card-header {
         min-height: 0;
         padding: 0;
-        background: #fbfcfd;
+        background: #f8fafc;
     }
 
     #accordionHistoricoAcompanhamento .btn-link {
-        color: #172b4d;
+        color: #173b68;
         font-size: 12px;
+        font-weight: 700;
         text-decoration: none !important;
+    }
+
+    #accordionHistoricoAcompanhamento .btn-link:hover {
+        color: #0d6efd;
+        background: #f1f7ff;
     }
 
     #accordionHistoricoAcompanhamento .card-body {
@@ -1477,207 +1642,218 @@
     }
 
     #accordionHistoricoAcompanhamento .small {
-        font-size: 10px;
+        color: #64748b !important;
+        font-size: 11px;
+        line-height: 1.35;
     }
 
-    /* ---------- Evoluções ---------- */
-    #cardEvolucoes .card-body {
-        padding: 14px;
+    #accordionHistoricoAcompanhamento .card-body strong {
+        color: #334155;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    /* =========================================================
+       EVOLUÇÕES
+       ========================================================= */
+
+    #cardEvolucoes .card-header {
+        flex-wrap: wrap;
+    }
+
+    #btnNovaEvolucao {
+        min-height: 36px;
+        padding: 7px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 700;
     }
 
     #formNovaEvolucao {
-        border-color: #dfe5ea !important;
-        background: #f9fbfd;
+        padding: 12px !important;
+        border-color: #dbe4ee !important;
+        border-radius: 7px !important;
+        background: #f8fafc;
     }
 
-    #formNovaEvolucao .form-control {
-        border-radius: 5px;
-        border-color: #cbd5df;
+    #formNovaEvolucao label {
+        color: #334155;
         font-size: 12px;
+        font-weight: 700;
+    }
+
+    #formNovaEvolucao textarea {
+        min-height: 92px;
+        border: 1px solid #cbd7e3;
+        border-radius: 6px;
+        font-size: 12px;
+        line-height: 1.4;
     }
 
     #formNovaEvolucao .btn {
-        border-radius: 5px;
-        font-size: 11px;
+        min-height: 36px;
+        padding: 7px 14px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 700;
     }
 
     .prostata-timeline {
         position: relative;
-        padding-left: 28px;
-    }
-
-    .prostata-timeline::before {
-        content: '';
-        position: absolute;
-        left: 9px;
-        top: 0;
-        bottom: 0;
-        width: 2px;
-        background: #dfe5ea;
     }
 
     .prostata-evolucao-item {
         position: relative;
-        margin-bottom: 12px;
+        display: flex;
+        gap: 10px;
+        margin-bottom: 10px;
     }
 
     .prostata-evolucao-marker {
-        position: absolute;
-        left: -28px;
-        top: 12px;
-        width: 20px;
-        height: 20px;
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+        margin-top: 2px;
         border-radius: 50%;
+        background: #eaf3ff;
+        color: #0d6efd;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #17a2b8;
-        color: #fff;
-        font-size: 9px;
-        z-index: 1;
-        box-shadow: 0 0 0 3px #f4f6f9;
+        font-size: 13px;
+        transition: transform .16s ease;
+    }
+
+    .prostata-evolucao-item:hover .prostata-evolucao-marker {
+        transform: scale(1.06);
     }
 
     .prostata-evolucao-card {
-        padding: 12px 14px;
-        border: 1px solid #dfe5ea;
-        border-radius: 6px;
+        flex: 1;
+        min-width: 0;
+        padding: 11px 12px;
+        border: 1px solid #dbe4ee;
+        border-radius: 8px;
         background: #fff;
-        box-shadow: none;
+        transition: box-shadow .16s ease, border-color .16s ease;
+    }
+
+    .prostata-evolucao-item:hover .prostata-evolucao-card {
+        border-color: #cbd7e3;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, .06);
     }
 
     .prostata-evolucao-toggle {
-        color: #172b4d;
+        color: #173b68 !important;
         font-size: 12px;
+        font-weight: 700;
         text-decoration: none !important;
     }
 
+    .prostata-evolucao-toggle:hover {
+        color: #0d6efd !important;
+    }
+
     .prostata-evolucao-text {
-        padding-top: 10px;
-        border-top: 1px solid #eef1f4;
-        color: #34495e;
+        padding: 10px 11px;
+        border-left: 3px solid #0d6efd;
+        border-radius: 0 6px 6px 0;
+        background: #f8fafc;
+        color: #334155;
         font-size: 12px;
         line-height: 1.55;
-        white-space: pre-wrap;
+        white-space: pre-line;
     }
 
-    /* ---------- Ajustes gerais ---------- */
-    .content .text-muted {
-        color: #7b8794 !important;
-    }
+    /* =========================================================
+       RESPONSIVO
+       ========================================================= */
 
-    .content .card-tools .badge {
-        border-radius: 4px;
-        padding: 5px 8px;
-        font-size: 9px;
-    }
+    @media (max-width: 767.98px) {
+        .prostata-page-header,
+        .content-header > .d-flex {
+            align-items: flex-start !important;
+        }
 
-    @media (max-width: 991.98px) {
-        .prostata-page-title h1 {
+        .prostata-page-header h1,
+        .content-header h1 {
             font-size: 22px;
         }
 
-        .prostata-paciente-info .info-box-number {
+        .prostata-page-header p,
+        .content-header p {
             font-size: 11px;
         }
-    }
 
-    @media (max-width: 767.98px) {
-        .prostata-page-header {
-            align-items: flex-start;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .prostata-page-title {
-            width: 100%;
-        }
-
-        .prostata-page-header > div:last-child {
-            width: 100%;
-        }
-
-        .prostata-page-header .btn {
+        .prostata-page-header .btn,
+        .content-header .btn {
             width: 100%;
         }
 
         .content .card .card-header {
-            min-height: 48px;
-            padding: 9px 11px;
+            padding: 9px 12px;
         }
 
         .content .card .card-body {
-            padding: 11px;
+            padding: 12px;
         }
 
-        .prostata-biopsia-box {
-            min-height: 80px;
+        .content .card .card-footer {
+            padding: 10px 12px;
         }
 
-        .content .table {
-            min-width: 760px;
+        .content .info-box {
+            min-height: 68px;
         }
 
-        #formAcompanhamento .card-footer .btn {
-            width: 100%;
-        }
-
-        #formAcompanhamento .card-footer {
+        #formAcompanhamento .card-footer,
+        #formNovaEvolucao .d-flex {
             gap: 7px;
         }
 
-        .prostata-evolucao-card {
-            padding: 11px 12px;
+        #formAcompanhamento .card-footer .btn,
+        #formNovaEvolucao .d-flex .btn {
+            width: 100%;
+            margin-right: 0 !important;
+        }
+
+        .prostata-evolucao-item {
+            gap: 7px;
         }
     }
 
     @media (max-width: 575.98px) {
-        .prostata-page-title .title-icon {
-            width: 40px;
-            height: 40px;
-            flex-basis: 40px;
-            font-size: 18px;
-        }
-
-        .prostata-page-title h1 {
+        .prostata-page-header h1,
+        .content-header h1 {
             font-size: 20px;
         }
 
-        .prostata-page-title p {
-            font-size: 11px;
-        }
-
-        .content .card .card-title {
-            font-size: 13px;
-        }
-
-        .prostata-paciente-info .info-box {
-            min-height: 64px;
-        }
-
-        .prostata-paciente-info .info-box-icon {
-            width: 46px;
-            min-width: 46px;
+        .prostata-page-header h1 i,
+        .content-header h1 i {
             font-size: 16px;
         }
 
-        .prostata-paciente-info .info-box-content {
-            padding: 6px 8px;
+        .content .card .card-title {
+            font-size: 14px;
         }
 
         .content .table {
-            font-size: 10px;
+            font-size: 12px;
         }
 
-        .prostata-timeline {
-            padding-left: 24px;
+        .content .table thead th {
+            font-size: 11px;
         }
 
         .prostata-evolucao-marker {
-            left: -24px;
+            width: 28px;
+            height: 28px;
+            flex-basis: 28px;
+            font-size: 11px;
         }
     }
 </style>
+
 @stop
 
 @section('js')
@@ -1693,7 +1869,8 @@
                     confirmButtonText: 'OK',
                     confirmButtonColor: '#007bff'
                 });
-            </script>
+            });
+        </script>
         @endif
 
     <script>
@@ -1774,6 +1951,11 @@
                         .prop('disabled', true)
                         .prop('required', false)
                         .val('');
+                    $('#campoDataResultadoImunoHistoquimico').addClass('d-none');
+                    $('#data_resultado_imuno_histoquimico')
+                        .prop('disabled', true)
+                        .prop('required', false)
+                        .val('');
                 }
 
                 if (!presenca) {
@@ -1795,6 +1977,11 @@
                         .prop('checked', false);
                     $('#campoDataImunoHistoquimico').addClass('d-none');
                     $('#data_imuno_histoquimico')
+                        .prop('disabled', true)
+                        .prop('required', false)
+                        .val('');
+                    $('#campoDataResultadoImunoHistoquimico').addClass('d-none');
+                    $('#data_resultado_imuno_histoquimico')
                         .prop('disabled', true)
                         .prop('required', false)
                         .val('');
@@ -1833,6 +2020,11 @@
                         .prop('disabled', true)
                         .prop('required', false)
                         .val('');
+                    $('#campoDataResultadoImunoHistoquimico').addClass('d-none');
+                    $('#data_resultado_imuno_histoquimico')
+                        .prop('disabled', true)
+                        .prop('required', false)
+                        .val('');
                 } else if (presenca === 'sim' && resultadoBiopsia === 'inconclusivo') {
 
                     $('#campoOncologia').addClass('d-none');
@@ -1846,9 +2038,18 @@
                         $('#data_imuno_histoquimico')
                             .prop('disabled', false)
                             .prop('required', true);
+                        $('#campoDataResultadoImunoHistoquimico').removeClass('d-none');
+                        $('#data_resultado_imuno_histoquimico')
+                            .prop('disabled', false)
+                            .prop('required', false);
                     } else {
                         $('#campoDataImunoHistoquimico').addClass('d-none');
                         $('#data_imuno_histoquimico')
+                            .prop('disabled', true)
+                            .prop('required', false)
+                            .val('');
+                        $('#campoDataResultadoImunoHistoquimico').addClass('d-none');
+                        $('#data_resultado_imuno_histoquimico')
                             .prop('disabled', true)
                             .prop('required', false)
                             .val('');
@@ -1870,6 +2071,11 @@
                         .prop('disabled', true)
                         .prop('required', false)
                         .val('');
+                    $('#campoDataResultadoImunoHistoquimico').addClass('d-none');
+                    $('#data_resultado_imuno_histoquimico')
+                        .prop('disabled', true)
+                        .prop('required', false)
+                        .val('');
                 }
 
                 // Realizou = NÃO mantém o motivo da não realização.
@@ -1886,13 +2092,32 @@
                 atualizarCamposBiopsia();
             });
 
-            $('#data_resultado_biopsia').on('change input', function () {
+            // A Data Resultado Biópsia deve ser selecionada pelo calendário.
+            // Impede a digitação manual para evitar que ano/mês/dia sejam resetados.
+            $('#data_resultado_biopsia').on('click', function () {
+                if (this.disabled) {
+                    return;
+                }
+
+                if (typeof this.showPicker === 'function') {
+                    this.showPicker();
+                }
+            });
+
+            $('#data_resultado_biopsia').on('keydown paste', function (event) {
+                event.preventDefault();
+            });
+
+            $('#data_resultado_biopsia').on('blur', function () {
                 const dataSelecionada = $(this).val();
                 const dataMinimaResultado = @json($dataMinimaResultadoBiopsia);
 
-                if (dataSelecionada && dataMinimaResultado &&
-                    dataSelecionada < dataMinimaResultado) {
+                // Não valida enquanto a data estiver incompleta.
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(dataSelecionada)) {
+                    return;
+                }
 
+                if (dataMinimaResultado && dataSelecionada < dataMinimaResultado) {
                     $(this).val('');
 
                     if (typeof Swal !== 'undefined') {
@@ -1926,9 +2151,18 @@
                     $('#data_imuno_histoquimico')
                         .prop('disabled', false)
                         .prop('required', true);
+                    $('#campoDataResultadoImunoHistoquimico').removeClass('d-none');
+                    $('#data_resultado_imuno_histoquimico')
+                        .prop('disabled', false)
+                        .prop('required', false);
                 } else {
                     $('#campoDataImunoHistoquimico').addClass('d-none');
                     $('#data_imuno_histoquimico')
+                        .prop('disabled', true)
+                        .prop('required', false)
+                        .val('');
+                    $('#campoDataResultadoImunoHistoquimico').addClass('d-none');
+                    $('#data_resultado_imuno_histoquimico')
                         .prop('disabled', true)
                         .prop('required', false)
                         .val('');
@@ -1950,14 +2184,7 @@
                     $('#campoAgendadoOncologia').addClass('d-none');
                     $('#agendado_oncologia').prop('disabled', true).val('');
 
-                    if (typeof Swal !== 'undefined') {
-                        Swal.fire({
-                            icon: 'warning',
-                            title: 'Alta do paciente',
-                            text: 'O paciente será inativado por Alta assim que o acompanhamento for gravado.',
-                            confirmButtonText: 'OK'
-                        });
-                    }
+                    // A confirmação da alta será exibida ao salvar o formulário.
                 } else {
                     $('#campoSolicitadoEm').addClass('d-none');
                     $('#solicitado_em').prop('disabled', true).val('');
@@ -1991,6 +2218,7 @@
                 const dataResultado = $('#data_resultado_biopsia').val();
                 const retornoEspecialidade = $('#retorno_especialidade').val();
                 const solicitadoEm = $('#solicitado_em').val();
+                const dataEnvioImuno = $('#data_imuno_histoquimico').val();
 
                 $('#data_resultado_biopsia').attr(
                     'min',
@@ -2011,6 +2239,16 @@
                     'min',
                     solicitadoEm || retornoEspecialidade || dataResultado || ''
                 );
+
+                $('#data_imuno_histoquimico').attr(
+                    'min',
+                    retornoEspecialidade || ''
+                );
+
+                $('#data_resultado_imuno_histoquimico').attr(
+                    'min',
+                    dataEnvioImuno || ''
+                );
             }
 
             $('#solicitado_em').on('change input', function () {
@@ -2018,7 +2256,18 @@
                 atualizarMinimosDatas();
             });
 
-            $('#data_resultado_biopsia, #retorno_especialidade').on('change input', function () {
+            // A Data Resultado Biópsia não deve ter o atributo min
+            // recalculado durante a digitação, pois o controle nativo
+            // de data pode zerar mês e dia enquanto o ano é informado.
+            $('#data_resultado_biopsia').on('change', function () {
+                atualizarMinimosDatas();
+            });
+
+            $('#retorno_especialidade').on('change input', function () {
+                atualizarMinimosDatas();
+            });
+
+            $('#data_imuno_histoquimico').on('change', function () {
                 atualizarMinimosDatas();
             });
 
@@ -2039,6 +2288,45 @@
             }
 
             atualizarCamposBiopsia();
+
+            /*
+             * Retorno específico do Imuno-histoquímico:
+             * o paciente volta exatamente para a etapa em que parou.
+             * A Data de envio ao Laboratório permanece preenchida e
+             * somente a Data do resultado fica pendente para preenchimento.
+             */
+            if (@json($retomarImunoPendente)) {
+                $('#realizou_biopsia').val('1');
+                $('#dadosBiopsiaRealizada').removeClass('d-none');
+                $('#data_resultado_biopsia').prop('disabled', false);
+
+                $('#retorno_especialidade').prop('disabled', false);
+                $('#presenca').prop('disabled', false);
+                $('#resultado_biopsia').prop('disabled', false).val('inconclusivo');
+
+                $('#campoOncologia').addClass('d-none');
+                $('#oncologia').prop('disabled', true);
+                $('#campoSolicitadoEm').addClass('d-none');
+                $('#solicitado_em').prop('disabled', true);
+                $('#campoAgendadoOncologia').addClass('d-none');
+                $('#agendado_oncologia').prop('disabled', true);
+
+                $('#camposResultadoInconclusivo').removeClass('d-none');
+                $('#imuno_histoquimico')
+                    .prop('disabled', false)
+                    .prop('checked', true);
+
+                $('#campoDataImunoHistoquimico').removeClass('d-none');
+                $('#data_imuno_histoquimico')
+                    .prop('disabled', false)
+                    .prop('required', true);
+
+                $('#campoDataResultadoImunoHistoquimico').removeClass('d-none');
+                $('#data_resultado_imuno_histoquimico')
+                    .prop('disabled', false)
+                    .prop('required', false);
+            }
+
             atualizarMinimosDatas();
 
             // Ao retornar para a tela após um salvamento normal,
@@ -2123,7 +2411,24 @@
                     $('#areaJustificativa').addClass('d-none');
                     $('#justificativa').val('');
                 }
+
+                if ($(this).val() === 'inativo_reavaliacao') {
+                    $('#alertaReavaliacao').removeClass('d-none');
+                    $('#alertaReavaliacao').find('strong').first().next().text(' ao selecionar Inativo por reavaliação, o paciente será retirado da fila de Acompanhamento e passará para a Fila de Reavaliação.');
+                } else if ($(this).val() === 'inativo_reavaliacao_imuno') {
+                    $('#alertaReavaliacao').removeClass('d-none');
+                    $('#alertaReavaliacao').find('div').last().html('<strong>Atenção:</strong> ao selecionar <strong>Inativo por reavaliação - Imuno-histoquímico</strong>, o paciente será retirado da fila de Acompanhamento e passará para a <strong>Fila de Reavaliação</strong> com motivo <strong>Imuno-histoquímico</strong>.');
+                } else {
+                    $('#alertaReavaliacao').addClass('d-none');
+                }
             });
+
+            // Mantém o aviso visível caso o formulário seja carregado
+            // com qualquer status de reavaliação já selecionado.
+            if ($('#status_paciente').val() === 'inativo_reavaliacao'
+                || $('#status_paciente').val() === 'inativo_reavaliacao_imuno') {
+                $('#alertaReavaliacao').removeClass('d-none');
+            }
 
             $('#btnSalvarAcompanhamento').on('click', function () {
                 $('#formAcompanhamento').trigger('submit');
@@ -2139,17 +2444,42 @@
                 // Ao enviar para a fila de Reavaliação, mantém a confirmação
                 // específica já existente.
                 if (
-                    statusPaciente === 'inativo_reavaliacao'
+                    $('#data_imuno_histoquimico').val()
+                    && !$('#data_resultado_imuno_histoquimico').val()
+                    && statusPaciente !== 'inativo_reavaliacao_imuno'
+                ) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Status obrigatório',
+                            text: 'Ao preencher a Data de envio ao Laboratório, selecione o status "Inativo por reavaliação - Imuno-histoquímico".',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+
+                    $('#status_paciente').focus();
+                    return false;
+                }
+
+                if (
+                    (statusPaciente === 'inativo_reavaliacao'
+                    || statusPaciente === 'inativo_reavaliacao_imuno')
                     && !confirmacaoReavaliacaoEmAndamento
                 ) {
                     if (typeof Swal === 'undefined') {
                         return false;
                     }
 
+                    const ehReavaliacaoImuno = statusPaciente === 'inativo_reavaliacao_imuno';
+
                     Swal.fire({
                         icon: 'warning',
-                        title: 'Enviar para Reavaliação?',
-                        text: 'Ao salvar, o paciente será retirado do Acompanhamento e enviado para a fila de Reavaliação.',
+                        title: ehReavaliacaoImuno
+                            ? 'Enviar para Reavaliação por Imuno-histoquímico?'
+                            : 'Enviar para Reavaliação?',
+                        text: ehReavaliacaoImuno
+                            ? 'Ao salvar, o paciente será retirado do Acompanhamento e enviado para a Fila de Reavaliação com motivo Imuno-histoquímico.'
+                            : 'Ao salvar, o paciente será retirado do Acompanhamento e enviado para a fila de Reavaliação.',
                         showCancelButton: true,
                         confirmButtonText: 'Sim, enviar para Reavaliação',
                         cancelButtonText: 'Cancelar',
@@ -2159,36 +2489,6 @@
                     }).then(function (result) {
                         if (result.isConfirmed) {
                             confirmacaoReavaliacaoEmAndamento = true;
-                            form.requestSubmit();
-                        }
-                    });
-
-                    return false;
-                }
-
-                // Para os demais salvamentos do Acompanhamento, usa o mesmo
-                // SweetAlert de confirmação utilizado na tela de Regulação.
-                if (
-                    statusPaciente !== 'inativo_reavaliacao'
-                    && !confirmacaoSalvamentoEmAndamento
-                ) {
-                    if (typeof Swal === 'undefined') {
-                        return false;
-                    }
-
-                    Swal.fire({
-                        icon: 'question',
-                        title: 'Confirmar salvamento?',
-                        text: 'Deseja realmente salvar este registro?',
-                        showCancelButton: true,
-                        confirmButtonText: 'Sim, salvar',
-                        cancelButtonText: 'Cancelar',
-                        confirmButtonColor: '#007bff',
-                        cancelButtonColor: '#6c757d',
-                        reverseButtons: true
-                    }).then(function (result) {
-                        if (result.isConfirmed) {
-                            confirmacaoSalvamentoEmAndamento = true;
                             form.requestSubmit();
                         }
                     });
@@ -2276,7 +2576,48 @@
                         Swal.fire({
                             icon: 'warning',
                             title: 'Data obrigatória',
-                            text: 'Informe a data do imuno-histoquímico antes de salvar.',
+                            text: 'Informe a data de envio do imuno-histoquímico ao laboratório antes de salvar.',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+
+                    return false;
+                }
+
+                const dataEnvioImuno = $('#data_imuno_histoquimico').val();
+                const dataResultadoImuno = $('#data_resultado_imuno_histoquimico').val();
+
+                if (
+                    dataEnvioImuno
+                    && retornoEspecialidade
+                    && dataEnvioImuno < retornoEspecialidade
+                ) {
+                    $('#data_imuno_histoquimico').focus();
+
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Data inválida',
+                            text: 'A data de envio ao laboratório não pode ser anterior à data do retorno com a especialidade.',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+
+                    return false;
+                }
+
+                if (
+                    dataEnvioImuno
+                    && dataResultadoImuno
+                    && dataResultadoImuno < dataEnvioImuno
+                ) {
+                    $('#data_resultado_imuno_histoquimico').focus();
+
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Data inválida',
+                            text: 'A data do resultado do imuno-histoquímico não pode ser anterior à data de envio ao laboratório.',
                             confirmButtonText: 'OK'
                         });
                     }
@@ -2286,6 +2627,42 @@
 
                 if (realizou === '0' && !$('#motivo_nao_realizacao').val()) {
                     $('#motivo_nao_realizacao').focus();
+                    return false;
+                }
+
+                /*
+                 * Confirma a alta somente depois das validações existentes.
+                 * A confirmação é exibida no salvamento, não apenas quando
+                 * o campo Oncologia é alterado. Reavaliação mantém seu fluxo próprio.
+                 */
+                const ehAltaPorNaoEncaminhamento = $('#oncologia').val() === 'nao';
+                const ehAltaPorOncologia = $('#oncologia').val() === 'sim' && !!agendadoOncologia;
+                const ehAlta = ehAltaPorNaoEncaminhamento || ehAltaPorOncologia;
+
+                if (ehAlta && !confirmacaoSalvamentoEmAndamento) {
+                    if (typeof Swal === 'undefined') {
+                        return true;
+                    }
+
+                    Swal.fire({
+                        icon: 'warning',
+                        title: ehAltaPorOncologia ? 'Confirmar alta por Oncologia?' : 'Confirmar alta do paciente?',
+                        text: ehAltaPorOncologia
+                            ? 'O agendamento da Oncologia será gravado e o paciente será retirado do Acompanhamento e encaminhado para o Relatório de Alta.'
+                            : 'Ao confirmar, o paciente será inativado por Alta, retirado do Acompanhamento e encaminhado para o Relatório de Alta.',
+                        showCancelButton: true,
+                        confirmButtonText: 'Sim, confirmar alta',
+                        cancelButtonText: 'Voltar e revisar',
+                        confirmButtonColor: '#dc3545',
+                        cancelButtonColor: '#6c757d',
+                        reverseButtons: true
+                    }).then(function (result) {
+                        if (result.isConfirmed) {
+                            confirmacaoSalvamentoEmAndamento = true;
+                            form.requestSubmit();
+                        }
+                    });
+
                     return false;
                 }
 

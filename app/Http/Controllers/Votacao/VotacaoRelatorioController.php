@@ -156,6 +156,11 @@ class VotacaoRelatorioController extends Controller
 
                     'cbo.descricao as cbo',
 
+                    'votacao_votos.dispositivo',
+                    'votacao_votos.sistema_operacional',
+                    'votacao_votos.navegador',
+                    'votacao_votos.ip',
+
                     DB::raw("
                         CASE
                             WHEN votacao_votos.id IS NOT NULL

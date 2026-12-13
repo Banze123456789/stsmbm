@@ -250,14 +250,14 @@
 
 .sis20-page-header h1{
     margin:0;
-    font-size:22px;
+    font-size:24px;
     font-weight:600;
     color:#343a40;
 }
 
 .sis20-subtitle{
     margin-top:3px;
-    font-size:11px;
+    font-size:12px;
     color:#6c757d;
 }
 
@@ -297,13 +297,13 @@
 }
 
 .sis20-card-title{
-    font-size:14px;
+    font-size:15px;
     font-weight:600;
     color:#343a40;
 }
 
 .sis20-card-subtitle{
-    font-size:10px;
+    font-size:12px;
     color:#6c757d;
     margin-top:1px;
 }
@@ -315,7 +315,7 @@
 .sis20-label{
     display:block;
     margin-bottom:4px;
-    font-size:11px;
+    font-size:12px;
     font-weight:600;
     color:#495057;
 }
@@ -335,16 +335,17 @@
 }
 
 .sis20-metric{
-    min-height:35px;
+    min-height:58px;
     border:1px solid #dce6f1;
     border-left:3px solid #007bff;
     background:#f6faff;
-    border-radius:6px;
-    padding:5px 9px;
+    border-radius:8px;
+    padding:8px 10px;
     display:flex;
     align-items:center;
     justify-content:space-between;
-    gap:8px;
+    gap:10px;
+    box-shadow:0 1px 4px rgba(0,0,0,.04);
 }
 
 .sis20-metric-danger{
@@ -354,13 +355,14 @@
 }
 
 .sis20-metric-label{
-    font-size:9px;
+    font-size:12px;
     color:#5f6b76;
     white-space:nowrap;
 }
 
 .sis20-metric-value{
-    font-size:13px;
+    font-size:24px;
+    line-height:1;
     font-weight:700;
     color:#007bff;
     white-space:nowrap;
@@ -377,7 +379,7 @@
     gap:8px;
     padding:7px 10px;
     border-radius:6px;
-    font-size:10px;
+    font-size:11px;
 }
 
 .sis20-notice-warning{
@@ -413,13 +415,13 @@
 }
 
 .sis20-section-title{
-    font-size:13px;
+    font-size:15px;
     font-weight:600;
     color:#343a40;
 }
 
 .sis20-section-subtitle{
-    font-size:10px;
+    font-size:11px;
     color:#6c757d;
     margin-top:2px;
 }
@@ -451,7 +453,7 @@
 
 .sis20-table{
     margin-bottom:0 !important;
-    font-size:11px;
+    font-size:12.5px;
 }
 
 .sis20-table thead th{
@@ -459,7 +461,7 @@
     background:#343a40;
     color:#fff;
     border-color:#454d55;
-    font-size:10px;
+    font-size:11.5px;
     font-weight:600;
     letter-spacing:.2px;
 }
@@ -479,14 +481,14 @@
 }
 
 .paciente-nome{
-    font-size:11px;
+    font-size:12.5px;
     font-weight:600;
     color:#343a40;
 }
 
 .data-cell{
     color:#59636e;
-    font-size:10.5px;
+    font-size:12px;
 }
 
 .tempo-cell{
@@ -497,13 +499,13 @@
     background:#fff4e5;
     color:#b45f06;
     font-weight:600;
-    font-size:10.5px;
+    font-size:12px;
 }
 
 .minutos-cell{
     font-weight:600;
     color:#495057;
-    font-size:10.5px;
+    font-size:12px;
 }
 
 .sis20-badge-hoje{
@@ -515,7 +517,7 @@
 }
 
 .dataTables_wrapper{
-    font-size:11px;
+    font-size:12px;
 }
 
 .dataTables_wrapper .dataTables_filter{
@@ -524,14 +526,14 @@
 
 .dataTables_wrapper .dataTables_filter label,
 .dataTables_wrapper .dataTables_length label{
-    font-size:10px;
+    font-size:11px;
     color:#6c757d;
 }
 
 .dataTables_wrapper .dataTables_filter input,
 .dataTables_wrapper .dataTables_length select{
     height:30px;
-    font-size:11px;
+    font-size:12px;
     border:1px solid #ced4da;
     border-radius:5px;
     padding:3px 7px;
@@ -542,14 +544,14 @@
 }
 
 .dt-button{
-    font-size:11px !important;
+    font-size:12px !important;
     padding:5px 9px !important;
     border-radius:5px !important;
 }
 
 .dataTables_wrapper .dataTables_info,
 .dataTables_wrapper .dataTables_paginate{
-    font-size:10px;
+    font-size:11px;
     margin-top:8px;
 }
 
@@ -560,11 +562,11 @@
     }
 
     .sis20-page-header h1{
-        font-size:19px;
+        font-size:20px;
     }
 
     .sis20-subtitle{
-        font-size:10px;
+        font-size:12px;
     }
 
     .sis20-btn-voltar{
@@ -579,7 +581,11 @@
     .sis20-metric{
         align-items:flex-start;
         flex-direction:column;
-        gap:2px;
+        gap:3px;
+    }
+
+    .sis20-metric-value{
+        font-size:22px;
     }
 
     .sis20-notice{

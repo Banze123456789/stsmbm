@@ -495,7 +495,7 @@ $(document).ready(function(){
         width:42px; height:42px; border-radius:50%; background:#1687f7; color:#fff;
         display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; flex:0 0 auto;
     }
-    .colab-section-head h2 { margin:0; color:#122b63; font-size:19px; font-weight:700; }
+    .colab-section-head h2 { margin:0; color:#122b63; font-size:15px; font-weight:700; }
     .colab-section-head span { color:#71819a; font-size:12px; }
     .colab-fields { margin-left:-7px; margin-right:-7px; }
     .colab-fields > [class*="col-"] { padding-left:7px; padding-right:7px; }
@@ -503,7 +503,7 @@ $(document).ready(function(){
     .form-group label { color:#152b59; font-weight:600; font-size:12px; margin-bottom:6px; display:block; }
     .form-group label i { width:18px; margin-right:4px; color:#167df0; }
     .form-control {
-        height:39px; border:1px solid #cbd9eb; border-radius:8px; font-size:13px;
+        height:38px; border:1px solid #cbd9eb; border-radius:8px; font-size:12px;
         color:#23385d; background:#fff; box-shadow:none; transition:.15s ease;
     }
     .form-control:focus { border-color:#2493ff; box-shadow:0 0 0 3px rgba(36,147,255,.10); }
@@ -515,10 +515,10 @@ $(document).ready(function(){
         background:#fff !important;
     }
     .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered {
-        color:#23385d !important; line-height:37px !important; font-size:13px;
+        color:#23385d !important; line-height:36px !important; font-size:12px;
     }
     .select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow { height:37px !important; }
-    .select2-container--bootstrap4 .select2-results__option { font-size:13px; }
+    .select2-container--bootstrap4 .select2-results__option { font-size:12px; }
     .select2-container--bootstrap4 .select2-results__option--highlighted[aria-selected] { background:#1687f7 !important; color:#fff !important; }
     .select2-container--bootstrap4 .select2-results__option[aria-selected="true"] { background:#eaf3ff !important; color:#16366d !important; }
 
@@ -527,7 +527,7 @@ $(document).ready(function(){
         display:flex; justify-content:space-between; align-items:center; gap:10px;
         box-shadow:0 3px 12px rgba(15,71,125,.05); margin-bottom:8px;
     }
-    .colab-actions .btn { border-radius:9px; padding:9px 16px; font-weight:600; font-size:13px; }
+    .colab-actions .btn { border-radius:9px; padding:8px 15px; font-weight:600; font-size:12px; }
     .colab-cancel { border:1px solid #d2ddeb; color:#243b64; background:#eef3f9; }
     .colab-save { min-width:210px; background:#1687f7; border-color:#1687f7; box-shadow:0 5px 12px rgba(22,135,247,.18); }
 

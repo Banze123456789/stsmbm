@@ -164,6 +164,7 @@ class AgendamentoController extends Controller
 
                 'transportes_solicitacoes.destino',
                 'transportes_solicitacoes.motivo',
+                'transportes_solicitacoes.observacao as observacao_solicitante',
                 'transportes_solicitacoes.data_saida',
                 'transportes_solicitacoes.data_retorno',
 
@@ -425,7 +426,7 @@ class AgendamentoController extends Controller
 
                     echo '<tr>';
 
-                    echo '<th colspan="14">Agendamentos de Transporte</th>';
+                    echo '<th colspan="15">Agendamentos de Transporte</th>';
 
                     echo '</tr>';
 
@@ -453,6 +454,8 @@ class AgendamentoController extends Controller
                     echo '<th>Unidade</th>';
 
                     echo '<th>Motivo</th>';
+
+                    echo '<th>Observação do solicitante</th>';
 
                     echo '<th>Observação do administrador</th>';
 
@@ -496,6 +499,10 @@ class AgendamentoController extends Controller
 
                         echo '<td>' .
                             e($agendamento->motivo ?? '-') .
+                            '</td>';
+
+                        echo '<td>' .
+                            e($agendamento->observacao_solicitante ?? '-') .
                             '</td>';
 
                         echo '<td>' .

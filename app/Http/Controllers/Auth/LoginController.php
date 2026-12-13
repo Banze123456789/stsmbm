@@ -56,7 +56,11 @@ protected function authenticated(Request $request, $user)
     // unidade
     $unidade = \App\Models\Unidade::where('idunidade', $user->idunidade)->first();
 
-    $user->setAttribute('unidade_nome', $unidade->unidade ?? 'Unidade não definida');
+    // Mantém a unidade disponível pelo relacionamento, sem criar um atributo
+    // gravável chamado unidade_nome na tabela usuarios.
+    if ($unidade) {
+        $user->setRelation('unidade', $unidade);
+    }
 
     session([
         'idunidade' => $unidade->idunidade ?? null,

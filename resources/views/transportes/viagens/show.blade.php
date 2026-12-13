@@ -2011,6 +2011,75 @@ textarea.form-control {
         min-height: 68px;
     }
 }
+
+
+/* =========================================================
+   PADRÃO NOVO SIS20 — DETALHES DA VIAGEM
+   Somente apresentação visual.
+   Rotas, variáveis, PHP e JavaScript preservados.
+   ========================================================= */
+
+.content-header h1 { font-size: 24px !important; }
+.content-header h1 i { font-size: 18px !important; }
+.content-header small { font-size: 12px !important; }
+.content-header .btn { font-size: 12px !important; }
+
+.alert { font-size: 12px !important; }
+.alert small { font-size: 11px !important; }
+
+.content > .card > .card-header .card-title,
+.card .card-title { font-size: 15px !important; }
+
+.content > .card > .card-header .card-title i,
+.card .card-title i { font-size: 13px !important; }
+
+label { font-size: 12px !important; }
+
+.form-control,
+select,
+input,
+textarea { font-size: 12px !important; }
+
+small,
+.text-muted { font-size: 11px !important; }
+
+.table { font-size: 12.5px !important; }
+.table thead th { font-size: 11.5px !important; }
+.table tbody td { font-size: 12.5px !important; }
+.table tbody td small { font-size: 11px !important; }
+
+.badge { font-size: 11px !important; }
+
+.btn,
+.btn-sm { font-size: 12px !important; }
+
+.content > .card.card-info .row.mt-4 .alert strong {
+    font-size: 12px !important;
+}
+
+.content > .card.card-info .row.mt-4 .alert br + i,
+.content > .card.card-info .row.mt-4 .alert br + strong {
+    font-size: 14px !important;
+}
+
+.content > .card.card-info .progress-bar {
+    font-size: 11px !important;
+}
+
+@media (max-width: 768px) {
+    .content-header h1 { font-size: 20px !important; }
+    .content-header small { font-size: 12px !important; }
+
+    .content > .card > .card-header .card-title {
+        font-size: 15px !important;
+    }
+
+    .table thead th { font-size: 11.5px !important; }
+    .table tbody td { font-size: 12.5px !important; }
+
+    .btn,
+    .btn-sm { font-size: 12px !important; }
+}
 </style>
 @stop
 

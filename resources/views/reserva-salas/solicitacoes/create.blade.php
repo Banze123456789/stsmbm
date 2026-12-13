@@ -11,6 +11,7 @@
             <div>
                 <h1>Nova Solicitação de Reserva</h1>
                 <small>Preencha os dados abaixo para solicitar a reserva de uma sala.</small>
+                <div class="reserva-aviso-prazo"><i class="fas fa-clock mr-1"></i><strong>Atenção:</strong> a solicitação deve ser realizada com <strong>antecedência mínima de 3 horas</strong> em relação ao horário de início da reunião.</div>
             </div>
         </div>
 
@@ -92,6 +93,7 @@
                             class="form-control"
                             name="data_reuniao"
                             id="data_reuniao"
+                            min="{{ now()->format('Y-m-d') }}"
                             required
                         >
 
@@ -209,46 +211,76 @@
             </div>
 
 
-            {{-- Local --}}
-            <div class="row">
+            {{-- Local + Responsável --}}
+            <div class="row reserva-row-destaque">
 
                 <div class="col-md-6">
-                    <div class="form-group">
+                    <div class="reserva-campo-moderno">
+                        <div class="reserva-campo-icone">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="reserva-campo-conteudo">
+                            <label for="local">
+                                Local <span class="text-danger">*</span>
+                            </label>
 
-                        <label for="local">
-                            Local <span class="text-danger">*</span>
-                        </label>
+                            <select
+                                class="form-control"
+                                name="local"
+                                id="local"
+                                required
+                            >
+                                <option value="">Selecione</option>
 
-                        <select
-                            class="form-control"
-                            name="local"
-                            id="local"
-                            required
-                        >
-                            <option value="">Selecione</option>
+                                <option value="sala_cta">
+                                    Sala de Reunião CTA
+                                </option>
 
-                            <option value="sala_cta">
-                                Sala de Reunião CTA
-                            </option>
+                                <option value="sala_alinhamento_interno_cta">
+                                    Sala de Alinhamento Interno - CTA
+                                </option>
 
-                            <option value="sala_area_tecnica">
-                                Sala Área Técnica
-                            </option>
+                                <option value="sala_area_tecnica">
+                                    Sala Área Técnica
+                                </option>
 
-                            <option value="externo">
-                                Externo
-                            </option>
+                                <option value="externo">
+                                    Externo
+                                </option>
 
-                        </select>
-
+                            </select>
+                        </div>
                     </div>
                 </div>
 
+                <div class="col-md-6">
+                    <div class="reserva-campo-moderno">
+                        <div class="reserva-campo-icone">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="reserva-campo-conteudo">
+                            <label for="responsavel_reuniao">
+                                Responsável pela reunião <span class="text-danger">*</span>
+                            </label>
 
-                <div class="col-md-6" id="campo_local_externo" style="display: none;">
+                            <input
+                                type="text"
+                                class="form-control"
+                                name="responsavel_reuniao"
+                                id="responsavel_reuniao"
+                                maxlength="255"
+                                required
+                            >
+                        </div>
+                    </div>
+                </div>
 
+            </div>
+
+            {{-- Local externo --}}
+            <div class="row" id="campo_local_externo" style="display: none;">
+                <div class="col-md-6">
                     <div class="form-group">
-
                         <label for="local_externo">
                             Informe o local externo <span class="text-danger">*</span>
                         </label>
@@ -260,11 +292,8 @@
                             id="local_externo"
                             maxlength="255"
                         >
-
                     </div>
-
                 </div>
-
             </div>
 
 
@@ -276,7 +305,18 @@
             
 
 
-<div
+<div class="reserva-aviso-ocupacao-sala">
+                <div class="reserva-aviso-ocupacao-titulo">
+                    <span class="reserva-aviso-ocupacao-icone">⚠️</span>
+                    <strong>Atenção à ocupação da sala:</strong>
+                </div>
+                <div class="reserva-aviso-ocupacao-texto">
+                    Devido a uma regra do sistema para permitir agendamentos em sequência, os últimos 30 minutos de uma reserva não aparecem bloqueados na grade.<br>
+                    <span>(Ex: Uma reunião agendada até as 11h deixará o espaço de 10h30 às 11h visualmente "livre", mas a sala estará ocupada e só poderá ser utilizada a partir das 11h).</span>
+                </div>
+            </div>
+
+            <div
                 id="disponibilidade_salas"
                 class="mt-1 mb-3"
                 style="display: none;"
@@ -328,33 +368,6 @@
             </div>
 
 
-            {{-- Responsável --}}
-            <div class="row">
-
-                <div class="col-md-6">
-
-                    <div class="form-group">
-
-                        <label for="responsavel_reuniao">
-                            Responsável pela reunião <span class="text-danger">*</span>
-                        </label>
-
-                        <input
-                            type="text"
-                            class="form-control"
-                            name="responsavel_reuniao"
-                            id="responsavel_reuniao"
-                            maxlength="255"
-                            required
-                        >
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
             <hr>
 
 
@@ -365,6 +378,31 @@
                 Estrutura e Coffee Break
 
             </h5>
+
+            <div class="alert alert-info reserva-info-coffee mb-3">
+                <div class="font-weight-bold mb-1">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    Opções de Coffee Break
+                </div>
+
+                <div>
+                    <strong>1. Sem café</strong>
+                </div>
+
+                <div>
+                    <strong>2. Só café</strong> <span class="text-muted">(água e café)</span>
+                </div>
+
+                <div>
+                    <strong>3. Café e acompanhamentos</strong>
+                    <span class="text-muted">(água, suco, chá, bolacha de água e sal, bolacha de maisena/maria, cookies, manteiga, geleias, requeijão)</span>
+                </div>
+
+                <div>
+                    <strong>4. Café diferenciado/especial</strong>
+                    <span class="text-muted">(pedidos externos, como itens de padaria, exigem aprovação prévia da Gestão. Cabe ao responsável pela reunião solicitar essa autorização.)</span>
+                </div>
+            </div>
 
 
             {{-- Café --}}
@@ -428,8 +466,12 @@
                                 Não
                             </option>
 
-                            <option value="1">
-                                Sim
+                            <option value="toalha">
+                                Toalha
+                            </option>
+
+                            <option value="tnt">
+                                TNT
                             </option>
 
                         </select>
@@ -677,77 +719,584 @@
 
 @section('css')
 <style>
-.content-wrapper{background:#f3f8fc}
-.content{padding:0 20px 24px}
-.content-header{padding:12px 20px 15px!important;background:#fff;border-bottom:1px solid #dce6ef;margin-bottom:12px}
-.reserva-topo{display:flex;align-items:center;justify-content:space-between;gap:20px}
-.reserva-topo-titulo{display:flex;align-items:center;gap:12px}
-.reserva-topo-icone{width:44px;height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:#dceeff;color:#087df0;font-size:1.25rem}
-.reserva-topo h1{margin:0;color:#10245a;font-size:1.48rem;line-height:1.15;font-weight:700}
-.reserva-topo small{display:block;margin-top:4px;color:#5d7090;font-size:.76rem}
-.reserva-topo-direita{display:flex;align-items:center;gap:18px}
-.reserva-breadcrumb{display:flex;align-items:center;gap:9px;color:#526b89;font-size:.70rem;white-space:nowrap}
-.reserva-breadcrumb i{color:#087df0;font-size:.65rem}
-.reserva-breadcrumb .fa-chevron-right{color:#9aabbd;font-size:.55rem}
-.reserva-voltar-topo{min-height:39px;padding:8px 15px;border-radius:6px;font-size:.76rem;font-weight:700;white-space:nowrap}
+/* ==========================================================
+   PADRÃO VISUAL SIS20 — RESERVA DE SALAS
+   Layout compacto, moderno e responsivo
+   ========================================================== */
 
-.content>.alert{border-radius:7px;font-size:.77rem;border-width:1px}
-.content>.card.card-primary{border:1px solid #d7e2ec!important;border-radius:8px!important;overflow:hidden;background:#fff;box-shadow:0 3px 14px rgba(26,55,85,.07)!important;margin-bottom:0}
-.content>.card.card-primary>.card-header{min-height:49px;padding:9px 15px!important;display:flex;align-items:center;background:#087df0!important;border:0!important}
-.content>.card.card-primary>.card-header .card-title{margin:0!important;color:#fff!important;font-size:.90rem;font-weight:700}
-.content>.card.card-primary>.card-header .card-title:before{content:"\f274";font-family:"Font Awesome 5 Free";font-weight:900;margin-right:8px}
-.content>.card.card-primary>form>.card-body{padding:17px!important}
-
-.row{margin-left:-6px;margin-right:-6px}
-.row>[class*=col-]{padding-left:6px;padding-right:6px}
-.form-group{margin-bottom:13px}
-.form-group label{display:block;margin-bottom:5px;color:#122b58;font-size:.72rem;line-height:1.2;font-weight:700}
-.form-control{min-height:38px;height:38px;padding:7px 10px;border:1px solid #c7d5e4;border-radius:5px;background:#fff;color:#3f5875;font-size:.76rem;box-shadow:none!important}
-.form-control:focus{border-color:#1687ef;box-shadow:0 0 0 2px rgba(8,125,240,.08)!important}
-.form-control[readonly]{background:#e9eef3;color:#49627e}
-.form-text,.form-group small{margin-top:4px;color:#718198!important;font-size:.64rem;line-height:1.35}
-
-.content>.card.card-primary h5{display:flex;align-items:center;min-height:45px;margin:14px 0 14px!important;padding:8px 14px;border-radius:0;color:#fff;background:#16a34a;font-size:.88rem;font-weight:700}
-.content>.card.card-primary h5 i{margin-right:8px}
-.content>.card.card-primary h5:has(.fa-bus){background:#5f48d8}
-.content>.card.card-primary hr{margin:5px 0 14px;border:0;border-top:1px solid #e0e7ee}
-
-#disponibilidade_salas{margin-top:-1px!important}
-#disponibilidade_salas>.border{padding:10px!important;border-color:#d5e0e9!important;border-radius:6px!important;background:#f7fafc!important}
-#grade_disponibilidade{gap:4px!important}
-#grade_disponibilidade .badge{padding:4px 6px!important;border-radius:4px;font-size:.62rem!important}
-#mensagem_data,#mensagem_feriado,#mensagem_horario_indisponivel,#mensagem_horario_transporte{border-radius:6px;font-size:.73rem}
-#dados_transporte{margin-top:3px;padding:12px;border:1px solid #d9e3eb;border-radius:7px;background:#f7fafc}
-#dados_transporte .alert{border-radius:6px;font-size:.73rem}
-
-.content>.card.card-primary>form>.card-footer{display:flex;align-items:center;gap:6px;padding:12px 17px!important;background:#f8fafc;border-top:1px solid #dce5ed}
-.content>.card.card-primary>form>.card-footer .btn{min-height:37px;padding:7px 13px;border-radius:5px;font-size:.74rem;font-weight:700}
-.content>.card.card-primary>form>.card-footer .btn-primary{background:#087df0;border-color:#087df0}
-.content>.card.card-primary>form>.card-footer .btn-secondary{background:#64748b;border-color:#64748b}
-
-@media(max-width:992px){.reserva-topo-direita{gap:10px}.reserva-breadcrumb{display:none}}
-@media(max-width:768px){
-.content{padding:0 10px 18px}.content-header{padding:10px!important}.reserva-topo{display:block}
-.reserva-topo h1{font-size:1.24rem}.reserva-topo small{font-size:.68rem}
-.reserva-topo-direita{display:block;margin-top:10px}.reserva-voltar-topo{width:100%}
-.content>.card.card-primary>form>.card-body{padding:13px!important}
-.content>.card.card-primary h5{min-height:42px;margin-top:12px!important;margin-bottom:12px!important;font-size:.82rem}
-.form-group{margin-bottom:10px}
+.content-wrapper {
+    background: #f8fafc;
 }
-@media(max-width:576px){
-.reserva-topo-titulo{align-items:flex-start}.reserva-topo-icone{width:39px;height:39px;flex-basis:39px}
-.reserva-topo h1{font-size:1.10rem}.reserva-topo small{line-height:1.35}
-.content>.card.card-primary>form>.card-footer{display:grid;grid-template-columns:1fr 1fr}
-.content>.card.card-primary>form>.card-footer .btn{width:100%}
+
+.content-header {
+    padding: 8px 18px 10px !important;
+    margin-bottom: 8px;
+    background: #fff;
+    border-bottom: 1px solid #dbe4ee;
+}
+
+.content {
+    padding: 0 18px 18px;
+    font-size: 12.5px;
+    color: #334155;
+}
+
+/* CABEÇALHO */
+.reserva-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.reserva-topo-titulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.reserva-topo-icone {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #e8f2ff;
+    color: #0d6efd;
+    font-size: 18px;
+}
+
+.reserva-topo h1 {
+    margin: 0;
+    color: #172554;
+    font-size: 24px;
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+.reserva-topo small {
+    display: block;
+    margin-top: 2px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.reserva-aviso-prazo {
+    display: inline-block;
+    margin-top: 5px;
+    padding: 4px 8px;
+    border: 1px solid #fde68a;
+    border-radius: 5px;
+    background: #fffbeb;
+    color: #92400e;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.reserva-aviso-prazo i {
+    color: #d97706;
+}
+
+.reserva-topo-direita {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.reserva-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #64748b;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.reserva-breadcrumb i {
+    color: #0d6efd;
+    font-size: 10px;
+}
+
+.reserva-breadcrumb .fa-chevron-right {
+    color: #94a3b8;
+    font-size: 8px;
+}
+
+.reserva-voltar-topo {
+    min-height: 36px;
+    padding: 7px 13px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* ALERTAS */
+.content > .alert {
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+/* CARD PRINCIPAL */
+.content > .card.card-primary {
+    margin-bottom: 0;
+    border: 1px solid #dbe4ee !important;
+    border-radius: 8px !important;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .05) !important;
+    overflow: hidden;
+}
+
+.content > .card.card-primary > .card-header {
+    min-height: 44px;
+    padding: 9px 14px !important;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(90deg, #0d6efd, #1769c2) !important;
+    border: 0 !important;
+}
+
+.content > .card.card-primary > .card-header .card-title {
+    margin: 0 !important;
+    color: #fff !important;
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 700;
+}
+
+.content > .card.card-primary > .card-header .card-title:before {
+    content: "274";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    margin-right: 7px;
+    font-size: 13px;
+}
+
+.content > .card.card-primary > form > .card-body {
+    padding: 12px 14px !important;
+}
+
+/* GRID / CAMPOS */
+.row {
+    margin-left: -5px;
+    margin-right: -5px;
+}
+
+.row > [class*="col-"] {
+    padding-left: 5px;
+    padding-right: 5px;
+}
+
+.form-group {
+    margin-bottom: 8px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 4px;
+    color: #334155;
+    font-size: 12px;
+    line-height: 1.3;
+    font-weight: 700;
+}
+
+.form-control {
+    height: 36px;
+    min-height: 36px;
+    padding: 6px 9px;
+    border: 1px solid #cbd7e3;
+    border-radius: 6px;
+    background: #fff;
+    color: #1e293b;
+    font-size: 12px;
+    line-height: 1.4;
+    box-shadow: none !important;
+}
+
+select.form-control {
+    padding-right: 28px;
+}
+
+.form-control:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 2px rgba(13, 110, 253, .08) !important;
+}
+
+.form-control[readonly] {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.form-text,
+.form-group small {
+    margin-top: 3px;
+    color: #64748b !important;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+/* BLOCO LOCAL + RESPONSÁVEL */
+.reserva-row-destaque {
+    margin-top: 1px;
+    margin-bottom: 3px;
+    padding: 7px 5px 2px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #f8fbff 0%, #ffffff 100%);
+}
+
+.reserva-campo-moderno {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 3px 2px;
+}
+
+.reserva-campo-icone {
+    width: 27px;
+    height: 27px;
+    flex: 0 0 27px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 20px;
+    border-radius: 6px;
+    background: #eaf3ff;
+    color: #0d6efd;
+    font-size: 11px;
+}
+
+.reserva-campo-conteudo {
+    flex: 1;
+    min-width: 0;
+}
+
+.reserva-campo-conteudo .form-group {
+    margin-bottom: 0;
+}
+
+.reserva-campo-conteudo label {
+    margin-bottom: 4px;
+}
+
+#campo_local_externo {
+    margin-top: 2px;
+}
+
+#campo_local_externo .form-group {
+    margin-bottom: 6px;
+}
+
+/* SEÇÕES */
+.content > .card.card-primary h5 {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    margin: 8px 0 9px !important;
+    padding: 7px 10px;
+    border: 1px solid #dbe4ee;
+    border-radius: 6px;
+    background: #f0fdf4;
+    color: #15803d;
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 700;
+}
+
+.content > .card.card-primary h5 i {
+    width: 24px;
+    margin-right: 6px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.content > .card.card-primary h5:has(.fa-bus) {
+    background: #f5f3ff;
+    color: #5b45c7;
+}
+
+.content > .card.card-primary hr {
+    margin: 4px 0 8px;
+    border: 0;
+    border-top: 1px solid #e2e8f0;
+}
+
+/* AVISO DE OCUPAÇÃO DA SALA */
+.reserva-aviso-ocupacao-sala {
+    margin: 6px 0 8px;
+    padding: 8px 10px;
+    border: 1px solid #fde68a;
+    border-radius: 6px;
+    background: #fffbeb;
+    color: #78350f;
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.reserva-aviso-ocupacao-titulo {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 2px;
+    font-size: 12px;
+}
+
+.reserva-aviso-ocupacao-icone {
+    font-size: 13px;
+    line-height: 1;
+}
+
+.reserva-aviso-ocupacao-texto {
+    padding-left: 18px;
+}
+
+.reserva-aviso-ocupacao-texto span {
+    color: #92400e;
+}
+
+/* DISPONIBILIDADE */
+#disponibilidade_salas {
+    margin: 0 0 8px !important;
+}
+
+#disponibilidade_salas > .border {
+    padding: 8px 10px !important;
+    border-color: #dbe4ee !important;
+    border-radius: 6px !important;
+    background: #f8fafc !important;
+}
+
+#disponibilidade_salas .small {
+    font-size: 11px;
+}
+
+#grade_disponibilidade {
+    gap: 3px !important;
+}
+
+#grade_disponibilidade .badge {
+    padding: 4px 6px !important;
+    border-radius: 4px;
+    font-size: 11px !important;
+    font-weight: 700;
+}
+
+/* INFORMAÇÕES DE COFFEE BREAK */
+.reserva-info-coffee {
+    margin-top: -2px;
+    padding: 8px 10px;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #334155;
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.reserva-info-coffee .font-weight-bold {
+    color: #1d4ed8;
+    font-size: 12px;
+}
+
+.reserva-info-coffee > div:not(.font-weight-bold) {
+    margin-top: 2px;
+}
+
+.reserva-info-coffee .text-muted {
+    color: #64748b !important;
+}
+
+/* TRANSPORTE */
+#dados_transporte {
+    margin-top: 2px;
+    padding: 9px 10px;
+    border: 1px solid #dbe4ee;
+    border-radius: 6px;
+    background: #f8fafc;
+}
+
+#dados_transporte .alert {
+    margin-bottom: 8px;
+    padding: 7px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+/* MENSAGENS DINÂMICAS */
+#mensagem_data,
+#mensagem_feriado,
+#mensagem_horario_indisponivel,
+#mensagem_horario_transporte {
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+#mensagem_horario_indisponivel,
+#mensagem_horario_transporte {
+    margin-top: 8px;
+}
+
+/* RODAPÉ */
+.content > .card.card-primary > form > .card-footer {
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 9px 14px !important;
+    background: #f8fafc;
+    border-top: 1px solid #dbe4ee;
+}
+
+.content > .card.card-primary > form > .card-footer .btn {
+    min-height: 36px;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.4;
+    font-weight: 700;
+}
+
+.content > .card.card-primary > form > .card-footer .btn i {
+    font-size: 13px;
+}
+
+.content > .card.card-primary > form > .card-footer .btn-primary {
+    background: #0d6efd;
+    border-color: #0d6efd;
+}
+
+/* TABLET */
+@media (max-width: 992px) {
+    .reserva-topo-direita {
+        gap: 8px;
+    }
+
+    .reserva-breadcrumb {
+        display: none;
+    }
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+    .reserva-row-destaque {
+        padding: 6px 5px 1px;
+    }
+
+    .reserva-campo-icone {
+        margin-top: 20px;
+    }
+
+    .content-header {
+        padding: 8px 10px 9px !important;
+    }
+
+    .content {
+        padding: 0 10px 14px;
+    }
+
+    .reserva-topo {
+        display: block;
+    }
+
+    .reserva-topo-titulo {
+        align-items: flex-start;
+    }
+
+    .reserva-topo h1 {
+        font-size: 20px;
+    }
+
+    .reserva-topo-direita {
+        display: block;
+        margin-top: 8px;
+    }
+
+    .reserva-voltar-topo {
+        width: 100%;
+    }
+
+    .content > .card.card-primary > form > .card-body {
+        padding: 10px !important;
+    }
+
+    .content > .card.card-primary h5 {
+        margin-top: 7px !important;
+        margin-bottom: 8px !important;
+    }
+
+    .content > .card.card-primary > form > .card-footer {
+        padding: 9px 10px !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .reserva-row-destaque {
+        padding: 5px 4px 0;
+    }
+
+    .reserva-campo-moderno {
+        gap: 6px;
+    }
+
+    .reserva-campo-icone {
+        width: 25px;
+        height: 25px;
+        flex-basis: 25px;
+        margin-top: 20px;
+    }
+
+    .reserva-topo-icone {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+        font-size: 16px;
+    }
+
+    .reserva-topo h1 {
+        font-size: 19px;
+    }
+
+    .reserva-topo small {
+        font-size: 11px;
+    }
+
+    .reserva-aviso-prazo {
+        display: block;
+        font-size: 11px;
+    }
+
+    .content > .card.card-primary > form > .card-footer {
+        justify-content: stretch;
+    }
+
+    .content > .card.card-primary > form > .card-footer .btn {
+        flex: 1;
+        width: 100%;
+    }
 }
 </style>
 @stop
 
 @section('js')
 
+{{-- SweetAlert2: carregado explicitamente nesta View --}}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <script>
 $(document).ready(function () {
 
+    const dataHoje = '{{ now()->format('Y-m-d') }}';
+    $('#data_reuniao').attr('min', dataHoje);
     let horarioIndisponivel = false;
 
     function calcularPascoa(ano) {
@@ -865,6 +1414,49 @@ $(document).ready(function () {
             parseInt(partes[0], 10) * 60 +
             parseInt(partes[1], 10)
         );
+    }
+
+    function atualizarHorariosFinais(mostrarAlerta = false) {
+
+        const horaInicio = horaParaMinutos($('#hora_inicio').val());
+        const $horaFim = $('#hora_fim');
+        const horaFimAtual = horaParaMinutos($horaFim.val());
+
+        $horaFim.find('option').each(function () {
+
+            const valor = $(this).val();
+
+            if (!valor) {
+                $(this).prop('disabled', false).show();
+                return;
+            }
+
+            const minutos = horaParaMinutos(valor);
+            const invalido = horaInicio !== null && minutos !== null && minutos <= horaInicio;
+
+            $(this).prop('disabled', invalido);
+
+            if (invalido && $(this).is(':selected')) {
+                $horaFim.val('');
+            }
+        });
+
+        if (
+            mostrarAlerta &&
+            horaInicio !== null &&
+            horaFimAtual !== null &&
+            horaFimAtual <= horaInicio
+        ) {
+            $horaFim.val('');
+
+            Swal.fire({
+                icon: 'warning',
+                title: 'Horário inválido',
+                text: 'O horário final deve ser posterior ao horário inicial.',
+                confirmButtonText: 'Entendi',
+                confirmButtonColor: '#0d6efd'
+            });
+        }
     }
 
     function atualizarBotao() {
@@ -1204,7 +1796,18 @@ $(document).ready(function () {
         consultarDisponibilidadeSalas();
     });
 
-    $('#hora_inicio, #hora_fim, #hora_saida_transporte, #hora_retorno_transporte').on('change', function () {
+    $('#hora_inicio').on('change', function () {
+
+        atualizarHorariosFinais(true);
+        $('#mensagem_horario_transporte').hide();
+        consultarDisponibilidadeSalas();
+    });
+
+    $('#hora_fim, #hora_saida_transporte, #hora_retorno_transporte').on('change', function () {
+
+        if ($(this).attr('id') === 'hora_fim') {
+            atualizarHorariosFinais(true);
+        }
 
         $('#mensagem_horario_transporte').hide();
 
@@ -1212,6 +1815,14 @@ $(document).ready(function () {
     });
 
     $('#formReserva').on('submit', function (event) {
+
+        const dataReuniao = $('#data_reuniao').val();
+
+        if (!dataReuniao || dataReuniao < dataHoje) {
+            event.preventDefault();
+            $('#data_reuniao').focus();
+            return false;
+        }
 
         if (!verificarFeriado()) {
 
@@ -1242,6 +1853,16 @@ $(document).ready(function () {
         ) {
 
             event.preventDefault();
+
+            Swal.fire({
+                icon: 'warning',
+                title: 'Horário inválido',
+                text: 'O horário final deve ser posterior ao horário inicial.',
+                confirmButtonText: 'Entendi',
+                confirmButtonColor: '#0d6efd'
+            });
+
+            $('#hora_fim').focus();
 
             return false;
         }
@@ -1291,9 +1912,10 @@ $(document).ready(function () {
         }
     });
 
+    atualizarHorariosFinais(false);
     atualizarBotao();
 
-});
+}); 
 </script>
 
 @stop

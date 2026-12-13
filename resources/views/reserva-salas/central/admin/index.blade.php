@@ -95,7 +95,7 @@
                     <div class="access-content">
 
                         <h6>
-                            Solicitações
+                            Aprovações
                         </h6>
 
                         <p>

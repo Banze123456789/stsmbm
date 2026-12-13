@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
+use App\Models\Kanban\Equipe;
 use App\Models\ReservaSalas\ReservaSalaPermissao;
 
 
@@ -68,7 +69,24 @@ class User extends Authenticatable
             'password' => 'hashed',
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
+          
         ];
+    }
+
+    /**
+     * Unidades às quais o usuário tem acesso.
+     * A unidade de lotação (usuarios.idunidade) continua sendo a padrão.
+     */
+    public function unidadesPermitidas(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Unidade::class,
+            'usuario_unidades',
+            'usuario_id',
+            'idunidade',
+            'id',
+            'idunidade'
+        );
     }
 
     /**
@@ -146,5 +164,21 @@ public function reservaSalaPermissao(): HasOne
             'id_colab'
         );
     }
+
+    public function equipesKanban(): BelongsToMany
+{
+    return $this->belongsToMany(
+        Equipe::class,
+        'kanban_equipe_usuarios',
+        'usuario_id',
+        'equipe_id'
+    )
+        ->withPivot([
+            'perfil',
+            'ativo',
+            'adicionado_por',
+        ])
+        ->withTimestamps();
+}
     
 }

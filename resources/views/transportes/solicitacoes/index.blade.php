@@ -967,9 +967,88 @@
 
     }
 
+
+
+/* =========================================================
+       PADRÃO NOVO SIS20 — TIPOGRAFIA
+       Somente apresentação. Nenhuma regra de negócio/JS foi alterada.
+       ========================================================= */
+    .solicitacoes-page-header h1 {
+        font-size: 24px !important;
+    }
+
+    .solicitacoes-page-header small {
+        font-size: 12px !important;
+    }
+
+    .solicitacoes-page-header .btn,
+    #tabelaSolicitacoes .btn {
+        font-size: 12px !important;
+    }
+
+    #tabelaSolicitacoes {
+        font-size: 12.5px !important;
+    }
+
+    #tabelaSolicitacoes thead th {
+        font-size: 11.5px !important;
+    }
+
+    #tabelaSolicitacoes tbody td strong {
+        font-size: 12.5px !important;
+    }
+
+    #tabelaSolicitacoes tbody td small,
+    #tabelaSolicitacoes .small,
+    #tabelaSolicitacoes .font-weight-bold.text-muted {
+        font-size: 11px !important;
+    }
+
+    #tabelaSolicitacoes .badge {
+        font-size: 11px !important;
+    }
+
+    .dataTables_wrapper {
+        font-size: 12px !important;
+    }
+
+    .dataTables_wrapper .dataTables_filter label,
+    .dataTables_wrapper .dataTables_length label {
+        font-size: 11px !important;
+    }
+
+    .dataTables_wrapper .dataTables_filter input,
+    .dataTables_wrapper .dataTables_length select {
+        font-size: 12px !important;
+    }
+
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_paginate {
+        font-size: 11px !important;
+    }
+
+    .modal .modal-title {
+        font-size: 15px !important;
+    }
+
+    .modal .modal-body,
+    .modal .list-group-item {
+        font-size: 12px !important;
+    }
+
+    @media (max-width: 768px) {
+        .solicitacoes-page-header h1 {
+            font-size: 20px !important;
+        }
+
+        #tabelaSolicitacoes {
+            font-size: 12.5px !important;
+        }
+    }
+
 </style>
 
-@stop
+    @stop
 
 @section('js')
 
