@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
@@ -6,7 +7,6 @@ use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
-use App\Models\Unidade;
 
 class LoginController extends Controller
 {
@@ -19,10 +19,7 @@ class LoginController extends Controller
         $this->middleware('guest')->except('logout');
         $this->middleware('auth')->only('logout');
     }
-
-    /**
-     * Define os campos utilizados na autenticação.
-     */
+   
     protected function credentials(Request $request)
     {
         return [
@@ -30,10 +27,88 @@ class LoginController extends Controller
             'password' => $request->password,
         ];
     }
+protected function authenticated(Request $request, $user)
+{
 
-    /**
-     * Valida os dados e realiza a tentativa de autenticação.
-     */
+    //dd('ENTROU NO AUTHENTICATED');
+    if (!$user->ativo) {
+        Auth::logout();
+
+        return redirect()->route('login')
+            ->withErrors(['login' => 'Usuário inativo.']);
+    }
+
+    // 🔥 FORÇA TROCA DE SENHA
+    if ($user->senha_padrao == 1) {
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('senha.obrigatoria.form');
+    }
+
+    // atualiza login
+    $user->update([
+        'last_login_at' => now()
+    ]);
+
+    // unidade
+    $unidade = \App\Models\Unidade::where('idunidade', $user->idunidade)->first();
+
+    // Mantém a unidade disponível pelo relacionamento, sem criar um atributo
+    // gravável chamado unidade_nome na tabela usuarios.
+    if ($unidade) {
+        $user->setRelation('unidade', $unidade);
+    }
+
+    session([
+        'idunidade' => $unidade->idunidade ?? null,
+        'unidade'   => $unidade->unidade ?? 'Unidade não definida',
+    ]);
+
+    return redirect()->intended('/home');
+}
+
+
+
+   protected function sendFailedLoginResponse(Request $request)
+    {
+        $user = User::where('login', $request->login)->first();
+
+        if (!$user) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'login' => ['Usuário não encontrado.'],
+            ]);
+        }
+
+        if (!$user->ativo) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'login' => ['Usuário inativo. Procure o administrador.'],
+            ]);
+        }
+
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'password' => ['Senha incorreta.'],
+        ]);
+    }
+//   protected function attemptLogin(Request $request)
+//     {
+//         $user = User::where('login', $request->login)->first();
+
+//         // 🔴 bloqueia inativo com mensagem
+//         if ($user && $user->ativo == 0) {
+//             return back()
+//                 ->withErrors(['login' => 'Usuário inativo. Contate o administrador.'])
+//                 ->withInput();
+//         }
+
+//         return Auth::attempt([
+//             'login' => $request->login,
+//             'password' => $request->password,
+//         ], $request->filled('remember'));
+//     }
+
     protected function attemptLogin(Request $request)
     {
         $request->validate([
@@ -47,10 +122,11 @@ class LoginController extends Controller
 
         $user = User::where('login', $request->login)->first();
 
-        // Usuário inativo não pode entrar.
-        // A mensagem será apresentada por sendFailedLoginResponse().
-        if ($user && !$user->ativo) {
-            return false;
+        // 🔴 bloqueia inativo com mensagem
+        if ($user && $user->ativo == 0) {
+            return back()
+                ->withErrors(['login' => 'Usuário inativo. Contate o administrador.'])
+                ->withInput();
         }
 
         return Auth::attempt([
@@ -58,81 +134,74 @@ class LoginController extends Controller
             'password' => $request->password,
         ], $request->filled('remember'));
     }
+    // public function login(Request $request)
+    // {
+    //     $credentials = $request->only('login', 'password');
 
-    /**
-     * Executado pelo fluxo original do Laravel após autenticação.
-     */
-    protected function authenticated(Request $request, $user)
+    //     if (Auth::attempt($credentials)) {
+
+    //         $user = Auth::user();
+
+    //         // ❌ BLOQUEIO DE USUÁRIO INATIVO
+    //         if (!$user->ativo) {
+    //             Auth::logout();
+
+    //             return back()->withErrors([
+    //                 'login' => 'Seu usuário está inativo. Procure o administrador do sistema.'
+    //             ]);
+    //         }
+
+    //         // ✅ ATUALIZA ÚLTIMO LOGIN
+    //         $user->update([
+    //             'last_login_at' => now()
+    //         ]);
+
+    //         return redirect()->intended('/home');
+    //     }
+
+    //     return back()->withErrors([
+    //         'login' => 'Login ou senha inválidos.'
+    //     ]);
+    // }
+
+    public function login(Request $request)
     {
-        // Bloqueia usuário inativo.
-        if (!$user->ativo) {
-            Auth::logout();
+        $request->validate([
+            'login' => ['required', 'digits:11'],
+            'password' => ['required'],
+        ], [
+            'login.required' => 'Informe o CPF.',
+            'login.digits' => 'O CPF deve conter exatamente 11 números.',
+            'password.required' => 'Informe a senha.',
+        ]);
 
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+        $credentials = $request->only('login', 'password');
 
-            return redirect()->route('login')
-                ->withErrors([
-                    'login' => 'Usuário inativo. Procure o administrador.',
+        if (Auth::attempt($credentials)) {
+
+            $user = Auth::user();
+
+            // ❌ BLOQUEIO DE USUÁRIO INATIVO
+            if (!$user->ativo) {
+                Auth::logout();
+
+                return back()->withErrors([
+                    'login' => 'Seu usuário está inativo. Procure o administrador do sistema.'
                 ]);
+            }
+
+            // ✅ ATUALIZA ÚLTIMO LOGIN
+            $user->update([
+                'last_login_at' => now()
+            ]);
+
+            return redirect()->intended('/home');
         }
 
-        // Exige troca de senha quando necessário.
-        if ($user->senha_padrao == 1) {
-            Auth::logout();
-
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            return redirect()->route('senha.obrigatoria.form');
-        }
-
-        // Atualiza a data do último acesso.
-        $user->update([
-            'last_login_at' => now(),
+        return back()->withErrors([
+            'login' => 'Login ou senha inválidos.'
         ]);
-
-        // Localiza a unidade do usuário.
-        $unidade = Unidade::where(
-            'idunidade',
-            $user->idunidade
-        )->first();
-
-        // Mantém o relacionamento disponível.
-        if ($unidade) {
-            $user->setRelation('unidade', $unidade);
-        }
-
-        // Grava os dados da unidade na sessão.
-        $request->session()->put([
-            'idunidade' => $unidade->idunidade ?? null,
-            'unidade' => $unidade->unidade ?? 'Unidade não definida',
-        ]);
-
-        return redirect()->intended('/home');
     }
 
-    /**
-     * Mensagens específicas para falha de autenticação.
-     */
-    protected function sendFailedLoginResponse(Request $request)
-    {
-        $user = User::where('login', $request->login)->first();
 
-        if (!$user) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'login' => ['Usuário não encontrado.'],
-            ]);
-        }
-
-        if (!$user->ativo) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'login' => ['Usuário inativo. Procure o administrador do sistema.'],
-            ]);
-        }
-
-        throw \Illuminate\Validation\ValidationException::withMessages([
-            'password' => ['Senha incorreta.'],
-        ]);
-    }
 }
