@@ -14,7 +14,7 @@ return [
     |
     */
 
-    'title' => 'Sistema Integrado de Saúde 20 Anos',
+    'title' => 'Gestão, controle e acompanhamento de forma integrada',
     'title_prefix' => '',
     'title_postfix' => '',
 
@@ -63,7 +63,7 @@ return [
     |
     */
 
-    'logo' => '<b>S I S 2 0</b>',
+    'logo' => '<b>SIGES</b>',
     'logo_img' => 'vendor/adminlte/dist/img/cejam.png',
     'logo_img_class' => 'brand-image img-rounded elevation-2',
     'logo_img_xl' => null,
@@ -364,107 +364,6 @@ return [
     'can'   => 'gerenciar-usuarios',
     'route' => 'cadastros.index',
 ],
-//     [
-//         'text'    => 'Cadastros Base',
-//         'icon'    => 'fas fa-database',
-//         'can'     => 'gerenciar-usuarios',
-//         'submenu' => [
-//             ['text' => 'Serviços de Saúde', 'route' => 'unidades.index', 'icon' => 'fas fa-hospital'],
-//             ['text' => 'Escolas', 'route' => 'escolas.index', 'icon' => 'fas fa-school'],
-//          //   ['text' => 'Tipos de Serviço', 'route' => '', 'icon' => 'fas fa-list'],
-//            // ['text' => 'Setores', 'route' => '', 'icon' => 'fas fa-layer-group'],
-//         //    ['text' => 'Raça / Cor', 'route' => '', 'icon' => 'fas fa-id-card'],
-//           //  ['text' => 'Operadoras', 'route' => '', 'icon' => 'fas fa-mobile-alt'],
-            
-//             // Odontologia dentro de Cadastros Base
-//             // [
-//             //     'text'    => 'Odontologia',
-//             //     'icon'    => 'fas fa-tooth',
-//             //     'can'     => 'odonto',
-//             //     'submenu' => [
-//             //         ['text' => 'Tipos de Prótese', 'route' => 'protesestipos.index', 'icon' => 'fas fa-teeth'],
-//             //         ['text' => 'Tipos de Arcadas', 'route' => 'arcadastipos.index', 'icon' => 'fas fa-teeth-open'],
-//             //         ['text' => 'Tipos de Serviços de Prótese', 'route' => '', 'icon' => 'fas fa-tools'],
-//             //         ['text' => 'Ocorrências de Prótese', 'route' => '', 'icon' => 'fas fa-exclamation-triangle'],
-//             //         ['text' => 'Listar Dentistas', 'route' => 'odontologia.index', 'icon' => 'fas fa-user-md'],
-//             //     ],
-//             // ],
-            
-//             // Painel Especialidades dentro de Cadastros Base
-//             [
-//                 'text'    => 'Painel Especialidades',
-//                 'icon'    => 'fas fa-tv',
-//                 'can'     => 'gerenciar-usuarios',
-//                 'submenu' => [
-//                     ['text' => 'Setores', 'route' => 'painelsetor.index', 'icon' => 'fas fa-building'],
-//                     ['text' => 'Guichês', 'route' => 'painelguiche.index', 'icon' => 'fas fa-headset'],
-//                     ['text' => 'Filas', 'route' => 'painelfilas.index', 'icon' => 'fas fa-users'],
-//                     ['text' => 'Cadastro Status Atendimento', 'route' => 'painelstatus.index', 'icon' => 'fas fa-info-circle'],
-//                 ],
-//             ],
-           
-//             // Módulo Controle de Materiais
-
-//             [
-//             'text'    => 'Equipamentos',
-//             'icon'    => 'fas fa-laptop',
-//             'submenu' => [
-//                 ['text' => 'Categorias', 'route' => 'categorias.index', 'icon' => 'fas fa-tags'],
-//                 ['text' => 'Empresas', 'route' => 'empresas.index', 'icon' => 'fas fa-building'],
-//                 ['text' => 'Cadastro de Equipamentos', 'route' => 'equipamentos.index', 'icon' => 'fas fa-box'],
-
-//                  ], 
-//             ],
-            
-//             [
-//             'text'    => 'Almoxarifado',
-//             'icon'    => 'fas fa-laptop',
-//             'submenu' => [
-//                 ['text' => 'Fornecedores', 'route' => 'almoxarifado.fornecedores.index', 'icon' => 'fas fa-tags'],
-//                 ['text' => 'Tipos', 'route' => 'almoxarifado.tipos.index', 'icon' => 'fas fa-tags'],
-//                 ['text' => 'Materiais','route' => 'almoxarifado.materiais.index', 'icon' => 'fas fa-box'],
-//                 ['text' => 'Lote | Entrada de Material','route' => 'almoxarifado.lotes.index','icon' => 'fas fa-layer-group'],
-//                 ['text' => 'Aprovação de Solicitações','route' => 'almoxarifado.aprovacoes.index','icon' => 'fas fa-check-circle'],
-//                 ['text' => 'Expedições | Liberar Material','route' => 'almoxarifado.expedicoes.index','icon' => 'fas fa-dolly-flatbed'],
-//               //  ['text' => 'Necessidades de Compra','icon' => 'fas fa-shopping-cart','route' => 'almoxarifado.necessidades-compra.index'],
-//                 ['text' => 'Inventários','icon' => 'fas fa-clipboard-check','route' => 'almoxarifado.inventarios.index'],
-//                 ['text' => 'Solicitação de Compra','icon' => 'fas fa-shopping-cart','route' => 'almoxarifado.solicitacao-compra.index'],
-//                 ['text' => 'Solicitações de Compra Geradas','icon' => 'fas fa-file-invoice-dollar','route' => 'almoxarifado.solicitacao-compra.lista'],
-
-//                 [
-//                 'text'          => 'Relatórios',
-//                 'icon'          => 'fas fa-chart-bar',
-//                 'submenu_class' => '', // Impede abertura automática caso configurado globalmente
-//                     'submenu'       => [
-//                         ['text' => 'Relatório de Inventários','icon' => 'fas fa-chart-line','route' => 'almoxarifado.inventarios.relatorio'],
-                      
-//                     ],
-//                  ],
-
-
-//                 ], 
-//             ],
-//            [
-//     'text'    => 'Votação',
-//     'icon'    => 'fas fa-vote-yea',
-//     'submenu' => [
-
-//         [
-//             'text'  => 'Eventos',
-//             'route' => 'votacao-eventos.index',
-//             'icon'  => 'fas fa-calendar-check',
-//         ],
-
-     
-
-//         // ['text' => 'Empresas', 'route' => 'empresas.index', 'icon' => 'fas fa-building'],
-//         // ['text' => 'Cadastro de Equipamentos', 'route' => 'equipamentos.index', 'icon' => 'fas fa-box'],
-
-//     ],
-// ],
-
-//     ],
-// ],    
 
 //     // --- SEÇÃO TECNOLOGIA DA INFORMAÇÃO ---
     [
@@ -479,146 +378,14 @@ return [
         'icon'  => 'fas fa-network-wired',
     ],
 
-    // Módulo independente: acesso concedido individualmente pelo super-admin.
-    [
-        'text'  => 'Deslocamentos',
-        'route' => 'deslocamentos.index',
-        'can'   => 'deslocamentos',
-        'icon'  => 'fas fa-route',
-    ],
-//     [
-//         'text'    => 'TI',
-//         'icon'    => 'fas fa-network-wired',
-//         'can'     => 'ti',
-//         'submenu' => [
-
-//             [
-//                 'text' => 'Passa Plantão',
-//                 'route' => 'passaplantao.index',
-//                 'icon' => 'fas fa-exchange-alt'
-//             ],
-
-//             [
-//                 'text' => 'Pesquisa',
-//                 'route' => 'passaplantao.pesquisa',
-//                 'icon' => 'fas fa-search'
-//             ],
-
-        
-//             // ==================================
-//             // Módulo Controle de Materiais
-//             // ==================================
-//             [
-//             'text'    => 'Equipamentos',
-//             'icon'    => 'fas fa-laptop',
-//             'submenu' => [
-
-//                 [
-//                     'text' => 'Atendimentos',
-//                     'route' => 'atendimentos.index',
-//                     'icon' => 'fas fa-tools'
-//                 ],
-
-//                 [
-//                     'text' => 'Relatórios',
-//                     'icon' => 'fas fa-chart-bar',
-
-//                     'submenu' => [
-
-//                         [
-//                             'text' => 'Equipamentos Devolvidos',
-//                             'route' => 'equipamento.relatorios.devolvidos',
-//                             'icon' => 'fas fa-undo'
-//                         ],
-
-//                     ],
-//                 ],
-
-//             ],
-//         ],
-//             [
-//             'text' => 'Almoxarifado de Informática',
-//             'icon' => 'fas fa-boxes',
-//             'submenu' => [
-//                  [
-//                     'text' => 'Dashboard',
-//                     'icon' => 'fas fa-tachometer-alt',
-//                     'route' => 'almoxarifado.dashboard',
-//                 ],
-              
-             
-
-//                 [
-//                     'text' => 'Solicitações',
-//                     'route' => 'almoxarifado.solicitacoes.index',
-//                     'icon' => 'fas fa-clipboard-list',
-//                 ],
-
-             
-//                 [
-//                     'text' => 'Movimentações',
-//                     'route' => 'almoxarifado.movimentacoes.index',
-//                     'icon' => 'fas fa-exchange-alt',
-//                 ],
-              
-              
-//                  [
-//                     'text' => 'Consumo Mensal',
-//                     'icon' => 'fas fa-chart-bar',
-//                     'route' => 'almoxarifado.relatorios.consumo',
-//                 ],
-              
-//                  [
-//                 'text' => 'Saldo Atual',
-//                 'icon' => 'fas fa-boxes',
-//                 'route' => 'almoxarifado.relatorios.saldo',
-//                 ],
-//                 [
-//                     'text' => 'Relatório Saldo por Tipo',
-//                     'route' => 'almoxarifado.relatorios.saldo.tipo',
-//                     'icon' => 'fas fa-layer-group',
-//                 ],
-                            
-                                                
-
-                        
-
-//                     ],
-                    
-//                 ],
-                  
- 
-
-
-//         ],
-//     ],
-
+   
 
     // --- SEÇÃO ADMINISTRATIVO ---
     [
         'header' => 'ADMINISTRATIVO',
         'can'    => 'gerenciar-usuarios',
     ],
-    // [
-    //     'text'    => 'Processos',
-    //     'icon'    => 'fas fa-folder-open',
-    //     'can'     => 'laboratorio',
-    //     'submenu' => [
-    //         ['text' => 'Notificações', 'route' => '', 'icon' => 'fas fa-bell'],
-    //         ['text' => 'Protocolos', 'route' => '', 'icon' => 'fas fa-file-alt'],
-    //     ],
-    // ],
-       
-        // [
-        // 'text'    => 'Votação Comissão',
-        // 'icon'    => 'fas fa-vote-yea',
-        // 'can'     => 'comissao-eleicao',
-        // 'submenu' => [
-          
-        
-        // ],
-        //  ],
-
+   
 
 [
     'text'  => 'Kanban',
@@ -722,69 +489,8 @@ return [
     [
         'header' => 'ÁREAS DE SAÚDE',
     ],
-     [
-    'text' => 'Odontologia',
-    'icon' => 'fas fa-tooth',
-    'submenu' => [
+   
 
-        /*
-        |--------------------------------------------------------------------------
-        | SOLICITAÇÃO
-        |--------------------------------------------------------------------------
-        */
-
-        [
-        'text' => 'PSE',
-        'icon' => 'fas fa-school',
-        //'can' => ['pse-unidades', 'pse-gestao'],
-        'can' => ['pse-gestao'],
-        'route' => 'pse-central.index',
-        ],
-
-      
-        [
-        'text' => 'Banco de Dentes',
-        'icon' => 'fas fa-user-shield',
-        'can' => ['pse-unidades', 'pse-gestao'],
-        'route' => 'banco-dente-central.index',
-        ],
-
-       
-
-    ],
-],
-[
-    'text' => 'Protocolos',
-    'icon' => 'fas fa-clipboard-list',
-    'can' => 'protocolos-enfermagem',
-    'protocolos_acesso' => true,
-    'route' => 'protocolos_painel.index',
-],
-
-
-
-[
-    'text' => 'Atividade Externa',
-    'icon' => 'fas fa-clipboard-list',
-    'can' => 'user-atividade-externa',
-    'submenu' => [
-
-        [
-            'text' => 'Lançar Atividade',
-            'icon' => 'fas fa-plus',
-             'can' => 'user-atividade-externa',
-            'route' => 'atividades_externas.central',
-        ],
-
-  [
-    'text' => 'Administrador',
-    'icon' => 'fas fa-chart-bar',
-    'atividades_externas_admin' => true,
-    'route' => 'atividades_externas.master.central',
-],
-
-    ],
-],
 
     [
     'text' => 'Painel',
