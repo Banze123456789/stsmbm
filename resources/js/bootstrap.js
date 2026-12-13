@@ -1,3 +1,4 @@
+
 import axios from 'axios';
 
 window.axios = axios;
@@ -39,71 +40,6 @@ window.Echo
 
 /*
 |--------------------------------------------------------------------------
-| Malote / Protocolos - Atualização em tempo real
-|--------------------------------------------------------------------------
-|
-| O canal geral recebe somente o aviso de atualização. A consulta HTTP
-| posterior continua respeitando as permissões aplicadas pelo Laravel.
-| Os canais específicos são mantidos para compatibilidade com o fluxo atual.
-|
-*/
-
-window.maloteCanaisAtivos = window.maloteCanaisAtivos || [];
-
-window.iniciarEscutaMalote = function (config = {}) {
-
-    if (!window.Echo) {
-        console.error('🔴 Laravel Echo não está inicializado.');
-        return;
-    }
-
-    const canais = ['malotes.atualizacoes'];
-
-    if (config.unidadeId) {
-        canais.push(`malotes.unidade.${config.unidadeId}`);
-    }
-
-    if (config.ctaGeral === true) {
-        canais.push('malotes.cta.geral');
-    }
-
-    if (Array.isArray(config.setores)) {
-        config.setores.forEach((setorId) => {
-            if (setorId) {
-                canais.push(`malotes.cta.setor.${setorId}`);
-            }
-        });
-    }
-
-    canais.forEach((nomeCanal) => {
-
-        if (window.maloteCanaisAtivos.includes(nomeCanal)) {
-            return;
-        }
-
-        window.Echo
-            .private(nomeCanal)
-            .listen('.malote.atualizado', (event) => {
-
-                console.log('🟢 MALOTE REVERB RECEBIDO:', nomeCanal, event);
-
-                window.dispatchEvent(
-                    new CustomEvent('malote:atualizado', {
-                        detail: event
-                    })
-                );
-
-            });
-
-        window.maloteCanaisAtivos.push(nomeCanal);
-
-        console.log('🟢 Escutando canal:', nomeCanal);
-    });
-};
-
-
-/*
-|--------------------------------------------------------------------------
 | SIS20 - Usuários Online / Presence Channel
 |--------------------------------------------------------------------------
 */
@@ -118,8 +54,6 @@ window.iniciarMonitoramentoUsuariosOnline = function () {
         return;
     }
 
-    // Não depender do menu: telas como o Painel Chamador também devem
-    // registrar o usuário autenticado no canal de presença.
     if (window.sis20PresencaIniciada) {
         return;
     }
@@ -192,10 +126,6 @@ window.iniciarMonitoramentoUsuariosOnline = function () {
 |--------------------------------------------------------------------------
 | Inicialização automática da presença
 |--------------------------------------------------------------------------
-|
-| A presença é iniciada pelo bundle principal em todas as páginas que
-| carregam este arquivo. Não depende da existência do menu de usuários.
-|
 */
 
 window.iniciarMonitoramentoUsuariosOnline();
