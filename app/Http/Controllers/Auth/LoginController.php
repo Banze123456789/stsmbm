@@ -5,8 +5,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
 use App\Models\User;
+use App\Models\Unidade;
 
 class LoginController extends Controller
 {
@@ -21,7 +21,7 @@ class LoginController extends Controller
     }
 
     /**
-     * Credenciais utilizadas na autenticação.
+     * Define os campos utilizados na autenticação.
      */
     protected function credentials(Request $request)
     {
@@ -32,7 +32,7 @@ class LoginController extends Controller
     }
 
     /**
-     * Validação e tentativa de autenticação.
+     * Valida os dados e realiza a tentativa de autenticação.
      */
     protected function attemptLogin(Request $request)
     {
@@ -45,18 +45,26 @@ class LoginController extends Controller
             'password.required' => 'Informe a senha.',
         ]);
 
-        return Auth::attempt(
-            $this->credentials($request),
-            $request->filled('remember')
-        );
+        $user = User::where('login', $request->login)->first();
+
+        // Usuário inativo não pode entrar.
+        // A mensagem será apresentada por sendFailedLoginResponse().
+        if ($user && !$user->ativo) {
+            return false;
+        }
+
+        return Auth::attempt([
+            'login' => $request->login,
+            'password' => $request->password,
+        ], $request->filled('remember'));
     }
 
     /**
-     * Executado após a autenticação bem-sucedida.
+     * Executado pelo fluxo original do Laravel após autenticação.
      */
     protected function authenticated(Request $request, $user)
     {
-        // Bloqueia usuários inativos.
+        // Bloqueia usuário inativo.
         if (!$user->ativo) {
             Auth::logout();
 
@@ -69,7 +77,7 @@ class LoginController extends Controller
                 ]);
         }
 
-        // Obriga a troca da senha padrão.
+        // Exige troca de senha quando necessário.
         if ($user->senha_padrao == 1) {
             Auth::logout();
 
@@ -84,47 +92,46 @@ class LoginController extends Controller
             'last_login_at' => now(),
         ]);
 
-        // Recupera a unidade do usuário.
-        $unidade = \App\Models\Unidade::where(
+        // Localiza a unidade do usuário.
+        $unidade = Unidade::where(
             'idunidade',
             $user->idunidade
         )->first();
 
-        // Mantém a unidade disponível pelo relacionamento.
+        // Mantém o relacionamento disponível.
         if ($unidade) {
             $user->setRelation('unidade', $unidade);
         }
 
-        // Armazena os dados da unidade na sessão.
-        session([
+        // Grava os dados da unidade na sessão.
+        $request->session()->put([
             'idunidade' => $unidade->idunidade ?? null,
             'unidade' => $unidade->unidade ?? 'Unidade não definida',
         ]);
 
-        // O redirecionamento final será tratado pelo trait.
-        return null;
+        return redirect()->intended('/home');
     }
 
     /**
-     * Mensagem quando as credenciais não são aceitas.
+     * Mensagens específicas para falha de autenticação.
      */
     protected function sendFailedLoginResponse(Request $request)
     {
         $user = User::where('login', $request->login)->first();
 
         if (!$user) {
-            throw ValidationException::withMessages([
+            throw \Illuminate\Validation\ValidationException::withMessages([
                 'login' => ['Usuário não encontrado.'],
             ]);
         }
 
         if (!$user->ativo) {
-            throw ValidationException::withMessages([
+            throw \Illuminate\Validation\ValidationException::withMessages([
                 'login' => ['Usuário inativo. Procure o administrador do sistema.'],
             ]);
         }
 
-        throw ValidationException::withMessages([
+        throw \Illuminate\Validation\ValidationException::withMessages([
             'password' => ['Senha incorreta.'],
         ]);
     }
