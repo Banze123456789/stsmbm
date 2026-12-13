@@ -24,7 +24,6 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
 
-        // Reconhece HTTPS e os cabeçalhos encaminhados pelo proxy do Render.
         $middleware->trustProxies(
             at: '*',
             headers: Request::HEADER_X_FORWARDED_FOR |
@@ -44,8 +43,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'transportes.permissao' => \App\Http\Middleware\VerificaPermissaoTransportes::class,
         ]);
 
-        // Diagnóstico executado antes dos middlewares padrão do grupo web,
-        // incluindo a validação CSRF.
+        // Diagnóstico antes dos middlewares padrão do grupo web.
         $middleware->web(prepend: [
             DiagnosticoCookieSessao::class,
         ]);
@@ -59,26 +57,21 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
 
-        // Redireciona usuários não autenticados para o login.
         $exceptions->render(function (AuthenticationException $e, Request $request) {
             return redirect()->route('login');
         });
 
-        // Trata sessões expiradas.
         $exceptions->render(function (TokenMismatchException $e, Request $request) {
             return redirect()->route('login')
                 ->with('message', 'Sessão expirada. Faça login novamente.');
         });
 
-        // Página personalizada de erro 403 exclusivamente para o Kanban.
         $exceptions->render(function (Throwable $e, Request $request) {
 
-            // Não altera respostas JSON ou requisições de API.
             if ($request->expectsJson()) {
                 return null;
             }
 
-            // Verifica se a requisição pertence ao módulo Kanban.
             if (!$request->is('kanban', 'kanban/*')) {
                 return null;
             }
@@ -91,7 +84,6 @@ return Application::configure(basePath: dirname(__DIR__))
                 $statusCode = $e->getStatusCode();
             }
 
-            // Somente erros 403 utilizam a página personalizada.
             if ($statusCode !== 403) {
                 return null;
             }
