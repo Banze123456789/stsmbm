@@ -20,7 +20,6 @@ use App\Http\Controllers\PainelChamador\PainelSetorEspecialidadeController;
 use App\Http\Controllers\PainelChamador\PainelStatusAtendimentoController;
 use App\Http\Controllers\PassaPlantao\PassaPlantaoController;
 use App\Http\Controllers\PassaPlantao\PassaplantaoUsuarioController;
-use App\Http\Controllers\ProteseTipoController;
 use App\Http\Controllers\TI\TIController;
 use App\Http\Controllers\TipoArcadaController;
 use App\Http\Controllers\Transportes\AgendaController;
@@ -79,6 +78,10 @@ use App\Events\TesteDashboardEvent;
 */
 
 Route::get('/', function () {
+    if (auth()->check()) {
+        return redirect()->route('home');
+    }
+
     return view('auth.login');
 });
 
@@ -463,9 +466,7 @@ Route::prefix('reserva-salas/admin')
         [ColaboradoresController::class, 'relatorioExcel']
     )->name('colaboradores.relatorio.excel');
 
-    // OUTROS
-    Route::resource('protesestipos', ProteseTipoController::class);
-    Route::resource('arcadastipos', TipoArcadaController::class);
+
 
     Route::resource('painel-status-atendimento', PainelStatusAtendimentoController::class)->names('painelstatus');
     Route::get('/fila-geral', [PainelStatusAtendimentoController::class, 'filageral'])->name('filageral');
