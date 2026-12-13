@@ -9,10 +9,11 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Session\TokenMismatchException;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
-use App\Http\Middleware\DiagnosticoCookieSessao;
+
 use App\Http\Middleware\ForcePasswordChange;
 use App\Http\Middleware\UnidadeAtiva;
 use App\Http\Middleware\MonitoramentoPresencaGlobal;
+use App\Http\Middleware\DiagnosticoCookieSessao;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -39,10 +40,14 @@ return Application::configure(basePath: dirname(__DIR__))
             'votacao.elegivel' => \App\Http\Middleware\VotacaoElegivel::class,
             'votacao.comissao.permissao' => \App\Http\Middleware\VerificaPermissaoVotacaoComissao::class,
             'votacao.nucleo' => \App\Http\Middleware\VerificaPermissaoVotacaoNucleo::class,
-
             'passaplantao.permissao' => \App\Http\Middleware\VerificaPermissaoPassaPlantao::class,
-            
             'transportes.permissao' => \App\Http\Middleware\VerificaPermissaoTransportes::class,
+        ]);
+
+        // Diagnóstico executado antes dos middlewares padrão do grupo web,
+        // incluindo a validação CSRF.
+        $middleware->web(prepend: [
+            DiagnosticoCookieSessao::class,
         ]);
 
         // Mantém os middlewares existentes.
