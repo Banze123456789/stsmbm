@@ -9,7 +9,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Session\TokenMismatchException;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
-
+use App\Http\Middleware\DiagnosticoCookieSessao;
 use App\Http\Middleware\ForcePasswordChange;
 use App\Http\Middleware\UnidadeAtiva;
 use App\Http\Middleware\MonitoramentoPresencaGlobal;
@@ -39,10 +39,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'votacao.elegivel' => \App\Http\Middleware\VotacaoElegivel::class,
             'votacao.comissao.permissao' => \App\Http\Middleware\VerificaPermissaoVotacaoComissao::class,
             'votacao.nucleo' => \App\Http\Middleware\VerificaPermissaoVotacaoNucleo::class,
-            'protocolos.acesso' => \App\Http\Middleware\VerificaPermissaoProtocolos::class,
-            'protocolos.permissao' => \App\Http\Middleware\VerificaPermissaoProtocoloNivel::class,
+
             'passaplantao.permissao' => \App\Http\Middleware\VerificaPermissaoPassaPlantao::class,
-            'equipamento.permissao' => \App\Http\Middleware\VerificaPermissaoEquipamento::class,
+            
             'transportes.permissao' => \App\Http\Middleware\VerificaPermissaoTransportes::class,
         ]);
 
