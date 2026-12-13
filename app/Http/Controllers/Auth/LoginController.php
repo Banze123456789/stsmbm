@@ -192,7 +192,7 @@ class LoginController extends Controller
 {
     $request->validate([
         'login' => ['required', 'digits:11'],
-        'password' => ['required', 'string'],
+        'password' => ['required', 'string'], 
     ], [
         'login.required' => 'Informe o CPF.',
         'login.digits' => 'O CPF deve conter exatamente 11 números.',
