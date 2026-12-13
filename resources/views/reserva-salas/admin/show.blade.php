@@ -2102,73 +2102,17 @@
 
 
 
-                                <option value="sala_cta"
-
-
-
-                                    {{ old('local', $solicitacao->local) === 'sala_cta' ? 'selected' : '' }}>
-
-
-
-                                    Sala de Reunião CTA
-
-
-
+                                <option value="sala_terreo"
+                                    {{ old('local', $solicitacao->local) === 'sala_terreo' ? 'selected' : '' }}>
+                                    Sala de Reunião Térreo
                                 </option>
 
-
-
-                                <option value="sala_alinhamento_interno_cta"
-
-
-
-                                    {{ old('local', $solicitacao->local) === 'sala_alinhamento_interno_cta' ? 'selected' : '' }}>
-
-
-
-                                    Sala de Alinhamento Interno - CTA
-
-
-
+                                <option value="sala_primeiro_andar"
+                                    {{ old('local', $solicitacao->local) === 'sala_primeiro_andar' ? 'selected' : '' }}>
+                                    Sala de Reunião 1ª Andar
                                 </option>
-
-
-
-                                <option value="sala_area_tecnica"
-
-
-
-                                    {{ old('local', $solicitacao->local) === 'sala_area_tecnica' ? 'selected' : '' }}>
-
-
-
-                                    Sala Área Técnica
-
-
-
-                                </option>
-
-
-
-                                <option value="externo"
-
-
-
-                                    {{ old('local', $solicitacao->local) === 'externo' ? 'selected' : '' }}>
-
-
-
-                                    Externo
-
-
-
-                                </option>
-
-
 
                             </select>
-
-
 
                         @else
 
@@ -2178,45 +2122,17 @@
 
 
 
-                                @if($solicitacao->local === 'sala_cta')
+                                @if($solicitacao->local === 'sala_terreo')
 
+                                    Sala de Reunião Térreo
 
+                                @elseif($solicitacao->local === 'sala_primeiro_andar')
 
-                                    Sala de Reunião CTA
-
-
-
-                                @elseif($solicitacao->local === 'sala_alinhamento_interno_cta')
-
-
-
-                                    Sala de Alinhamento Interno - CTA
-
-
-
-                                @elseif($solicitacao->local === 'sala_area_tecnica')
-
-
-
-                                    Sala Área Técnica
-
-
-
-                                @elseif($solicitacao->local === 'externo')
-
-
-
-                                    Externo
-
-
+                                    Sala de Reunião 1ª Andar
 
                                 @else
 
-
-
                                     {{ $solicitacao->local }}
-
-
 
                                 @endif
 
@@ -2235,97 +2151,6 @@
 
 
                 </div>
-
-
-
-
-
-
-
-                <div class="col-md-6"
-
-
-
-                     id="campo_local_externo"
-
-
-
-                     style="{{ $solicitacao->local === 'externo' ? '' : 'display:none;' }}">
-
-
-
-
-
-
-
-                    <div class="form-group">
-
-
-
-                        <label for="local_externo">Informe o local externo</label>
-
-
-
-
-
-
-
-                        @if($solicitacao->status === 'pre_solicitada')
-
-
-
-                            <input type="text"
-
-
-
-                                   name="local_externo"
-
-
-
-                                   id="local_externo"
-
-
-
-                                   class="form-control"
-
-
-
-                                   value="{{ old('local_externo', $solicitacao->local_externo) }}">
-
-
-
-                        @else
-
-
-
-                            <div class="form-control bg-light">
-
-
-
-                                {{ $solicitacao->local_externo ?: '-' }}
-
-
-
-                            </div>
-
-
-
-                        @endif
-
-
-
-                    </div>
-
-
-
-                </div>
-
-
-
-
-
-
-
             </div>
 
 
@@ -4036,72 +3861,6 @@ $(function () {
 
     });
 
-
-
-
-
-
-
-
-
-
-
-    function atualizarLocal() {
-
-
-
-        const externo = $('#local').val() === 'externo';
-
-
-
-
-
-
-
-        $('#campo_local_externo').toggle(externo);
-
-
-
-
-
-
-
-        if ($('#local_externo').length) {
-
-
-
-            $('#local_externo').prop('required', externo);
-
-
-
-
-
-
-
-            if (!externo) {
-
-
-
-                $('#local_externo').val('');
-
-
-
-            }
-
-
-
-        }
-
-
-
-    }
-
-
-
-
-
-
-
     function atualizarTransporte() {
 
 
@@ -4180,7 +3939,6 @@ $(function () {
 
 
 
-    $('#local').on('change', atualizarLocal);
 
 
 
@@ -4192,7 +3950,6 @@ $(function () {
 
 
 
-    atualizarLocal();
 
 
 

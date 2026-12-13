@@ -11,7 +11,6 @@
             <div>
                 <h1>Nova Solicitação de Reserva</h1>
                 <small>Preencha os dados abaixo para solicitar a reserva de uma sala.</small>
-                <div class="reserva-aviso-prazo"><i class="fas fa-clock mr-1"></i><strong>Atenção:</strong> a solicitação deve ser realizada com <strong>antecedência mínima de 3 horas</strong> em relação ao horário de início da reunião.</div>
             </div>
         </div>
 
@@ -232,20 +231,12 @@
                             >
                                 <option value="">Selecione</option>
 
-                                <option value="sala_cta">
-                                    Sala de Reunião CTA
+                                <option value="sala_terreo" {{ old('local') === 'sala_terreo' ? 'selected' : '' }}>
+                                    Sala de Reunião Térreo
                                 </option>
 
-                                <option value="sala_alinhamento_interno_cta">
-                                    Sala de Alinhamento Interno - CTA
-                                </option>
-
-                                <option value="sala_area_tecnica">
-                                    Sala Área Técnica
-                                </option>
-
-                                <option value="externo">
-                                    Externo
+                                <option value="sala_primeiro_andar" {{ old('local') === 'sala_primeiro_andar' ? 'selected' : '' }}>
+                                    Sala de Reunião 1ª Andar
                                 </option>
 
                             </select>

@@ -130,7 +130,7 @@ class ReservaSalaController extends Controller
 
                 'string',
 
-                'in:sala_cta,sala_alinhamento_interno_cta,sala_area_tecnica,externo'
+                'in:sala_terreo,sala_primeiro_andar'
 
             ],
 
@@ -366,55 +366,6 @@ class ReservaSalaController extends Controller
 
         }
 
-
-
-        /*
-
-        |--------------------------------------------------------------------------
-
-        | REGRA DE 3 HORAS DE ANTECEDÊNCIA
-
-        |--------------------------------------------------------------------------
-
-        */
-
-
-
-        $inicioReuniao = Carbon::createFromFormat(
-
-            'Y-m-d H:i',
-
-            $dados['data_reuniao'] . ' ' . $dados['hora_inicio']
-
-        );
-
-
-
-        $limiteSolicitacao = $inicioReuniao
-
-            ->copy()
-
-            ->subHours(3);
-
-
-
-        if (now()->greaterThan($limiteSolicitacao)) {
-
-
-
-            return back()
-
-                ->withInput()
-
-                ->with(
-
-                    'error',
-
-                    'A solicitação deve ser realizada com pelo menos 3 horas de antecedência em relação ao início da reunião.'
-
-                );
-
-        }
 
 
 
@@ -756,7 +707,7 @@ class ReservaSalaController extends Controller
 
                 'string',
 
-                'in:sala_cta,sala_alinhamento_interno_cta,sala_area_tecnica,externo'
+                'in:sala_terreo,sala_primeiro_andar'
 
             ],
 
@@ -992,55 +943,6 @@ class ReservaSalaController extends Controller
 
         }
 
-
-
-        /*
-
-        |--------------------------------------------------------------------------
-
-        | REGRA DE 3 HORAS
-
-        |--------------------------------------------------------------------------
-
-        */
-
-
-
-        $inicioReuniao = Carbon::createFromFormat(
-
-            'Y-m-d H:i',
-
-            $dados['data_reuniao'] . ' ' . $dados['hora_inicio']
-
-        );
-
-
-
-        $limiteSolicitacao = $inicioReuniao
-
-            ->copy()
-
-            ->subHours(3);
-
-
-
-        if (now()->greaterThan($limiteSolicitacao)) {
-
-
-
-            return back()
-
-                ->withInput()
-
-                ->with(
-
-                    'error',
-
-                    'Esta alteração não pode ser realizada. A solicitação deve respeitar o prazo mínimo de 3 horas de antecedência.'
-
-                );
-
-        }
 
 
 

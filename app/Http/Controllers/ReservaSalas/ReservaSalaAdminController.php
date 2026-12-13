@@ -586,7 +586,19 @@ $agendamentos = $query->get();
 
                  */
 
-                if ($agendamento->local === 'sala_cta') {
+                if ($agendamento->local === 'sala_terreo') {
+
+                    $local = 'Sala de Reunião Térreo';
+
+                    $especificar = 'NA';
+
+                } elseif ($agendamento->local === 'sala_primeiro_andar') {
+
+                    $local = 'Sala de Reunião 1ª Andar';
+
+                    $especificar = 'NA';
+
+                } elseif ($agendamento->local === 'sala_cta') {
 
 
 
@@ -1318,6 +1330,8 @@ $agendamentos = $query->get();
 
                 $query->whereNotIn('local', [
 
+                    'sala_terreo',
+                    'sala_primeiro_andar',
                     'sala_cta',
                     'sala_alinhamento_interno_cta',
 
@@ -1375,7 +1389,9 @@ $agendamentos = $query->get();
 
             ->whereNotIn('local', [
 
-                'sala_cta',
+                'sala_terreo',
+                    'sala_primeiro_andar',
+                    'sala_cta',
                     'sala_alinhamento_interno_cta',
 
                 'sala_area_tecnica',
@@ -1474,6 +1490,8 @@ $agendamentos = $query->get();
 
                 $query->whereNotIn('local', [
 
+                    'sala_terreo',
+                    'sala_primeiro_andar',
                     'sala_cta',
                     'sala_alinhamento_interno_cta',
 
@@ -1541,6 +1559,8 @@ $agendamentos = $query->get();
 
             return match ($local) {
 
+                'sala_terreo' => 'Sala de Reunião Térreo',
+                'sala_primeiro_andar' => 'Sala de Reunião 1ª Andar',
                 'sala_cta' => 'Sala de Reunião CTA',
                 'sala_alinhamento_interno_cta' => 'Sala de Alinhamento Interno - CTA',
 
@@ -1930,6 +1950,8 @@ $agendamentos = $query->get();
 
         $localNome = function ($local, $localExterno = null) {
             return match ($local) {
+                'sala_terreo' => 'Sala de Reunião Térreo',
+                'sala_primeiro_andar' => 'Sala de Reunião 1ª Andar',
                 'sala_cta' => 'Sala de Reunião CTA',
                 'sala_alinhamento_interno_cta' => 'Sala de Alinhamento Interno - CTA',
                 'sala_area_tecnica' => 'Sala Área Técnica',
@@ -2083,6 +2105,8 @@ $agendamentos = $query->get();
 
                 $query->whereNotIn('local', [
 
+                    'sala_terreo',
+                    'sala_primeiro_andar',
                     'sala_cta',
                     'sala_alinhamento_interno_cta',
 
@@ -2142,7 +2166,9 @@ $agendamentos = $query->get();
 
             ->whereNotIn('local', [
 
-                'sala_cta',
+                'sala_terreo',
+                    'sala_primeiro_andar',
+                    'sala_cta',
                     'sala_alinhamento_interno_cta',
 
                 'sala_area_tecnica',
@@ -2239,6 +2265,8 @@ $agendamentos = $query->get();
 
                 $query->whereNotIn('local', [
 
+                    'sala_terreo',
+                    'sala_primeiro_andar',
                     'sala_cta',
                     'sala_alinhamento_interno_cta',
 
@@ -2308,6 +2336,8 @@ $agendamentos = $query->get();
 
             return match ($local) {
 
+                'sala_terreo' => 'Sala de Reunião Térreo',
+                'sala_primeiro_andar' => 'Sala de Reunião 1ª Andar',
                 'sala_cta' => 'Sala de Reunião CTA',
                 'sala_alinhamento_interno_cta' => 'Sala de Alinhamento Interno - CTA',
 
@@ -2881,6 +2911,8 @@ $agendamentos = $query->get();
 
             return match ($local) {
 
+                'sala_terreo' => 'Sala de Reunião Térreo',
+                'sala_primeiro_andar' => 'Sala de Reunião 1ª Andar',
                 'sala_cta' => 'Sala de Reunião CTA',
                 'sala_alinhamento_interno_cta' => 'Sala de Alinhamento Interno - CTA',
 
@@ -3452,7 +3484,7 @@ $agendamentos = $query->get();
 
                 'string',
 
-                'in:sala_cta,sala_alinhamento_interno_cta,sala_area_tecnica,externo',
+                'in:sala_terreo,sala_primeiro_andar',
 
             ],
 
@@ -3692,7 +3724,7 @@ $agendamentos = $query->get();
 
                 'string',
 
-                'in:sala_cta,sala_alinhamento_interno_cta,sala_area_tecnica,externo',
+                'in:sala_terreo,sala_primeiro_andar',
 
             ],
 

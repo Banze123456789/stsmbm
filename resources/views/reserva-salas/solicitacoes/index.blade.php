@@ -160,7 +160,11 @@
                                 </td>
 
                                 <td>
-                                    @if($solicitacao->local === 'sala_cta')
+                                    @if($solicitacao->local === 'sala_terreo')
+                                        Sala de Reunião Térreo
+                                    @elseif($solicitacao->local === 'sala_primeiro_andar')
+                                        Sala de Reunião 1ª Andar
+                                    @elseif($solicitacao->local === 'sala_cta')
                                         Sala de Reunião CTA
                                     @elseif($solicitacao->local === 'sala_alinhamento_interno_cta')
                                         Sala de Alinhamento Interno - CTA

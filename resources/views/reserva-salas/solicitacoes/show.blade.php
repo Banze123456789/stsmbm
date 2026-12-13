@@ -1251,34 +1251,7 @@
 
 
                                     </option>
-
-
-
-                                    <option value="sala_area_tecnica" {{ old('local', $solicitacao->local) === 'sala_area_tecnica' ? 'selected' : '' }}>
-
-
-
-                                        Sala Área Técnica
-
-
-
-                                    </option>
-
-
-
-                                    <option value="externo" {{ old('local', $solicitacao->local) === 'externo' ? 'selected' : '' }}>
-
-
-
-                                        Externo
-
-
-
-                                    </option>
-
-
-
-                                </select>
+</select>
 
 
 
