@@ -1,4 +1,6 @@
+
 <?php
+
 namespace App\Http\Middleware;
 
 use Closure;
@@ -10,31 +12,44 @@ class DiagnosticoCookieSessao
 {
     public function handle(Request $request, Closure $next): Response
     {
+        $cookiesRecebidos = array_keys($request->cookies->all());
+
+        $recebeuCookieSessao = $request->cookies->has(
+            config('session.cookie')
+        );
+
         $response = $next($request);
 
         if ($request->is('login')) {
-            $cookies = [];
+            $cookiesResposta = [];
 
             foreach ($response->headers->getCookies() as $cookie) {
-                $cookies[] = [
+                $cookiesResposta[] = [
                     'name' => $cookie->getName(),
                     'secure' => $cookie->isSecure(),
-                    'http_only' => $cookie->isHttpOnly(),
                     'same_site' => $cookie->getSameSite(),
-                    'path' => $cookie->getPath(),
                 ];
+            }
+
+            $tokenEnviado = (string) $request->input('_token', '');
+            $tokenSessao = '';
+
+            if ($request->hasSession()) {
+                $tokenSessao = (string) $request->session()->token();
             }
 
             Log::info('DIAGNOSTICO COOKIE SESSAO', [
                 'method' => $request->method(),
-                'url' => $request->fullUrl(),
                 'status' => $response->getStatusCode(),
-                'session_started' => $request->hasSession(),
-                'session_id_exists' => $request->hasSession()
-                    && $request->session()->getId() !== '',
-                'session_cookie_config' => config('session.cookie'),
-                'response_cookies' => $cookies,
-                'set_cookie_header_exists' => count($cookies) > 0,
+                'cookies_recebidos' => $cookiesRecebidos,
+                'recebeu_cookie_sessao' => $recebeuCookieSessao,
+                'sessao_iniciada' => $request->hasSession(),
+                'token_enviado_existe' => $tokenEnviado !== '',
+                'token_sessao_existe' => $tokenSessao !== '',
+                'token_corresponde' => $tokenEnviado !== ''
+                    && $tokenSessao !== ''
+                    && hash_equals($tokenSessao, $tokenEnviado),
+                'cookies_resposta' => $cookiesResposta,
             ]);
         }
 
