@@ -618,12 +618,7 @@ return [
         
         // ],
         //  ],
-[
-    'text'  => 'Malote',
-    'icon'  => 'fas fa-box-open',
-    'can' => 'malote',
-    'route' => 'malote.central.index',
-],
+
 
 [
     'text'  => 'Kanban',

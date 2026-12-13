@@ -1,9 +1,7 @@
 <?php
+
 namespace App\Providers;
-use App\Models\Malote\MaloteEnvioMovimentacao;
-use App\Models\Malote\ProtocoloEnvioMovimentacao;
-use App\Observers\MaloteEnvioMovimentacaoObserver;
-use App\Observers\ProtocoloEnvioMovimentacaoObserver;
+
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
@@ -18,10 +16,6 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Observers existentes do módulo Malote/Protocolos.
-        ProtocoloEnvioMovimentacao::observe(ProtocoloEnvioMovimentacaoObserver::class);
-        MaloteEnvioMovimentacao::observe(MaloteEnvioMovimentacaoObserver::class);
-
         // Deslocamentos: exige autorização individual ativa,
         // inclusive para usuários com perfil super-admin.
         Gate::define('deslocamentos', function ($user): bool {

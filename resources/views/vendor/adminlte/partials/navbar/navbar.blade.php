@@ -105,18 +105,6 @@
             </li>
         @endif
 
-        {{-- SIS20: acesso rápido ao plantão, ao lado da unidade ativa --}}
-        {{-- SIS20: acesso rápido ao plantão dos analistas --}}
-        <li class="nav-item sis20-plantao-navbar-item d-flex align-items-center">
-            <a href="{{ url('/ti/plantao-analistas') }}"
-               class="btn btn-primary btn-sm sis20-plantao-navbar-link"
-               title="Visualizar analistas de suporte de plantão"
-               aria-label="Analistas de Suporte de Plantão">
-                <i class="fas fa-headset mr-1" aria-hidden="true"></i>
-                <span>Analistas de Suporte de Plantão</span>
-            </a>
-        </li>
-
         {{-- Configured left links --}}
         @each(
             'adminlte::partials.navbar.menu-item',
