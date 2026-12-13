@@ -11,7 +11,6 @@ class DiagnosticoCookieSessao
 {
     public function handle(Request $request, Closure $next): Response
     {
-        // Monitora somente a página inicial e as rotas de login.
         if (!$request->is('/', 'login')) {
             return $next($request);
         }
@@ -47,7 +46,6 @@ class DiagnosticoCookieSessao
                     'same_site' => $cookie->getSameSite(),
                     'path' => $cookie->getPath(),
                     'domain' => $cookie->getDomain(),
-                    'expires' => $cookie->getExpires()?->format('Y-m-d H:i:s'),
                 ];
             }
 
