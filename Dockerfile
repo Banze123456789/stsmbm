@@ -1,3 +1,4 @@
+
 # ============================================================
 # STSMBM - Laravel 12 / PHP 8.2
 # Render Docker
@@ -40,6 +41,14 @@ RUN docker-php-ext-configure gd \
         zip \
         xml \
         opcache
+
+# ------------------------------------------------------------
+# Configuração PHP
+# ------------------------------------------------------------
+RUN printf '%s\n' \
+    'output_buffering=4096' \
+    'expose_php=Off' \
+    > /usr/local/etc/php/conf.d/99-render.ini
 
 # ------------------------------------------------------------
 # Composer
@@ -95,6 +104,13 @@ RUN npm install
 # Código Laravel
 # ------------------------------------------------------------
 COPY . .
+
+# ------------------------------------------------------------
+# Remoção de BOM UTF-8 dos arquivos PHP
+# ------------------------------------------------------------
+RUN find app bootstrap config public routes \
+    -type f -name "*.php" \
+    -exec sed -i '1s/^\xEF\xBB\xBF//' {} \;
 
 # ------------------------------------------------------------
 # Build dos assets
