@@ -3,18 +3,18 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#082f5b">
+    <meta name="theme-color" content="#DDF5E8">
     <title>SIGES | Sistema Integrado de Gestão e Supervisão</title>
     <style>
         :root {
             color-scheme: light;
-            --navy: #082f5b;
-            --navy-dark: #062447;
-            --blue: #087fc1;
-            --cyan: #12d6d2;
-            --text: #102d50;
-            --muted: #607795;
-            --line: #d4e1f1;
+            --navy: #104B3A;
+            --navy-dark: #073D2E;
+            --blue: #16865B;
+            --cyan: #27C995;
+            --text: #104B3A;
+            --muted: #587568;
+            --line: #C8E8D7;
         }
         *, *::before, *::after { box-sizing: border-box; }
         html, body { margin: 0; min-height: 100%; }
@@ -26,7 +26,7 @@
             overflow-x: hidden;
             color: var(--text);
             font-family: Inter, "Segoe UI", Arial, sans-serif;
-            background: #eaf4fc;
+            background: #F3FAF6;
         }
         button, input { font: inherit; }
         .sr-only {
@@ -43,7 +43,7 @@
             min-height: min(850px, calc(100svh - 60px));
             overflow: hidden;
             border-radius: 30px;
-            background: linear-gradient(125deg, #06284e 0%, #0a477d 58%, #0789c5 100%);
+            background: linear-gradient(125deg, #DDF5E8 0%, #DDF5E8 62%, #C9EEDB 100%);
             box-shadow: 0 30px 90px rgba(9, 48, 87, .22);
         }
         .siges-login::before, .siges-login::after {
@@ -52,13 +52,13 @@
         }
         .siges-login::before {
             width: 700px; height: 700px; left: -390px; top: -490px;
-            border: 90px solid rgba(16, 216, 214, .13);
-            box-shadow: 0 0 0 45px rgba(16, 216, 214, .05);
+            border: 90px solid rgba(22, 134, 91, .09);
+            box-shadow: 0 0 0 45px rgba(22, 134, 91, .045);
         }
         .siges-login::after {
             width: 620px; height: 620px; right: -400px; bottom: -490px;
-            border: 65px solid rgba(17, 214, 210, .16);
-            box-shadow: 0 0 0 38px rgba(17, 214, 210, .06);
+            border: 65px solid rgba(22, 134, 91, .10);
+            box-shadow: 0 0 0 38px rgba(22, 134, 91, .045);
         }
         .siges-showcase {
             position: relative;
@@ -66,13 +66,13 @@
             flex-direction: column;
             justify-content: center;
             padding: clamp(48px, 6vw, 100px);
-            color: #fff;
+            color: #104B3A;
             min-width: 0;
         }
         .siges-showcase::before {
             content: ""; position: absolute; inset: 0; z-index: -1;
-            background: radial-gradient(ellipse at 82% 45%, rgba(36, 137, 206, .42), transparent 48%),
-                        linear-gradient(145deg, rgba(4, 31, 61, .18), rgba(4, 31, 61, .08));
+            background: radial-gradient(ellipse at 82% 45%, rgba(39, 201, 149, .12), transparent 48%),
+                        linear-gradient(145deg, rgba(255, 255, 255, .10), rgba(22, 134, 91, .025));
         }
         .siges-brand {
             display: flex; align-items: center; gap: 22px;
@@ -81,14 +81,14 @@
         .siges-brand-symbol {
             width: 82px; height: 82px; flex: 0 0 82px;
             display: grid; place-items: center;
-            color: var(--cyan);
+            color: #08A879;
         }
         .siges-brand-symbol svg { width: 100%; height: 100%; }
         .siges-brand-name {
-            margin: 0; color: #fff; font-size: clamp(48px, 5vw, 76px);
+            margin: 0; color: #073D2E; font-size: clamp(48px, 5vw, 76px);
             line-height: .95; letter-spacing: -.065em; font-weight: 850;
         }
-        .siges-brand-divider { width: 2px; height: 82px; background: rgba(255,255,255,.72); }
+        .siges-brand-divider { width: 2px; height: 82px; background: rgba(16,75,58,.38); }
         .siges-brand-description {
             max-width: 245px; margin: 0; font-size: clamp(18px, 1.6vw, 25px);
             line-height: 1.28; font-weight: 500; letter-spacing: -.025em;
@@ -97,21 +97,21 @@
             display: inline-flex; align-items: center; gap: 13px;
             width: fit-content; margin: 0 0 34px; padding: 13px 23px;
             border: 1px solid rgba(255,255,255,.12); border-radius: 999px;
-            color: #fff; background: linear-gradient(100deg, rgba(0, 148, 190, .85), rgba(0, 177, 165, .82));
+            color: #fff; background: linear-gradient(100deg, #16865B, #079B70);
             box-shadow: 0 12px 28px rgba(0, 20, 50, .12);
             font-size: 18px; font-weight: 550;
         }
         .siges-supervision svg { width: 25px; height: 25px; flex: 0 0 auto; }
         .siges-supervision strong { font-weight: 800; }
         .siges-headline {
-            max-width: 610px; margin: 0; color: #fff;
+            max-width: 610px; margin: 0; color: #073D2E;
             font-size: clamp(36px, 3.25vw, 54px); line-height: 1.12;
             letter-spacing: -.045em; font-weight: 780;
         }
         .siges-headline-accent {
             display: block; width: 105px; height: 8px; margin-top: 24px;
-            border-radius: 20px; background: var(--cyan);
-            box-shadow: 0 0 25px rgba(18, 214, 210, .28);
+            border-radius: 20px; background: #19B987;
+            box-shadow: 0 0 25px rgba(25, 185, 135, .20);
         }
         .siges-benefits {
             display: grid; grid-template-columns: repeat(3, 1fr);
@@ -119,10 +119,10 @@
         }
         .siges-benefit {
             display: flex; flex-direction: column; align-items: center; gap: 12px;
-            padding: 0 18px; text-align: center; color: rgba(255,255,255,.96);
+            padding: 0 18px; text-align: center; color: #104B3A;
             font-size: 16px; line-height: 1.25; font-weight: 650;
         }
-        .siges-benefit + .siges-benefit { border-left: 1px solid rgba(255,255,255,.19); }
+        .siges-benefit + .siges-benefit { border-left: 1px solid rgba(16,75,58,.20); }
         .siges-benefit svg { width: 46px; height: 46px; stroke: currentColor; }
         .siges-form-side {
             display: flex; align-items: center; justify-content: center;
@@ -138,41 +138,41 @@
         .siges-form-card::before {
             content: ""; position: absolute; top: -1px; left: 50%; transform: translateX(-50%);
             width: 45%; height: 7px; border-radius: 0 0 10px 10px;
-            background: linear-gradient(90deg, #08a8d5, #12d6c4);
+            background: linear-gradient(90deg, #16865B, #27C995);
         }
         .siges-form-header { text-align: center; margin-bottom: 28px; }
         .siges-login-icon {
             width: 88px; height: 88px; display: grid; place-items: center;
             margin: 0 auto 17px; border-radius: 25px;
-            color: #07518a; background: linear-gradient(145deg, #e4f2fc, #d8eafa);
+            color: #087B55; background: linear-gradient(145deg, #E7F8EF, #DDF5E8);
         }
         .siges-login-icon svg { width: 57px; height: 57px; }
         .siges-form-title {
-            margin: 0; color: #102d50; font-size: clamp(31px, 2.7vw, 43px);
+            margin: 0; color: #104B3A; font-size: clamp(31px, 2.7vw, 43px);
             line-height: 1.1; letter-spacing: -.045em; font-weight: 820;
         }
-        .siges-form-title span { color: #0b4f8d; }
+        .siges-form-title span { color: #16865B; }
         .siges-form-subtitle {
-            margin: 10px 0 0; color: #385778;
+            margin: 10px 0 0; color: #587568;
             font-size: clamp(15px, 1.35vw, 19px); line-height: 1.4;
         }
         .siges-input {
             display: flex; align-items: center; min-height: 62px;
-            margin-bottom: 14px; border: 1.5px solid #c9d9ed;
+            margin-bottom: 14px; border: 1.5px solid #C8E8D7;
             border-radius: 15px; background: #fff;
             transition: border-color .18s, box-shadow .18s;
         }
-        .siges-input:focus-within { border-color: #0b9fc5; box-shadow: 0 0 0 4px rgba(8, 169, 202, .11); }
+        .siges-input:focus-within { border-color: #16865B; box-shadow: 0 0 0 4px rgba(22, 134, 91, .12); }
         .siges-input.is-error { border-color: #d34755; }
         .siges-input-icon {
             display: inline-flex; align-items: center; justify-content: center;
-            flex: 0 0 68px; color: #315579;
+            flex: 0 0 68px; color: #39705A;
         }
         .siges-input-icon svg { width: 27px; height: 27px; stroke: currentColor; }
         .siges-field {
             width: 100%; min-width: 0; height: 59px; padding: 0 13px 0 0;
             border: 0; outline: 0; background: transparent;
-            color: #173858; font-size: 17px;
+            color: #173F30; font-size: 17px;
         }
         .siges-field::placeholder { color: #7186a1; opacity: 1; }
         .siges-password-toggle {
@@ -180,10 +180,10 @@
             width: 56px; height: 55px; flex: 0 0 56px; padding: 0;
             border: 0; border-radius: 12px; color: #55708e; background: none; cursor: pointer;
         }
-        .siges-password-toggle:hover { color: #087eae; }
+        .siges-password-toggle:hover { color: #16865B; }
         .siges-password-toggle svg { width: 25px; height: 25px; }
         .siges-password-toggle:focus-visible, .siges-submit:focus-visible,
-        .siges-checkbox:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+        .siges-checkbox:focus-visible { outline: 3px solid #27C995; outline-offset: 3px; }
         .siges-field-error { margin: -7px 0 12px 4px; color: #bd2d42; font-size: 13px; line-height: 1.35; }
         .siges-status {
             margin: 0 0 15px; padding: 12px 14px; border-radius: 11px;
@@ -194,24 +194,24 @@
             border-radius: 11px; color: #a32938; background: #fff2f2; font-size: 14px;
         }
         .siges-form-extras { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 18px 0 22px; }
-        .siges-remember { display: inline-flex; align-items: center; gap: 11px; color: #294767; font-size: 16px; cursor: pointer; user-select: none; }
-        .siges-checkbox { width: 23px; height: 23px; margin: 0; accent-color: #087fc1; cursor: pointer; }
+        .siges-remember { display: inline-flex; align-items: center; gap: 11px; color: #355E4B; font-size: 16px; cursor: pointer; user-select: none; }
+        .siges-checkbox { width: 23px; height: 23px; margin: 0; accent-color: #16865B; cursor: pointer; }
         .siges-submit {
             display: flex; align-items: center; justify-content: center; gap: 15px;
             width: 100%; min-height: 66px; border: 0; border-radius: 16px;
-            color: #fff; background: linear-gradient(105deg, #079ed0 0%, #07509a 58%, #082f69 100%);
-            box-shadow: 0 12px 22px rgba(4, 89, 151, .18);
+            color: #fff; background: linear-gradient(105deg, #27C66F 0%, #16865B 58%, #07543D 100%);
+            box-shadow: 0 12px 22px rgba(22, 134, 91, .20);
             font-size: 21px; font-weight: 780; cursor: pointer;
             transition: transform .18s, filter .18s, box-shadow .18s;
         }
         .siges-submit svg { width: 25px; height: 25px; }
-        .siges-submit:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 16px 26px rgba(4, 89, 151, .24); }
+        .siges-submit:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 16px 26px rgba(22, 134, 91, .25); }
         .siges-secure-note {
             display: flex; align-items: center; justify-content: center; gap: 10px;
             margin-top: 25px; padding-top: 20px; border-top: 1px solid #d7e3f1;
-            color: #294767; font-size: 14px; text-align: center;
+            color: #355E4B; font-size: 14px; text-align: center;
         }
-        .siges-secure-note svg { width: 23px; height: 23px; color: #07518a; flex: 0 0 auto; }
+        .siges-secure-note svg { width: 23px; height: 23px; color: #16865B; flex: 0 0 auto; }
         @media (max-width: 1050px) {
             body { padding: 18px; }
             .siges-login { grid-template-columns: minmax(0, .9fr) minmax(420px, 1fr); min-height: calc(100svh - 36px); }
@@ -320,7 +320,7 @@
                     <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <circle cx="25" cy="17" r="11" stroke="currentColor" stroke-width="4"/>
                         <path d="M6 53V49C6 39 14 32 25 32C32 32 38 35 41 40" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-                        <rect x="39" y="35" width="20" height="21" rx="4" fill="#087fc1" stroke="#087fc1" stroke-width="2"/>
+                        <rect x="39" y="35" width="20" height="21" rx="4" fill="#16865B" stroke="#16865B" stroke-width="2"/>
                         <path d="M44 35V30C44 26 47 23 49 23C53 23 55 26 55 30V35" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
                         <circle cx="49" cy="44" r="2.5" fill="white"/><path d="M49 46V50" stroke="white" stroke-width="2" stroke-linecap="round"/>
                     </svg>
