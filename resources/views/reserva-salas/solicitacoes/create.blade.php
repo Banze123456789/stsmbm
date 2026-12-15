@@ -359,312 +359,6 @@
             </div>
 
 
-            <hr>
-
-
-            <h5 class="mb-3">
-
-                <i class="fas fa-coffee"></i>
-
-                Estrutura e Coffee Break
-
-            </h5>
-
-            <div class="alert alert-info reserva-info-coffee mb-3">
-                <div class="font-weight-bold mb-1">
-                    <i class="fas fa-info-circle mr-1"></i>
-                    Opções de Coffee Break
-                </div>
-
-                <div>
-                    <strong>1. Sem café</strong>
-                </div>
-
-                <div>
-                    <strong>2. Só café</strong> <span class="text-muted">(água e café)</span>
-                </div>
-
-                <div>
-                    <strong>3. Café e acompanhamentos</strong>
-                    <span class="text-muted">(água, suco, chá, bolacha de água e sal, bolacha de maisena/maria, cookies, manteiga, geleias, requeijão)</span>
-                </div>
-
-                <div>
-                    <strong>4. Café diferenciado/especial</strong>
-                    <span class="text-muted">(pedidos externos, como itens de padaria, exigem aprovação prévia da Gestão. Cabe ao responsável pela reunião solicitar essa autorização.)</span>
-                </div>
-            </div>
-
-
-            {{-- Café --}}
-            <div class="row">
-
-                <div class="col-md-4">
-
-                    <div class="form-group">
-
-                        <label for="cafe">
-                            Solicitação de café <span class="text-danger">*</span>
-                        </label>
-
-                        <select
-                            class="form-control"
-                            name="cafe"
-                            id="cafe"
-                            required
-                        >
-
-                            <option value="sem_cafe">
-                                Sem café
-                            </option>
-
-                            <option value="so_cafe">
-                                Só café
-                            </option>
-
-                            <option value="cafe_acompanhamento">
-                                Café e acompanhamento
-                            </option>
-
-                            <option value="cafe_diferenciado">
-                                Café diferenciado
-                            </option>
-
-                        </select>
-
-                    </div>
-
-                </div>
-
-
-                {{-- TNT --}}
-                <div class="col-md-4">
-
-                    <div class="form-group">
-
-                        <label for="toalha_tnt">
-                            Necessário toalha ou TNT? <span class="text-danger">*</span>
-                        </label>
-
-                        <select
-                            class="form-control"
-                            name="toalha_tnt"
-                            id="toalha_tnt"
-                            required
-                        >
-
-                            <option value="0">
-                                Não
-                            </option>
-
-                            <option value="toalha">
-                                Toalha
-                            </option>
-
-                            <option value="tnt">
-                                TNT
-                            </option>
-
-                        </select>
-
-                    </div>
-
-                </div>
-
-
-                {{-- Copeira --}}
-                <div class="col-md-4">
-
-                    <div class="form-group">
-
-                        <label for="necessario_copa">
-                            Necessário copeira? <span class="text-danger">*</span>
-                        </label>
-
-                        <select
-                            class="form-control"
-                            name="necessario_copa"
-                            id="necessario_copa"
-                            required
-                        >
-
-                            <option value="0">
-                                Não
-                            </option>
-
-                            <option value="1">
-                                Sim
-                            </option>
-
-                        </select>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <hr>
-
-
-            <h5 class="mb-3">
-
-                <i class="fas fa-bus"></i>
-
-                Transporte
-
-            </h5>
-
-
-            {{-- Transporte --}}
-            <div class="row">
-
-                <div class="col-md-4">
-
-                    <div class="form-group">
-
-                        <label for="necessario_transporte">
-                            Necessário transporte? <span class="text-danger">*</span>
-                        </label>
-
-                        <select
-                            class="form-control"
-                            name="necessario_transporte"
-                            id="necessario_transporte"
-                            required
-                        >
-
-                            <option value="0">
-                                Não
-                            </option>
-
-                            <option value="1">
-                                Sim
-                            </option>
-
-                        </select>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            {{-- Dados do transporte --}}
-            <div id="dados_transporte" style="display: none;">
-
-                <div class="alert alert-info">
-
-                    <i class="fas fa-info-circle"></i>
-
-                    O horário de saída do transporte deverá ocorrer antes
-                    do início da reunião. A disponibilidade será verificada
-                    para a data selecionada.
-
-                </div>
-
-
-                <div class="row">
-
-                    <div class="col-md-4">
-
-                        <div class="form-group">
-
-                            <label for="hora_saida_transporte">
-                                Horário de saída do transporte
-                            </label>
-
-                            <select
-                                class="form-control"
-                                name="hora_saida_transporte"
-                                id="hora_saida_transporte"
-                            >
-
-                                <option value="">
-                                    Selecione
-                                </option>
-
-                                @for ($hora = 6; $hora <= 20; $hora++)
-
-                                    @for ($minuto = 0; $minuto < 60; $minuto += 30)
-
-                                        @php
-                                            $horario = sprintf('%02d:%02d', $hora, $minuto);
-                                        @endphp
-
-                                        @if ($horario <= '20:00')
-
-                                            <option value="{{ $horario }}">
-                                                {{ $horario }}
-                                            </option>
-
-                                        @endif
-
-                                    @endfor
-
-                                @endfor
-
-                            </select>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="col-md-4">
-
-                        <div class="form-group">
-
-                            <label for="hora_retorno_transporte">
-                                Horário de retorno do transporte
-                            </label>
-
-                            <select
-                                class="form-control"
-                                name="hora_retorno_transporte"
-                                id="hora_retorno_transporte"
-                            >
-
-                                <option value="">
-                                    Selecione
-                                </option>
-
-                                @for ($hora = 6; $hora <= 20; $hora++)
-
-                                    @for ($minuto = 0; $minuto < 60; $minuto += 30)
-
-                                        @php
-                                            $horario = sprintf('%02d:%02d', $hora, $minuto);
-                                        @endphp
-
-                                        @if ($horario <= '20:00')
-
-                                            <option value="{{ $horario }}">
-                                                {{ $horario }}
-                                            </option>
-
-                                        @endif
-
-                                    @endfor
-
-                                @endfor
-
-                            </select>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-        </div>
-
-
         <div
             id="mensagem_horario_indisponivel"
             class="alert alert-danger mx-3 mb-3"
@@ -674,17 +368,6 @@
             <strong>Horário indisponível.</strong>
             A sala selecionada já possui uma reserva neste período.
             Escolha outro horário.
-        </div>
-
-        <div
-            id="mensagem_horario_transporte"
-            class="alert alert-danger mx-3 mb-3"
-            style="display: none;"
-        >
-            <i class="fas fa-ban mr-1"></i>
-            <strong>Horário de transporte inválido.</strong>
-            A saída deve ser antes do início da reunião e o retorno deve ser
-            igual ou posterior ao término da reunião.
         </div>
 
         <div class="card-footer">
@@ -1079,60 +762,16 @@ select.form-control {
     font-weight: 700;
 }
 
-/* INFORMAÇÕES DE COFFEE BREAK */
-.reserva-info-coffee {
-    margin-top: -2px;
-    padding: 8px 10px;
-    border: 1px solid #bfdbfe;
-    border-radius: 6px;
-    background: #eff6ff;
-    color: #334155;
-    font-size: 11px;
-    line-height: 1.45;
-}
-
-.reserva-info-coffee .font-weight-bold {
-    color: #1d4ed8;
-    font-size: 12px;
-}
-
-.reserva-info-coffee > div:not(.font-weight-bold) {
-    margin-top: 2px;
-}
-
-.reserva-info-coffee .text-muted {
-    color: #64748b !important;
-}
-
-/* TRANSPORTE */
-#dados_transporte {
-    margin-top: 2px;
-    padding: 9px 10px;
-    border: 1px solid #dbe4ee;
-    border-radius: 6px;
-    background: #f8fafc;
-}
-
-#dados_transporte .alert {
-    margin-bottom: 8px;
-    padding: 7px 9px;
-    border-radius: 5px;
-    font-size: 11px;
-    line-height: 1.4;
-}
-
 /* MENSAGENS DINÂMICAS */
 #mensagem_data,
 #mensagem_feriado,
-#mensagem_horario_indisponivel,
-#mensagem_horario_transporte {
+#mensagem_horario_indisponivel {
     border-radius: 6px;
     font-size: 12px;
     line-height: 1.4;
 }
 
-#mensagem_horario_indisponivel,
-#mensagem_horario_transporte {
+#mensagem_horario_indisponivel {
     margin-top: 8px;
 }
 
@@ -1555,33 +1194,6 @@ $(document).ready(function () {
         consultarDisponibilidadeSalas();
     });
 
-    $('#necessario_transporte').on('change', function () {
-
-        if ($(this).val() === '1') {
-
-            $('#dados_transporte').show();
-
-            $('#hora_saida_transporte')
-                .prop('required', true);
-
-            $('#hora_retorno_transporte')
-                .prop('required', true);
-
-        } else {
-
-            $('#dados_transporte').hide();
-
-            $('#disponibilidade_transporte').hide();
-
-            $('#hora_saida_transporte')
-                .prop('required', false)
-                .val('');
-
-            $('#hora_retorno_transporte')
-                .prop('required', false)
-                .val('');
-        }
-    });
 
     function consultarDisponibilidadeSalas() {
 
@@ -1790,17 +1402,15 @@ $(document).ready(function () {
     $('#hora_inicio').on('change', function () {
 
         atualizarHorariosFinais(true);
-        $('#mensagem_horario_transporte').hide();
         consultarDisponibilidadeSalas();
     });
 
-    $('#hora_fim, #hora_saida_transporte, #hora_retorno_transporte').on('change', function () {
+    $('#hora_fim').on('change', function () {
 
         if ($(this).attr('id') === 'hora_fim') {
             atualizarHorariosFinais(true);
         }
 
-        $('#mensagem_horario_transporte').hide();
 
         consultarDisponibilidadeSalas();
     });
@@ -1858,49 +1468,7 @@ $(document).ready(function () {
             return false;
         }
 
-        /*
-         * Regra do transporte:
-         * saída < início da reunião
-         * retorno >= término da reunião
-         */
-        if ($('#necessario_transporte').val() === '1') {
 
-            const horaSaidaTransporte =
-                horaParaMinutos(
-                    $('#hora_saida_transporte').val()
-                );
-
-            const horaRetornoTransporte =
-                horaParaMinutos(
-                    $('#hora_retorno_transporte').val()
-                );
-
-            if (
-                horaInicio !== null &&
-                horaSaidaTransporte !== null &&
-                horaSaidaTransporte >= horaInicio
-            ) {
-
-                event.preventDefault();
-
-                $('#mensagem_horario_transporte').show();
-
-                return false;
-            }
-
-            if (
-                horaFim !== null &&
-                horaRetornoTransporte !== null &&
-                horaRetornoTransporte < horaFim
-            ) {
-
-                event.preventDefault();
-
-                $('#mensagem_horario_transporte').show();
-
-                return false;
-            }
-        }
     });
 
     atualizarHorariosFinais(false);

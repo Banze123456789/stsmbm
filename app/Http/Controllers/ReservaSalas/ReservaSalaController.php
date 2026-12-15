@@ -1,11 +1,5 @@
 <?php
-
-
-
 namespace App\Http\Controllers\ReservaSalas;
-
-
-
 use App\Http\Controllers\Controller;
 
 use App\Models\ReservaSalas\ReservaSala;
@@ -150,54 +144,15 @@ class ReservaSalaController extends Controller
 
             ],
 
-            'cafe' => [
+        ]);
 
-                'required',
-
-                'string'
-
-            ],
-
-            'toalha_tnt' => [
-
-                'required',
-
-                'in:0,toalha,tnt'
-
-            ],
-
-            'necessario_copa' => [
-
-                'required',
-
-                'boolean'
-
-            ],
-
-            'necessario_transporte' => [
-
-                'required',
-
-                'boolean'
-
-            ],
-
-            'hora_saida_transporte' => [
-
-                'nullable',
-
-                'date_format:H:i'
-
-            ],
-
-            'hora_retorno_transporte' => [
-
-                'nullable',
-
-                'date_format:H:i'
-
-            ],
-
+        $dados = array_merge($dados, [
+            'cafe' => 'sem_cafe',
+            'toalha_tnt' => '0',
+            'necessario_copa' => false,
+            'necessario_transporte' => false,
+            'hora_saida_transporte' => null,
+            'hora_retorno_transporte' => null,
         ]);
 
 
@@ -220,156 +175,7 @@ class ReservaSalaController extends Controller
 
         }
 
-
-
-        /*
-
-        |--------------------------------------------------------------------------
-
-        | TRANSPORTE
-
-        |--------------------------------------------------------------------------
-
-        */
-
-
-
-        if (!$dados['necessario_transporte']) {
-
-            $dados['hora_saida_transporte'] = null;
-
-            $dados['hora_retorno_transporte'] = null;
-
-        }
-
-
-
-        /*
-
-        |--------------------------------------------------------------------------
-
-        | VALIDAÇÃO DOS HORÁRIOS DO TRANSPORTE
-
-        |--------------------------------------------------------------------------
-
-        |
-
-        | Saída: obrigatoriamente antes do início da reunião.
-
-        | Retorno: pode ser igual ao término ou posterior.
-
-        |
-
-        */
-
-        if ($dados['necessario_transporte']) {
-
-
-
-            if (
-
-                empty($dados['hora_saida_transporte']) ||
-
-                empty($dados['hora_retorno_transporte'])
-
-            ) {
-
-                return back()
-
-                    ->withInput()
-
-                    ->with(
-
-                        'error',
-
-                        'Informe o horário de saída e o horário de retorno do transporte.'
-
-                    );
-
-            }
-
-
-
-            $horaSaida = Carbon::createFromFormat(
-
-                'H:i',
-
-                $dados['hora_saida_transporte']
-
-            );
-
-
-
-            $horaInicioTransporte = Carbon::createFromFormat(
-
-                'H:i',
-
-                $dados['hora_inicio']
-
-            );
-
-
-
-            $horaRetorno = Carbon::createFromFormat(
-
-                'H:i',
-
-                $dados['hora_retorno_transporte']
-
-            );
-
-
-
-            $horaFimTransporte = Carbon::createFromFormat(
-
-                'H:i',
-
-                $dados['hora_fim']
-
-            );
-
-
-
-            if (!$horaSaida->lt($horaInicioTransporte)) {
-
-                return back()
-
-                    ->withInput()
-
-                    ->with(
-
-                        'error',
-
-                        'O horário de saída do transporte deve ser antes do início da reunião.'
-
-                    );
-
-            }
-
-
-
-            if (!$horaRetorno->gte($horaFimTransporte)) {
-
-                return back()
-
-                    ->withInput()
-
-                    ->with(
-
-                        'error',
-
-                        'O horário de retorno do transporte deve ser igual ou posterior ao término da reunião.'
-
-                    );
-
-            }
-
-        }
-
-
-
-
-        /*
+/*
 
         |--------------------------------------------------------------------------
 
@@ -727,54 +533,15 @@ class ReservaSalaController extends Controller
 
             ],
 
-            'cafe' => [
+        ]);
 
-                'required',
-
-                'string'
-
-            ],
-
-            'toalha_tnt' => [
-
-                'required',
-
-                'in:0,toalha,tnt'
-
-            ],
-
-            'necessario_copa' => [
-
-                'required',
-
-                'boolean'
-
-            ],
-
-            'necessario_transporte' => [
-
-                'required',
-
-                'boolean'
-
-            ],
-
-            'hora_saida_transporte' => [
-
-                'nullable',
-
-                'date_format:H:i'
-
-            ],
-
-            'hora_retorno_transporte' => [
-
-                'nullable',
-
-                'date_format:H:i'
-
-            ],
-
+        $dados = array_merge($dados, [
+            'cafe' => 'sem_cafe',
+            'toalha_tnt' => '0',
+            'necessario_copa' => false,
+            'necessario_transporte' => false,
+            'hora_saida_transporte' => null,
+            'hora_retorno_transporte' => null,
         ]);
 
 
@@ -797,156 +564,7 @@ class ReservaSalaController extends Controller
 
         }
 
-
-
-        /*
-
-        |--------------------------------------------------------------------------
-
-        | TRANSPORTE
-
-        |--------------------------------------------------------------------------
-
-        */
-
-
-
-        if (!$dados['necessario_transporte']) {
-
-            $dados['hora_saida_transporte'] = null;
-
-            $dados['hora_retorno_transporte'] = null;
-
-        }
-
-
-
-        /*
-
-        |--------------------------------------------------------------------------
-
-        | VALIDAÇÃO DOS HORÁRIOS DO TRANSPORTE
-
-        |--------------------------------------------------------------------------
-
-        |
-
-        | Saída: obrigatoriamente antes do início da reunião.
-
-        | Retorno: pode ser igual ao término ou posterior.
-
-        |
-
-        */
-
-        if ($dados['necessario_transporte']) {
-
-
-
-            if (
-
-                empty($dados['hora_saida_transporte']) ||
-
-                empty($dados['hora_retorno_transporte'])
-
-            ) {
-
-                return back()
-
-                    ->withInput()
-
-                    ->with(
-
-                        'error',
-
-                        'Informe o horário de saída e o horário de retorno do transporte.'
-
-                    );
-
-            }
-
-
-
-            $horaSaida = Carbon::createFromFormat(
-
-                'H:i',
-
-                $dados['hora_saida_transporte']
-
-            );
-
-
-
-            $horaInicioTransporte = Carbon::createFromFormat(
-
-                'H:i',
-
-                $dados['hora_inicio']
-
-            );
-
-
-
-            $horaRetorno = Carbon::createFromFormat(
-
-                'H:i',
-
-                $dados['hora_retorno_transporte']
-
-            );
-
-
-
-            $horaFimTransporte = Carbon::createFromFormat(
-
-                'H:i',
-
-                $dados['hora_fim']
-
-            );
-
-
-
-            if (!$horaSaida->lt($horaInicioTransporte)) {
-
-                return back()
-
-                    ->withInput()
-
-                    ->with(
-
-                        'error',
-
-                        'O horário de saída do transporte deve ser antes do início da reunião.'
-
-                    );
-
-            }
-
-
-
-            if (!$horaRetorno->gte($horaFimTransporte)) {
-
-                return back()
-
-                    ->withInput()
-
-                    ->with(
-
-                        'error',
-
-                        'O horário de retorno do transporte deve ser igual ou posterior ao término da reunião.'
-
-                    );
-
-            }
-
-        }
-
-
-
-
-        /*
+/*
 
         |--------------------------------------------------------------------------
 

@@ -9071,23 +9071,7 @@ $(function () {
 
 
 
-                            <th>
-
-
-
-
-
-
-
-                                Copeira
-
-
-
-
-
-
-
-                            </th>
+                            
 
 
 
@@ -9103,23 +9087,7 @@ $(function () {
 
 
 
-                            <th>
-
-
-
-
-
-
-
-                                Transporte
-
-
-
-
-
-
-
-                            </th>
+                            
 
 
 
@@ -10111,7 +10079,7 @@ $(function () {
 
 
 
-                                {{-- Copeira --}}
+                                
 
 
 
@@ -10119,7 +10087,6 @@ $(function () {
 
 
 
-                                <td class="text-center">
 
 
 
@@ -10135,279 +10102,8 @@ $(function () {
 
 
 
-                                    @if($solicitacao->necessario_copa)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                        <span class="badge badge-success">
-
-
-
-
-
-
-
-                                            Sim
-
-
-
-
-
-
-
-                                        </span>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                    @else
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                        <span class="badge badge-secondary">
-
-
-
-
-
-
-
-                                            Não
-
-
-
-
-
-
-
-                                        </span>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                    @endif
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                </td>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                {{-- Transporte --}}
-
-
-
-
-
-
-
-                                <td class="text-center">
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                    @if($solicitacao->necessario_transporte)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                        <span class="badge badge-success">
-
-
-
-
-
-
-
-                                            Sim
-
-
-
-
-
-
-
-                                        </span>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                    @else
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                        <span class="badge badge-secondary">
-
-
-
-
-
-
-
-                                            Não
-
-
-
-
-
-
-
-                                        </span>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                    @endif
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                </td>
+                                
 
 
 
@@ -10767,7 +10463,7 @@ $(function () {
 
 
 
-                                    colspan="11"
+                                    colspan="9"
 
 
 

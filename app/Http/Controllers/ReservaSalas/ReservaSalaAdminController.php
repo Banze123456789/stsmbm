@@ -3504,54 +3504,6 @@ $agendamentos = $query->get();
 
             ],
 
-            'cafe' => [
-
-                'required',
-
-                'string',
-
-            ],
-
-            'toalha_tnt' => [
-
-                'required',
-
-                'boolean',
-
-            ],
-
-            'necessario_copa' => [
-
-                'required',
-
-                'boolean',
-
-            ],
-
-            'necessario_transporte' => [
-
-                'required',
-
-                'boolean',
-
-            ],
-
-            'hora_saida_transporte' => [
-
-                'nullable',
-
-                'date_format:H:i',
-
-            ],
-
-            'hora_retorno_transporte' => [
-
-                'nullable',
-
-                'date_format:H:i',
-
-            ],
-
             'observacao' => [
 
                 'nullable',
@@ -3571,20 +3523,7 @@ $agendamentos = $query->get();
             $dados['local_externo'] = null;
 
         }
-
-
-
-        if (!$dados['necessario_transporte']) {
-
-            $dados['hora_saida_transporte'] = null;
-
-            $dados['hora_retorno_transporte'] = null;
-
-        }
-
-
-
-        foreach ($dados as $campo => $valor) {
+foreach ($dados as $campo => $valor) {
 
             $solicitacao->{$campo} = $valor;
 
@@ -3744,54 +3683,6 @@ $agendamentos = $query->get();
 
             ],
 
-            'cafe' => [
-
-                'required',
-
-                'string',
-
-            ],
-
-            'toalha_tnt' => [
-
-                'required',
-
-                'in:0,toalha,tnt',
-
-            ],
-
-            'necessario_copa' => [
-
-                'required',
-
-                'boolean',
-
-            ],
-
-            'necessario_transporte' => [
-
-                'required',
-
-                'boolean',
-
-            ],
-
-            'hora_saida_transporte' => [
-
-                'nullable',
-
-                'date_format:H:i',
-
-            ],
-
-            'hora_retorno_transporte' => [
-
-                'nullable',
-
-                'date_format:H:i',
-
-            ],
-
             'observacao' => [
 
                 'nullable',
@@ -3811,20 +3702,7 @@ $agendamentos = $query->get();
             $dados['local_externo'] = null;
 
         }
-
-
-
-        if (!$dados['necessario_transporte']) {
-
-            $dados['hora_saida_transporte'] = null;
-
-            $dados['hora_retorno_transporte'] = null;
-
-        }
-
-
-
-        foreach ($dados as $campo => $valor) {
+foreach ($dados as $campo => $valor) {
 
             $solicitacao->{$campo} = $valor;
 
